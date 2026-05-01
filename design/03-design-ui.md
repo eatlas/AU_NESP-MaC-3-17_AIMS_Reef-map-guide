@@ -1,0 +1,275 @@
+# Design: UI and Interaction Specification
+
+This document specifies the user interface layout, navigation flow, state
+management and interaction patterns for the reef boundary mapping training
+guide web application. It is a companion to 02-design-reef-map-guide.md which
+covers data pipeline, question scoring and map technology.
+
+## 1. Application Modes
+
+Two modes share a common question interface.
+
+**Tutorial.** Answers available on demand via a Show Answer button. One video
+page is inserted between each question type section. Draws from the tutorial
+location pool.
+
+**Test.** Answers hidden until the user finishes all questions. No video pages.
+Draws from the test location pool. After completion the user can review all
+questions with answers revealed.
+
+## 2. Application Flow
+
+Landing Page, Configure, Question Loop, Video Page (tutorial only), Results
+Summary, Review Mode.
+
+The user selects Tutorial or Test on the landing page, configures length and
+difficulty, then proceeds through questions grouped by type with optional video
+breaks, ending at a results summary. Completed and in-progress sessions are
+listed on the landing page for resume or review.
+
+## 3. Configuration Options
+
+| Setting | Values |
+|---|---|
+| Mode | Tutorial, Test |
+| Length | Short (20 questions: 4 per type), Long (40 questions: 8 per type) |
+| Difficulty | Easy, Medium, Hard, Mixed (equal weight random draw) |
+
+Session identity is encoded in the URL as an ordered question list. See
+09-design-question-sequencing.md for detail.
+
+## 4. Question Sequencing
+
+Questions are grouped by type in a fixed order, with one video page between
+each section (tutorial only).
+
+Order: Spot All Reefs, Classify L2, Classify L3 + Confidence, Boundary Point
+Placement, Edge Accuracy Estimation.
+
+Short block example: 4 questions, video, 4 questions, video, 4 questions,
+video, 4 questions, video, 4 questions, results.
+
+## 5. Screen Layout
+
+### 5.1 Landing Page
+
+Title and tagline. Two large buttons: Tutorial and Test. Below, a session
+history list showing all previous sessions sorted most-recent first. Each row
+displays: mode, length, difficulty, progress bar with fraction, score
+percentage (if complete), resume button (if incomplete), delete button (with
+confirmation). All sessions persist in localStorage indefinitely.
+
+### 5.2 Configure Screen
+
+Radio buttons for Length and Difficulty. Start button. Back button returns to
+landing page.
+
+### 5.3 Question Screen
+
+Three zones arranged as left panel, centre map and bottom panel.
+
+**Top bar.** Spans the full width. Contains: home button (returns to landing
+page), mode and difficulty label, current question type name, position within
+section (e.g. Q 3/4), progress dots. Progress dots are grouped by section
+with vertical bar separators. Each dot is filled (answered), ring (current) or
+hollow (unanswered).
+
+**Left panel (~180px).** Contains in order from top: image style radio list
+(8 styles, always visible, single-click switching), overlay toggle checkboxes
+(Outlines, Labels, Notes), black point slider, white point slider, gamma
+slider, Reset to Defaults button. The sliders are always visible (not
+collapsed) because they are frequently used. The panel can be collapsed to a
+narrow icon strip (~40px) via a toggle arrow at the panel edge. Collapsed
+state: style radio buttons become small squares, overlays become icons, sliders
+hidden behind a floating popover on click. Collapse state persists in the
+session.
+
+**Centre.** Map viewer filling the remaining space. Bounding box outline drawn
+on the map. Reset View button returns to the question bounding box extent.
+Zoom and pan via scroll wheel or buttons.
+
+**Bottom panel.** Variable height depending on question type and state (answer
+revealed or not). Contains: question type label with a help icon, question
+specific controls, navigation buttons (Prev, Next). In tutorial mode a Show
+Answer button is present. In test mode an answered count and Finish Test button
+appear. The map resizes vertically when the bottom panel height changes.
+
+### 5.4 Question Type Controls (Bottom Panel)
+
+**Spot All Reefs.** Instruction text. Marker count. Clear All button. User
+clicks on the map to place point markers (deletable, not draggable).
+
+**Classify L2.** Feature navigation (Feature N of M with left/right arrows).
+Four radio buttons: Coral Reef, Rocky Reef, Sand Bank, Other.
+
+**Classify L3 + Confidence.** Feature navigation. Dropdown for RB_Type_L3.
+Four radio buttons for TypeConf: Very Low, Low, Medium, High.
+
+**Boundary Point Placement.** Feature navigation. Instruction text. Four
+draggable point markers on the map with leash circles.
+
+**Edge Accuracy Estimation.** Feature navigation. Ruler tool button (click two
+points on map to measure geodesic distance). Numeric input field for estimate
+in metres.
+
+### 5.5 Question Type Help Overlay
+
+Triggered by the help icon next to the question type label. Slides over the
+bottom panel without covering the map. Contains a brief explanation of the
+task and scoring. Dismissed on close and stays dismissed for the remainder of
+the current section. The icon remains available to re-open it.
+
+### 5.6 Tutorial Answer Reveal
+
+Clicking Show Answer expands the bottom panel to display: correct answer
+summary, score for this question (with a brief animation flash), curated
+commentary text. Overlays (outlines, labels, annotation points) toggle on
+automatically. The user can still interact with the map and switch layers.
+
+### 5.7 Test Mode Completion
+
+Finish Test button becomes active when all questions are answered. Early finish
+is allowed with a confirmation prompt. On finish the application navigates to
+the results summary.
+
+### 5.8 Results Summary
+
+Displays: block metadata (mode, length, difficulty, session URL), overall percentage
+score with bar, per-type score breakdown (count correct, percentage, bar),
+scrollable question list showing: index, type, location ID, difficulty, score,
+pass/partial/fail indicator, review link.
+
+Actions: Copy Summary (generates markdown text), Review All (sequential
+walkthrough), Home (return to landing page).
+
+### 5.9 Review Mode
+
+Same layout as the question screen. The bottom panel shows: the user's
+submitted answer, the correct answer, a correct/incorrect indicator, curated
+commentary. Overlays are toggled on. Map state (centre, zoom, active style) and
+enhancement settings are restored from the snapshot saved at submission time.
+Navigation: Prev, Next, and a Results button to return to the summary.
+
+### 5.10 Video Page (Tutorial Only)
+
+Full-width layout. Three zones: left panel (map controls, collapsed by
+default), map viewer on the left side of the content area, embedded YouTube
+video on the right side.
+
+**Map (left content area).** Shows the video location polygon highlighted.
+Full layer switching and enhancement controls available via the left panel.
+
+**Video (right content area).** YouTube iframe embed starting at the timecoded
+URL from the geo-media dataset. Browser-native fullscreen button on the iframe.
+
+**Divider.** A vertical divider bar between map and video with two small arrow
+buttons (up/down or left/right) centred on it. Clicking the arrows steps
+through three split ratios: 25/75 (default, map small, video large), 50/50,
+75/25. The divider is also draggable for fine adjustment.
+
+**Bottom strip.** Location name (RegionName), description (Notes), highlight
+category, author attribution. Continue button proceeds to the next question
+section. The user does not need to watch the video and can click Continue
+immediately.
+
+**Video selection.** Videos are drawn randomly (deterministic from the encoded
+question list, e.g. hash the list string to derive a selection index) from the
+geo-media dataset filtered to HabitatRef=1 and MediaType=Video. No
+geographic constraint relative to question locations. One video per section
+break (4 per block).
+
+## 6. State Management
+
+### 6.1 localStorage Structure
+
+All application state lives in browser localStorage. No server-side storage.
+
+**Block record** (keyed by the encoded question-list segment of the URL):
+- sessionKey (encoded question-list string), mode, length, difficulty
+- currentIndex (for resume)
+- completed flag
+- enhancementState (current global per-style settings)
+- questions array (ordered list of question records)
+
+**Question record:**
+- questionIndex, locationId, questionType
+- userAnswer (type-specific payload)
+- score, answered flag
+- mapState: centre coordinates, zoom level, active style name
+
+### 6.2 Enhancement Settings Lifecycle
+
+Each image style maintains its own independent enhancement settings (black
+point, white point, gamma, single band). When the user adjusts a slider it
+modifies only the active style. Switching to another style restores that
+style's settings; switching back restores the previously modified values.
+Settings persist across questions within a session.
+
+On navigation away from a question (Next, Prev, Finish, or browser close via
+beforeunload), the full set of per-style settings is snapshotted into the
+departing question record.
+
+On review, the per-style settings are restored from that snapshot so the
+reviewer sees the imagery as it appeared at submission time.
+
+The Reset button returns only the active style to its preset values.
+
+### 6.3 Save Triggers
+
+State is persisted to localStorage on: Next button, Prev button, Show Answer,
+Finish Test, and beforeunload event. Partial answers within a question (e.g. 2
+of 3 features classified) are not saved until navigation.
+
+### 6.4 Session Persistence
+
+Sessions are kept indefinitely. Users can delete individual sessions from the
+landing page (with confirmation). Closing and reopening the browser resumes
+where the user left off.
+
+## 7. URL Scheme
+
+Hash-based routing (single page application).
+
+| Route | Screen |
+|---|---|
+| `#/` | Landing page |
+| `#/configure/tutorial` | Configure tutorial |
+| `#/configure/test` | Configure test |
+| `#/q/{mode}/{length}/{difficulty}/{question-list}/{index}` | Question screen |
+| `#/video/{mode}/{length}/{difficulty}/{question-list}/{section}` | Video page |
+| `#/results/{mode}/{length}/{difficulty}/{question-list}` | Results summary |
+| `#/review/{mode}/{length}/{difficulty}/{question-list}/{index}` | Review mode |
+
+Sharing any URL gives the recipient an identical block configuration. Their
+answers are stored separately in their own localStorage.
+
+## 8. Gamification
+
+Lightweight, professional. No timers, no leaderboards, no penalties for
+retaking.
+
+- Progress dots fill as questions are answered, grouped by section.
+- Score flash animation on answer reveal in tutorial mode.
+- Per-type "Perfect" badge shown on results page for 100% in a category.
+- Session history on landing page with progress bars gives sense of progression.
+
+## 9. Responsive Behaviour
+
+Primary target: desktop with large monitor. The map needs maximum space.
+
+On narrow screens the left panel collapses to icon mode and the bottom panel
+becomes a slide-up drawer. Not a priority for initial implementation but the
+layout structure should not prevent future adaptation.
+
+## 10. Video Page Data Source
+
+Source file: `data/{version}/in-3p/Geo-media/AU_AIMS_NESP-3-17_Reef-map-geo-media.shp`
+
+Build-time filtering: HabitatRef = 1, MediaType = "Video".
+
+Fields consumed by the web application: RegionName (title), URL (timecoded
+YouTube link for iframe embed), Notes (description), Highlight (category
+label), Author (attribution), geometry (polygon for map overlay).
+
+The build script exports filtered features to GeoJSON included in the site
+data directory.

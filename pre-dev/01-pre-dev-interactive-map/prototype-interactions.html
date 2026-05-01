@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boundary Points &amp; Ruler Prototype</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10/ol.css">
+    <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body, html { height: 100%; font-family: system-ui, sans-serif; font-size: 14px; }
+
+#app {
+    display: flex;
+    height: 100%;
+}
+
+#sidebar {
+    width: 280px;
+    min-width: 280px;
+    padding: 12px;
+    overflow-y: auto;
+    background: #f5f5f5;
+    border-right: 1px solid #ccc;
+}
+
+#map {
+    flex: 1;
+    height: 100%;
+    cursor: crosshair;
+}
+
+fieldset {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 8px;
+    margin-bottom: 12px;
+}
+
+legend {
+    font-weight: bold;
+    padding: 0 4px;
+}
+
+label {
+    display: block;
+    margin: 4px 0;
+    cursor: pointer;
+}
+
+button {
+    padding: 6px 12px;
+    cursor: pointer;
+    margin: 4px 2px;
+}
+
+#reset-view {
+    width: 100%;
+    padding: 6px;
+    margin-bottom: 12px;
+}
+
+#mode-selector label {
+    display: inline-block;
+    margin-right: 12px;
+}
+
+#status {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 8px;
+    margin-bottom: 12px;
+    min-height: 60px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#boundary-buttons {
+    margin-bottom: 8px;
+}
+
+#boundary-buttons button {
+    width: calc(50% - 6px);
+}
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="sidebar">
+            <button id="reset-view" type="button">Reset View</button>
+
+            <fieldset id="mode-selector">
+                <legend>Mode</legend>
+                <label><input type="radio" name="mode" value="boundary"
+                    checked> Boundary Points</label>
+                <label><input type="radio" name="mode" value="ruler">
+                    Ruler</label>
+            </fieldset>
+
+            <fieldset id="style-selector">
+                <legend>Image Style</legend>
+            </fieldset>
+
+            <fieldset>
+                <legend>Overlays</legend>
+                <label><input type="checkbox" id="toggle-reefs" checked>
+                    Reef boundaries</label>
+            </fieldset>
+
+            <div id="boundary-buttons">
+                <button id="btn-random" type="button">Random Reef</button>
+                <button id="btn-check" type="button" disabled>Check Distances</button>
+                <button id="btn-clear" type="button">Clear</button>
+            </div>
+
+            <div id="status">Click a reef polygon to select it, or click <b>Random Reef</b>.</div>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ol@10/dist/ol.js"></script>
+    <script>
+// === CONFIGURATION ===
+
+var INITIAL_CENTER = [123.65, -15.75];
+var INITIAL_ZOOM = 10;
+
+var PRESETS = {
+    's2-alltide': {
+        label: 'S2 All Tide', baseLayer: 's2-alltide', mode: 'sync',
+        vars: { blackR:0, blackG:0, blackB:0, whiteR:255, whiteG:255, whiteB:255,
+                gamma:1.0, singleBand:0 }
+    },
+    's2-lowtide-local': {
+        label: 'S2 Low Tide Local', baseLayer: 's2-lowtide', mode: 'per-channel',
+        vars: { blackR:10, blackG:40, blackB:50, whiteR:170, whiteG:170, whiteB:170,
+                gamma:1.3, singleBand:0 }
+    }
+};
+
+// === WMTS SOURCES ===
+
+var resolutions = [];
+var matrixIds = [];
+for (var z = 0; z < 22; z++) {
+    resolutions.push(0.703125 / Math.pow(2, z));
+    matrixIds.push('EPSG:4326:' + z);
+}
+
+var tileGrid = new ol.tilegrid.WMTS({
+    origin: [-180, 90],
+    resolutions: resolutions,
+    matrixIds: matrixIds,
+    tileSize: 256
+});
+
+function createWmtsSource(layerName) {
+    return new ol.source.WMTS({
+        url: 'https://maps.eatlas.org.au/maps/gwc/service/wmts',
+        layer: layerName,
+        matrixSet: 'EPSG:4326',
+        format: 'image/png',
+        projection: 'EPSG:4326',
+        tileGrid: tileGrid,
+        style: 'raster',
+        crossOrigin: 'anonymous'
+    });
+}
+
+var wmtsSources = {
+    's2-alltide': createWmtsSource(
+        'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_p15-trueColour_v2'),
+    's2-lowtide': createWmtsSource(
+        'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-trueColour')
+};
+
+// === ENHANCEMENT EXPRESSION ===
+
+function buildChannelExpr(bandNum, blackVar, whiteVar) {
+    var input = ['*', 255, ['case',
+        ['==', ['var', 'singleBand'], 1], ['band', 1],
+        ['==', ['var', 'singleBand'], 2], ['band', 2],
+        ['==', ['var', 'singleBand'], 3], ['band', 3],
+        ['band', bandNum]
+    ]];
+    return [
+        '*', 255,
+        ['^',
+            ['clamp',
+                ['/',
+                    ['-', input, ['var', blackVar]],
+                    ['-', ['var', whiteVar], ['var', blackVar]]
+                ],
+                0, 1
+            ],
+            ['/', 1, ['var', 'gamma']]
+        ]
+    ];
+}
+
+var colorExpr = [
+    'color',
+    buildChannelExpr(1, 'blackR', 'whiteR'),
+    buildChannelExpr(2, 'blackG', 'whiteG'),
+    buildChannelExpr(3, 'blackB', 'whiteB'),
+    1
+];
+
+// === MAP SETUP ===
+
+var view = new ol.View({
+    projection: 'EPSG:4326',
+    center: INITIAL_CENTER,
+    zoom: INITIAL_ZOOM,
+    minZoom: 3,
+    maxZoom: 18
+});
+
+var defaultVariables = {
+    blackR: 0, blackG: 0, blackB: 0,
+    whiteR: 255, whiteG: 255, whiteB: 255,
+    gamma: 1.0, singleBand: 0
+};
+
+var enhancedLayer = new ol.layer.WebGLTile({
+    source: wmtsSources['s2-alltide'],
+    style: {
+        variables: Object.assign({}, defaultVariables),
+        color: colorExpr
+    }
+});
+
+// === REEF FEATURES OVERLAY ===
+
+var reefSource = new ol.source.Vector({
+    url: 'data/reef-features-subset.geojson',
+    format: new ol.format.GeoJSON()
+});
+
+var reefLayer = new ol.layer.Vector({
+    source: reefSource,
+    style: new ol.style.Style({
+        stroke: new ol.style.Stroke({
+            color: 'rgba(255, 102, 0, 0.7)',
+            width: 2
+        })
+    }),
+    visible: true
+});
+
+// === HIGHLIGHT LAYER (selected polygon) ===
+
+var highlightSource = new ol.source.Vector();
+var highlightLayer = new ol.layer.Vector({
+    source: highlightSource,
+    style: new ol.style.Style({
+        stroke: new ol.style.Stroke({
+            color: '#00CCCC',
+            width: 3
+        })
+    })
+});
+
+// === HINT POINTS LAYER (interior dots indicating which reef) ===
+
+var hintSource = new ol.source.Vector();
+var hintLayer = new ol.layer.Vector({
+    source: hintSource,
+    style: new ol.style.Style({
+        image: new ol.style.Circle({
+            radius: 4,
+            fill: new ol.style.Fill({ color: '#000' })
+        })
+    })
+});
+
+// === RESULTS LAYER (snap lines + distance labels) ===
+
+var resultsSource = new ol.source.Vector();
+var resultsLayer = new ol.layer.Vector({
+    source: resultsSource,
+    style: function (feature) {
+        var dist = feature.get('distance');
+        if (dist === undefined) return null;
+        return new ol.style.Style({
+            stroke: new ol.style.Stroke({
+                color: '#fff',
+                width: 2,
+                lineDash: [6, 4]
+            }),
+            text: new ol.style.Text({
+                text: dist + ' m',
+                font: 'bold 12px system-ui',
+                fill: new ol.style.Fill({ color: '#fff' }),
+                stroke: new ol.style.Stroke({ color: '#000', width: 3 }),
+                placement: 'point',
+                overflow: true
+            })
+        });
+    }
+});
+
+// === DRAGGABLE POINTS LAYER ===
+
+var pointsSource = new ol.source.Vector();
+var pointsLayer = new ol.layer.Vector({
+    source: pointsSource,
+    style: function (feature) {
+        var num = feature.get('pointNum');
+        return new ol.style.Style({
+            image: new ol.style.Circle({
+                radius: 12,
+                fill: new ol.style.Fill({ color: '#fff' }),
+                stroke: new ol.style.Stroke({ color: '#333', width: 2 })
+            }),
+            text: new ol.style.Text({
+                text: String(num),
+                font: 'bold 12px system-ui',
+                fill: new ol.style.Fill({ color: '#333' })
+            })
+        });
+    }
+});
+
+// === RULER LAYER ===
+
+var rulerSource = new ol.source.Vector();
+var rulerLayer = new ol.layer.Vector({
+    source: rulerSource,
+    style: function (feature) {
+        var type = feature.getGeometry().getType();
+        if (type === 'Point') {
+            return new ol.style.Style({
+                image: new ol.style.Circle({
+                    radius: 5,
+                    fill: new ol.style.Fill({ color: '#FFD700' }),
+                    stroke: new ol.style.Stroke({ color: '#333', width: 1.5 })
+                })
+            });
+        }
+        // LineString
+        var dist = feature.get('distance');
+        var label = dist !== undefined ? dist + ' m' : '';
+        return new ol.style.Style({
+            stroke: new ol.style.Stroke({
+                color: '#FFD700',
+                width: 2
+            }),
+            text: label ? new ol.style.Text({
+                text: label,
+                font: 'bold 13px system-ui',
+                fill: new ol.style.Fill({ color: '#FFD700' }),
+                stroke: new ol.style.Stroke({ color: '#000', width: 3 }),
+                placement: 'point',
+                overflow: true
+            }) : undefined
+        });
+    }
+});
+
+// === LEASH RADIUS LAYER (shown only during drag) ===
+
+var leashSource = new ol.source.Vector();
+var leashLayer = new ol.layer.Vector({
+    source: leashSource,
+    style: new ol.style.Style({
+        stroke: new ol.style.Stroke({
+            color: 'rgba(255, 255, 255, 0.6)',
+            width: 1.5,
+            lineDash: [4, 4]
+        })
+    }),
+    visible: false
+});
+
+// === MAP ===
+
+var map = new ol.Map({
+    target: 'map',
+    layers: [enhancedLayer, reefLayer, highlightLayer, hintLayer, resultsLayer,
+             leashLayer, pointsLayer, rulerLayer],
+    view: view
+});
+
+// === TRANSLATE INTERACTION (drag points with leash) ===
+
+var translateInteraction = new ol.interaction.Translate({
+    layers: [pointsLayer]
+});
+map.addInteraction(translateInteraction);
+
+// Constrain drag to leash radius
+translateInteraction.on('translating', function (evt) {
+    var features = evt.features.getArray();
+    for (var i = 0; i < features.length; i++) {
+        var f = features[i];
+        var origin = f.get('spawnCoord');
+        var radius = f.get('leashRadius');
+        if (!origin || !radius) continue;
+
+        var coord = f.getGeometry().getCoordinates();
+        var dx = coord[0] - origin[0];
+        var dy = coord[1] - origin[1];
+        var dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist > radius) {
+            // Clamp to radius
+            var scale = radius / dist;
+            f.getGeometry().setCoordinates([
+                origin[0] + dx * scale,
+                origin[1] + dy * scale
+            ]);
+        }
+    }
+});
+
+// Show leash circle when drag starts
+translateInteraction.on('translatestart', function (evt) {
+    leashSource.clear();
+    var features = evt.features.getArray();
+    for (var i = 0; i < features.length; i++) {
+        var f = features[i];
+        var origin = f.get('spawnCoord');
+        var radius = f.get('leashRadius');
+        if (!origin || !radius) continue;
+
+        // Create a circle polygon (approximated with 64 segments)
+        var circle = new ol.geom.Circle(origin, radius);
+        var poly = ol.geom.Polygon.fromCircle(circle, 64);
+        leashSource.addFeature(new ol.Feature({ geometry: poly }));
+    }
+    leashLayer.setVisible(true);
+});
+
+// Hide leash circle when drag ends
+translateInteraction.on('translateend', function () {
+    leashLayer.setVisible(false);
+    leashSource.clear();
+});
+
+// === STATE ===
+
+var state = {
+    mode: 'boundary',          // 'boundary' or 'ruler'
+    activePreset: 's2-alltide',
+    // Boundary mode
+    selectedFeature: null,     // the reef ol.Feature
+    selectedGeometry: null,    // its geometry (Polygon or MultiPolygon)
+    // Ruler mode
+    rulerState: 'idle',        // 'idle', 'first-placed', 'complete'
+    rulerStart: null,          // [lon, lat]
+    rulerLineFeature: null,    // the live line feature
+    rulerStartFeature: null    // the start point feature
+};
+
+var statusEl = document.getElementById('status');
+var btnCheck = document.getElementById('btn-check');
+var btnClear = document.getElementById('btn-clear');
+var btnRandom = document.getElementById('btn-random');
+
+function setStatus(html) {
+    statusEl.innerHTML = html;
+}
+
+// === PRESET SWITCHING (minimal) ===
+
+(function () {
+    var container = document.getElementById('style-selector');
+    var keys = Object.keys(PRESETS);
+    for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        var preset = PRESETS[key];
+        var label = document.createElement('label');
+        var radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'style';
+        radio.value = key;
+        if (i === 0) radio.checked = true;
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(' ' + preset.label));
+        container.appendChild(label);
+    }
+
+    container.addEventListener('change', function (e) {
+        if (e.target.name === 'style') {
+            var preset = PRESETS[e.target.value];
+            state.activePreset = e.target.value;
+            enhancedLayer.setSource(wmtsSources[preset.baseLayer]);
+            enhancedLayer.updateStyleVariables(
+                Object.assign({}, preset.vars));
+        }
+    });
+})();
+
+// === MODE SWITCHING ===
+
+document.getElementById('mode-selector').addEventListener('change', function (e) {
+    if (e.target.name !== 'mode') return;
+    state.mode = e.target.value;
+    clearBoundaryState();
+    clearRulerState();
+    updateModeUI();
+});
+
+function updateModeUI() {
+    var isBoundary = (state.mode === 'boundary');
+    document.getElementById('boundary-buttons').style.display =
+        isBoundary ? '' : 'none';
+    translateInteraction.setActive(isBoundary);
+    if (isBoundary) {
+        setStatus('Click a reef polygon to select it, or click <b>Random Reef</b>.');
+    } else {
+        setStatus('Click to set the start point.');
+    }
+}
+
+// === BOUNDARY POINT PLACEMENT ===
+
+function clearBoundaryState() {
+    highlightSource.clear();
+    pointsSource.clear();
+    resultsSource.clear();
+    hintSource.clear();
+    state.selectedFeature = null;
+    state.selectedGeometry = null;
+    btnCheck.disabled = true;
+}
+
+// Get the exterior ring coordinates for point spawning. For MultiPolygon,
+// use the polygon with the largest perimeter.
+function getExteriorRing(geom) {
+    if (geom.getType() === 'MultiPolygon') {
+        var polys = geom.getPolygons();
+        var best = null;
+        var bestLen = 0;
+        for (var i = 0; i < polys.length; i++) {
+            var ring = polys[i].getLinearRing(0).getCoordinates();
+            var len = ringLength(ring);
+            if (len > bestLen) { bestLen = len; best = ring; }
+        }
+        return best;
+    }
+    return geom.getLinearRing(0).getCoordinates();
+}
+
+// Euclidean distance between two [lon,lat] coords (in degrees, adequate for
+// relative spacing at this latitude).
+function segLen(a, b) {
+    var dx = a[0] - b[0], dy = a[1] - b[1];
+    return Math.sqrt(dx * dx + dy * dy);
+}
+
+function ringLength(coords) {
+    var total = 0;
+    for (var i = 1; i < coords.length; i++) {
+        total += segLen(coords[i - 1], coords[i]);
+    }
+    return total;
+}
+
+// Sample a point at a given cumulative distance along a ring, and compute
+// the outward normal direction at that position.
+function sampleAlongRing(coords, targetDist) {
+    var accum = 0;
+    for (var i = 1; i < coords.length; i++) {
+        var d = segLen(coords[i - 1], coords[i]);
+        if (accum + d >= targetDist) {
+            var frac = (targetDist - accum) / d;
+            var x = coords[i - 1][0] + frac * (coords[i][0] - coords[i - 1][0]);
+            var y = coords[i - 1][1] + frac * (coords[i][1] - coords[i - 1][1]);
+            // Outward normal: perpendicular to segment direction. For a
+            // clockwise ring (typical for lon/lat polygons) the outward
+            // normal points to the right of the travel direction.
+            var dx = coords[i][0] - coords[i - 1][0];
+            var dy = coords[i][1] - coords[i - 1][1];
+            var len = Math.sqrt(dx * dx + dy * dy) || 1;
+            // Right-hand normal
+            var nx = dy / len;
+            var ny = -dx / len;
+            return { point: [x, y], normal: [nx, ny] };
+        }
+        accum += d;
+    }
+    // Fallback: return last vertex
+    var last = coords[coords.length - 1];
+    return { point: last, normal: [0, 1] };
+}
+
+// Spawn 4 points at equal spacing along the perimeter, offset outward by a
+// random distance. Random start offset avoids always placing the first point
+// at the same position on the ring.
+function spawnPerimeterPoints(geom) {
+    var ring = getExteriorRing(geom);
+    var perim = ringLength(ring);
+
+    // Offset distance scaled by reef size. Estimate effective width from
+    // bounding box as sqrt(dx * dy) in degrees, convert to approximate metres.
+    var ext = geom.getExtent();
+    var dx = ext[2] - ext[0];
+    var dy = ext[3] - ext[1];
+    var effWidthDeg = Math.sqrt(dx * dy);
+    var effWidthM = effWidthDeg * 111000; // rough deg-to-m at this latitude
+
+    var minOff, maxOff;
+    if (effWidthM < 200) {
+        minOff = 0.001;   // ~100 m
+        maxOff = 0.002;   // ~200 m
+    } else {
+        minOff = 0.002;   // ~200 m
+        maxOff = 0.004;   // ~400 m
+    }
+
+    // Random start between 5% and 20% of perimeter
+    var startFrac = 0.05 + Math.random() * 0.15;
+    var spacing = perim / 4;
+
+    var positions = [];
+    for (var i = 0; i < 4; i++) {
+        var dist = (startFrac * perim + i * spacing) % perim;
+        var sample = sampleAlongRing(ring, dist);
+        var offset = minOff + Math.random() * (maxOff - minOff);
+        // Add some angular randomisation (+/- 30 degrees from normal)
+        var angle = (Math.random() - 0.5) * (Math.PI / 3);
+        var cos = Math.cos(angle), sin = Math.sin(angle);
+        var ox = sample.normal[0] * cos - sample.normal[1] * sin;
+        var oy = sample.normal[0] * sin + sample.normal[1] * cos;
+        positions.push([
+            sample.point[0] + ox * offset,
+            sample.point[1] + oy * offset
+        ]);
+    }
+    return positions;
+}
+
+// Generate 4 random points inside the polygon to hint which reef is selected.
+// Uses rejection sampling within the bounding box.
+function addHintPoints(geom) {
+    hintSource.clear();
+    var ext = geom.getExtent();
+    var xmin = ext[0], ymin = ext[1], xmax = ext[2], ymax = ext[3];
+    var count = 0;
+    var attempts = 0;
+    while (count < 4 && attempts < 200) {
+        attempts++;
+        var x = xmin + Math.random() * (xmax - xmin);
+        var y = ymin + Math.random() * (ymax - ymin);
+        if (geom.intersectsCoordinate([x, y])) {
+            hintSource.addFeature(new ol.Feature({
+                geometry: new ol.geom.Point([x, y])
+            }));
+            count++;
+        }
+    }
+}
+
+function selectReefFeature(feature, zoomTo) {
+    clearBoundaryState();
+
+    state.selectedFeature = feature;
+    var geom = feature.getGeometry();
+    state.selectedGeometry = geom;
+
+    // Hide reef boundaries so the user cannot see the answer
+    reefLayer.setVisible(false);
+    document.getElementById('toggle-reefs').checked = false;
+
+    // Add 4 random interior hint points to indicate which reef
+    addHintPoints(geom);
+
+    // Spawn four points along the perimeter, offset outward
+    var positions = spawnPerimeterPoints(geom);
+
+    // Leash radius: 40% of (perimeter / 4), but at minimum 1.5x the max
+    // spawn offset so the point can always reach the boundary.
+    var ring = getExteriorRing(geom);
+    var perim = ringLength(ring);
+    var ext2 = geom.getExtent();
+    var effWidthDeg = Math.sqrt((ext2[2] - ext2[0]) * (ext2[3] - ext2[1]));
+    var effWidthM = effWidthDeg * 111000;
+    var maxOff = (effWidthM < 200) ? 0.002 : 0.004;
+    var leashRadius = Math.max((perim / 4) * 0.4, maxOff * 1.05);
+
+    for (var i = 0; i < positions.length; i++) {
+        var pt = new ol.Feature({
+            geometry: new ol.geom.Point(positions[i]),
+            pointNum: i + 1,
+            spawnCoord: positions[i].slice(),
+            leashRadius: leashRadius
+        });
+        pointsSource.addFeature(pt);
+    }
+
+    // Zoom to the feature with padding
+    if (zoomTo) {
+        var ext = geom.getExtent();
+        var dx = ext[2] - ext[0];
+        var dy = ext[3] - ext[1];
+        var pad = Math.max(dx, dy) * 0.8;
+        var padded = [
+            ext[0] - pad, ext[1] - pad,
+            ext[2] + pad, ext[3] + pad
+        ];
+        view.fit(padded, { duration: 500 });
+    }
+
+    btnCheck.disabled = false;
+
+    var typeL3 = feature.get('RB_Type_L3') || feature.get('RB_Type_L2') || '?';
+    setStatus('Type: <b>' + typeL3 + '</b><br>' +
+              'Drag the numbered points to the reef boundary, ' +
+              'then click <b>Check Distances</b>.');
+}
+
+// === NEAREST POINT ON POLYGON ===
+
+// For MultiPolygon, check each component polygon and return the overall
+// closest point.
+function getClosestPointOnGeometry(geom, coord) {
+    if (geom.getType() === 'MultiPolygon') {
+        var polys = geom.getPolygons();
+        var bestDist = Infinity;
+        var bestPt = null;
+        for (var i = 0; i < polys.length; i++) {
+            var cp = polys[i].getClosestPoint(coord);
+            var d = Math.pow(cp[0] - coord[0], 2) +
+                    Math.pow(cp[1] - coord[1], 2);
+            if (d < bestDist) {
+                bestDist = d;
+                bestPt = cp;
+            }
+        }
+        return bestPt;
+    }
+    return geom.getClosestPoint(coord);
+}
+
+function roundTo5(val) {
+    return Math.round(val / 5) * 5;
+}
+
+function checkDistances() {
+    if (!state.selectedGeometry) return;
+    resultsSource.clear();
+
+    // Show the reef boundary and highlight so user can see the answer
+    reefLayer.setVisible(true);
+    document.getElementById('toggle-reefs').checked = true;
+    var highlight = new ol.Feature({ geometry: state.selectedGeometry.clone() });
+    highlightSource.addFeature(highlight);
+
+    var points = pointsSource.getFeatures();
+    var lines = [];
+    var total = 0;
+
+    for (var i = 0; i < points.length; i++) {
+        var coord = points[i].getGeometry().getCoordinates();
+        var closest = getClosestPointOnGeometry(state.selectedGeometry, coord);
+        var distM = ol.sphere.getDistance(coord, closest);
+        var rounded = roundTo5(distM);
+
+        var line = new ol.Feature({
+            geometry: new ol.geom.LineString([coord, closest]),
+            distance: rounded
+        });
+        resultsSource.addFeature(line);
+
+        // Small circle at the snap point on the boundary
+        var snapPt = new ol.Feature({
+            geometry: new ol.geom.Point(closest)
+        });
+        snapPt.setStyle(new ol.style.Style({
+            image: new ol.style.Circle({
+                radius: 4,
+                fill: new ol.style.Fill({ color: '#FF3333' }),
+                stroke: new ol.style.Stroke({ color: '#fff', width: 1.5 })
+            })
+        }));
+        resultsSource.addFeature(snapPt);
+
+        lines.push('Point ' + (i + 1) + ': ' + rounded + ' m');
+        total += rounded;
+    }
+
+    var mean = roundTo5(total / points.length);
+    setStatus(lines.join('<br>') + '<br><b>Mean: ' + mean + ' m</b>');
+}
+
+// === RULER TOOL ===
+
+function clearRulerState() {
+    rulerSource.clear();
+    state.rulerState = 'idle';
+    state.rulerStart = null;
+    state.rulerLineFeature = null;
+    state.rulerStartFeature = null;
+}
+
+function rulerClick(coord) {
+    if (state.rulerState === 'idle' || state.rulerState === 'complete') {
+        // Place first point (clear previous if complete)
+        rulerSource.clear();
+        state.rulerStart = coord;
+        state.rulerStartFeature = new ol.Feature({
+            geometry: new ol.geom.Point(coord)
+        });
+        rulerSource.addFeature(state.rulerStartFeature);
+
+        // Create a live line that will update on pointermove
+        state.rulerLineFeature = new ol.Feature({
+            geometry: new ol.geom.LineString([coord, coord])
+        });
+        rulerSource.addFeature(state.rulerLineFeature);
+
+        state.rulerState = 'first-placed';
+        setStatus('Click to set the end point.');
+
+    } else if (state.rulerState === 'first-placed') {
+        // Place second point, compute distance
+        var endPt = new ol.Feature({ geometry: new ol.geom.Point(coord) });
+        rulerSource.addFeature(endPt);
+
+        // Finalise line geometry
+        state.rulerLineFeature.getGeometry().setCoordinates(
+            [state.rulerStart, coord]);
+        var distM = ol.sphere.getDistance(state.rulerStart, coord);
+        var rounded = roundTo5(distM);
+        state.rulerLineFeature.set('distance', rounded);
+
+        state.rulerState = 'complete';
+        setStatus('Distance: <b>' + rounded + ' m</b><br>' +
+                  'Click to start a new measurement.');
+    }
+}
+
+function rulerPointerMove(coord) {
+    if (state.rulerState !== 'first-placed') return;
+    if (!state.rulerLineFeature) return;
+    state.rulerLineFeature.getGeometry().setCoordinates(
+        [state.rulerStart, coord]);
+}
+
+// === MAP CLICK HANDLER ===
+
+map.on('singleclick', function (evt) {
+    if (state.mode === 'boundary') {
+        // Check if user clicked on a draggable point (ignore if so)
+        var hitPoint = false;
+        map.forEachFeatureAtPixel(evt.pixel, function (f, layer) {
+            if (layer === pointsLayer) hitPoint = true;
+        });
+        if (hitPoint) return;
+
+        // Try to select a reef feature
+        var found = null;
+        map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
+            if (layer === reefLayer && !found) {
+                found = feature;
+            }
+        });
+        if (found) {
+            selectReefFeature(found, false);
+        }
+
+    } else if (state.mode === 'ruler') {
+        rulerClick(evt.coordinate);
+    }
+});
+
+// === POINTER MOVE (ruler rubber-band) ===
+
+map.on('pointermove', function (evt) {
+    if (state.mode === 'ruler') {
+        rulerPointerMove(evt.coordinate);
+    }
+});
+
+// === UI: BUTTONS ===
+
+btnCheck.addEventListener('click', function () {
+    checkDistances();
+});
+
+btnClear.addEventListener('click', function () {
+    clearBoundaryState();
+    // Restore reef boundaries visibility
+    reefLayer.setVisible(true);
+    document.getElementById('toggle-reefs').checked = true;
+    setStatus('Click a reef polygon to select it, or click <b>Random Reef</b>.');
+});
+
+// === UI: RANDOM REEF ===
+
+btnRandom.addEventListener('click', function () {
+    var features = reefSource.getFeatures();
+    if (features.length === 0) {
+        setStatus('Reef features not yet loaded. Try again.');
+        return;
+    }
+    var idx = Math.floor(Math.random() * features.length);
+    selectReefFeature(features[idx], true);
+});
+
+// === UI: REEF OVERLAY TOGGLE ===
+
+document.getElementById('toggle-reefs').addEventListener('change', function () {
+    reefLayer.setVisible(this.checked);
+    highlightLayer.setVisible(this.checked);
+});
+
+// === UI: RESET VIEW ===
+
+document.getElementById('reset-view').addEventListener('click', function () {
+    view.animate({
+        center: INITIAL_CENTER,
+        zoom: INITIAL_ZOOM,
+        duration: 300
+    });
+});
+
+// === INITIALISATION ===
+
+updateModeUI();
+    </script>
+</body>
+</html>

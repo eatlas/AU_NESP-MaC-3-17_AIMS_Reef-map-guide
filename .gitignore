@@ -1,0 +1,9 @@
+node_modules/
+/data/
+/working/
+/dist/
+deprecated/
+.VSCodeCounter/
+__pycache__/
+*.pyc
+

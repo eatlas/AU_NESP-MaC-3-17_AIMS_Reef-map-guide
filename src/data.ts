@@ -42,6 +42,8 @@ const TrainingData = (() => {
     let _loading: Promise<TrainingDataSet> | null = null;
     const _pools: Record<string, PoolEntry[]> = {};
     const _poolLoading: Record<string, Promise<PoolEntry[]> | undefined> = {};
+    let _videos: any | null = null;
+    let _videosLoading: Promise<any> | null = null;
 
     async function fetchJson(url: string): Promise<any> {
         const resp = await fetch(url);
@@ -173,6 +175,45 @@ const TrainingData = (() => {
         return { type: 'FeatureCollection', features };
     }
 
+    /** Load and cache geo-media videos. */
+    function loadVideos(): Promise<any> {
+        if (_videos) return Promise.resolve(_videos);
+        if (_videosLoading) return _videosLoading;
+
+        _videosLoading = fetchJson(`${DATA_PATH}/geo-media-videos.json`)
+            .then((data: any) => {
+                _videos = data;
+                return data;
+            })
+            .catch(() => {
+                // Videos are optional; return empty collection on failure
+                _videos = { type: 'FeatureCollection', features: [] };
+                return _videos;
+            });
+        return _videosLoading;
+    }
+
+    /** Get all loaded video features. */
+    function getVideos(): any[] {
+        if (!_videos) return [];
+        return _videos.features || [];
+    }
+
+    /**
+     * Select a video deterministically based on a seed string.
+     * Hashes the string to derive an index into the video list.
+     */
+    function selectVideo(seed: string): any | null {
+        const videos = getVideos();
+        if (videos.length === 0) return null;
+        let hash = 0;
+        for (let i = 0; i < seed.length; i++) {
+            hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
+        }
+        const idx = Math.abs(hash) % videos.length;
+        return videos[idx];
+    }
+
     return {
         DATA_PATH,
         load,
@@ -185,5 +226,8 @@ const TrainingData = (() => {
         getEdgeAccuracyLinesForRA,
         loadPool,
         isLocationAvailable,
+        loadVideos,
+        getVideos,
+        selectVideo,
     };
 })();

@@ -132,6 +132,8 @@ const Questions = (() => {
         if (isReview || (qRecord.answered && _mode === 'tutorial')) {
             showAnswer();
         }
+
+        updateNextButtonState();
     }
 
     /** Clean up any question-specific map layers and interactions. */
@@ -541,7 +543,10 @@ const Questions = (() => {
 
     function renderBPPControls(isReview: boolean): string {
         let html = '<div class="bpp-controls">' +
-            '<p>Drag the four boundary points to the reef edge.</p>' +
+            '<p>Drag the four boundary points to the closest edge of the ideal mapping of this reef. ' +
+            'You will be assessed on the distance between your point and the closest edge of the mapped reef.</p> ' +
+            '<p>The small black dots are randomly placed in the feature boundary to be mapped. ' +
+            'Each drag point has a leash to encourage distributing them around the perimeter.</p>' +
             '<span id="bpp-status"></span>' +
             '</div>';
         return html;
@@ -1067,6 +1072,64 @@ const Questions = (() => {
                 };
                 qRecord.answered = estimate != null && !isNaN(estimate);
                 break;
+            }
+        }
+        updateNextButtonState();
+    }
+
+    /**
+     * Check whether all required fields for the current question are filled.
+     */
+    function isQuestionFullyComplete(): boolean {
+        if (!_block) return false;
+        const qRecord = _block.questions[_questionIndex];
+        if (!qRecord) return false;
+        const qType = qRecord.questionType;
+
+        switch (qType) {
+            case 'SAR':
+                return _sarMarkers.length > 0 || _sarNoReefs;
+            case 'L2':
+                for (let i = 0; i < _answerFeatures.length; i++) {
+                    const selected = document.querySelector<HTMLInputElement>(`input[name="l2-type-${i}"]:checked`);
+                    if (!selected) return false;
+                }
+                return _answerFeatures.length > 0;
+            case 'L3':
+                for (let i = 0; i < _answerFeatures.length; i++) {
+                    const typeSelect = document.getElementById(`l3-type-${i}`) as HTMLSelectElement | null;
+                    const confRadio = document.querySelector<HTMLInputElement>(`input[name="l3-conf-${i}"]:checked`);
+                    if (!typeSelect || !typeSelect.value || !confRadio) return false;
+                }
+                return _answerFeatures.length > 0;
+            case 'BPP':
+                return true; // Points are always placed (pre-spawned)
+            case 'EAE': {
+                const estInput = document.getElementById('eae-estimate') as HTMLInputElement | null;
+                const val = estInput ? parseFloat(estInput.value) : NaN;
+                return !isNaN(val);
+            }
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * Update the Next button styling based on whether the question is fully complete.
+     * On the last question (no Next button), targets the Finish button instead.
+     */
+    function updateNextButtonState(): void {
+        const nextBtn = document.getElementById('nav-next');
+        const finishBtn = document.getElementById('nav-finish');
+        const targetBtn = nextBtn || finishBtn;
+        if (!targetBtn) return;
+        if (isQuestionFullyComplete()) {
+            targetBtn.classList.add('btn-primary');
+            targetBtn.classList.remove('btn-finish-deemph');
+        } else {
+            targetBtn.classList.remove('btn-primary');
+            if (targetBtn === finishBtn && nextBtn) {
+                targetBtn.classList.add('btn-finish-deemph');
             }
         }
     }

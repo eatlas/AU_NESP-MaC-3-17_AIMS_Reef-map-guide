@@ -65,7 +65,7 @@ hash routes.
 
 ---
 
-## Phase 2: Data Preprocessing Pipeline
+## Phase 2: Data Preprocessing Pipeline - COMPLETE
 
 Build the Python scripts that select candidate locations, support manual
 curation in QGIS and generate the JSON data files consumed by the web
@@ -129,7 +129,7 @@ reasonable zoom levels.
 
 ---
 
-## Phase 3: All Question Types, Question Sequencing and Session Management
+## Phase 3: All Question Types, Question Sequencing and Session Management - COMPLETE
 
 Build the complete question-answering experience: all five question types,
 URL-hash-based question sequencing, session persistence and results review.

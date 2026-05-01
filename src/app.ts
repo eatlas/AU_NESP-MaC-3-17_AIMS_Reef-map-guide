@@ -12,6 +12,8 @@ const App = (() => {
     let mapViewer: MapViewer | null = null;
     let enhancementControls: EnhancementControls | null = null;
     let currentRoute: { path: string; params: string[] } | null = null;
+    let _activeSessionKey: string | null = null;
+    let _activeQuestionIndex: number = -1;
 
     // === URL HELPERS ===
 
@@ -35,6 +37,12 @@ const App = (() => {
     function handleRoute(): void {
         const route = getRoute();
         currentRoute = route;
+
+        // Clear active question tracking when leaving question screens
+        if (route.path !== 'q' && route.path !== 'review') {
+            _activeSessionKey = null;
+            _activeQuestionIndex = -1;
+        }
 
         switch (route.path) {
             case '':
@@ -257,6 +265,20 @@ const App = (() => {
 
     // === QUESTION SCREEN ===
 
+    /** Get the section index (0-based) for a given question index.
+     *  Returns which type-section the question belongs to. */
+    function getSectionIndex(decoded: { id: string; type: string }[], questionIndex: number): number {
+        let sectionIdx = 0;
+        let prevType = decoded[0]?.type || '';
+        for (let i = 1; i <= questionIndex; i++) {
+            if (decoded[i].type !== prevType) {
+                sectionIdx++;
+                prevType = decoded[i].type;
+            }
+        }
+        return sectionIdx;
+    }
+
     function renderQuestion(mode: string, length: string, difficulty: string, questionList: string, index: number): void {
         renderQuestionInternal(mode, length, difficulty, questionList, index, false);
     }
@@ -268,6 +290,9 @@ const App = (() => {
             navigate('#/');
             return;
         }
+
+        _activeSessionKey = sessionKey;
+        _activeQuestionIndex = index;
 
         AppState.updateProgress(sessionKey, index);
 
@@ -421,7 +446,13 @@ const App = (() => {
                     }
                 } else {
                     if (index < totalQuestions - 1) {
-                        navigate('#/q/' + base + '/' + (index + 1));
+                        // In tutorial mode, insert video page at section boundaries
+                        if (mode === 'tutorial' && decoded[index + 1] && decoded[index].type !== decoded[index + 1].type) {
+                            const sectionIdx = getSectionIndex(decoded, index);
+                            navigate('#/video/' + base + '/' + sectionIdx);
+                        } else {
+                            navigate('#/q/' + base + '/' + (index + 1));
+                        }
                     }
                 }
             });
@@ -621,15 +652,22 @@ const App = (() => {
                 if (index < totalQ - 1) {
                     navHtml += '<button id="nav-next" style="display:none">Next</button>';
                 } else {
-                    navHtml += '<button id="nav-finish-tutorial" class="btn-finish" style="display:none">Finish</button>';
+                    navHtml += '<button id="nav-finish-tutorial" class="btn-primary" style="display:none">Finish</button>';
                 }
             } else {
-                if (index < totalQ - 1) navHtml += '<button id="nav-next">Next</button>';
-            }
-            if (block.mode === 'test') {
-                const answeredCount = block.questions.filter(q => q.answered).length;
-                navHtml += `<span class="answered-count">${answeredCount}/${totalQ} answered</span>`;
-                navHtml += '<button id="nav-finish" class="btn-finish">Finish Test</button>';
+                if (block.mode === 'test') {
+                    const answeredCount = block.questions.filter(q => q.answered).length;
+                    if (index < totalQ - 1) {
+                        navHtml += '<button id="nav-finish" class="btn-finish-deemph">Finish Test</button>';
+                        navHtml += `<span class="answered-count">${answeredCount}/${totalQ} answered</span>`;
+                        navHtml += '<button id="nav-next">Next</button>';
+                    } else {
+                        navHtml += `<span class="answered-count">${answeredCount}/${totalQ} answered</span>`;
+                        navHtml += '<button id="nav-finish">Finish Test</button>';
+                    }
+                } else {
+                    if (index < totalQ - 1) navHtml += '<button id="nav-next">Next</button>';
+                }
             }
         }
         navHtml += '</div>';
@@ -822,15 +860,229 @@ const App = (() => {
 
     function renderVideo(mode: string, length: string, difficulty: string, questionList: string, section: string): void {
         const base = sessionBasePath(mode, length, difficulty, questionList);
+        const decoded = AppState.decodeQuestionList(questionList);
+        const sectionNum = parseInt(section, 10) || 0;
+
+        // Determine the question index for the first question of the next section.
+        // Sections are the type groups in order: SAR=0, L2=1, L3=2, BPP=3, EAE=4.
+        // Video N appears after section N, so Continue goes to the start of section N+1.
+        const typeOrder = ['SAR', 'L2', 'L3', 'BPP', 'EAE'];
+        let nextQuestionIndex = decoded.length; // default: end
+        let sectionsSeen = 0;
+        let prevType = '';
+        for (let i = 0; i < decoded.length; i++) {
+            if (decoded[i].type !== prevType) {
+                if (sectionsSeen === sectionNum + 1) {
+                    nextQuestionIndex = i;
+                    break;
+                }
+                sectionsSeen++;
+                prevType = decoded[i].type;
+            }
+        }
+
+        // Select a video deterministically from the question list + section
+        const videoSeed = questionList + ':video:' + section;
+
         const app = document.getElementById('app')!;
-        app.innerHTML =
-            '<div class="landing">' +
-            '<h1>Video</h1>' +
-            '<p style="color:#888">Video pages will be implemented in Phase 4.</p>' +
-            '<div class="landing-buttons">' +
-            `<button onclick="App.navigate('#/q/${base}/${section}')">Continue</button>` +
-            '</div>' +
-            '</div>';
+
+        // Load videos and render
+        TrainingData.loadVideos().then(() => {
+            const video = TrainingData.selectVideo(videoSeed);
+
+            const regionName = video?.properties?.RegionName || 'Video';
+            const notes = video?.properties?.Notes || '';
+            const highlight = video?.properties?.Highlight || '';
+            const author = video?.properties?.Author || '';
+            let videoUrl = video?.properties?.URL || '';
+
+            // Convert YouTube URL to embed format
+            const embedUrl = youtubeToEmbed(videoUrl);
+
+            // Build the video page layout
+            const sectionName = typeOrder[sectionNum] || '';
+            const sectionLabel = QUESTION_TYPE_NAMES[sectionName] || sectionName;
+            const nextSectionName = typeOrder[sectionNum + 1] || '';
+            const nextSectionLabel = QUESTION_TYPE_NAMES[nextSectionName] || 'Results';
+
+            // Build style radio list for the map
+            const presetData = [
+                { key: 's2-alltide', label: 'S2 All Tide' },
+                { key: 's2-lowtide', label: 'S2 Low Tide' },
+                { key: 's2-infrared', label: 'S2 Infrared' },
+                { key: 's2-lowtide-red', label: 'S2 Low Tide Red' },
+                { key: 's2-alltide-red', label: 'S2 All Tide Red' },
+                { key: 's2-alltide-green', label: 'S2 All Tide Green' },
+                { key: 's2-alltide-local', label: 'S2 All Tide Local' },
+                { key: 's2-lowtide-local', label: 'S2 Low Tide Local' }
+            ];
+            let styleListHtml = '';
+            for (const p of presetData) {
+                const checked = p.key === 's2-alltide' ? ' checked' : '';
+                styleListHtml += `<label><input type="radio" name="img-style" value="${p.key}"${checked}> ${p.label}</label>`;
+            }
+
+            app.innerHTML =
+                '<div class="video-page">' +
+                // Left panel (collapsed by default)
+                '<div class="left-panel collapsed">' +
+                '<button class="collapse-toggle" id="panel-collapse-toggle">\u25B6</button>' +
+                '<div class="panel-content">' +
+                '<div class="panel-section-title">Image Style</div>' +
+                `<div class="style-list">${styleListHtml}</div>` +
+                '<div class="panel-section-title" style="margin-top:10px">Enhancement</div>' +
+                '<div id="enhancement-container"></div>' +
+                '</div>' +
+                '</div>' +
+                // Content area: map + video split
+                '<div class="video-content">' +
+                '<div class="video-split" id="video-split">' +
+                '<div class="video-map-pane" id="video-map-pane">' +
+                '<div id="map"></div>' +
+                '</div>' +
+                '<div class="video-divider" id="video-divider">' +
+                '<button class="divider-btn" id="divider-left" title="More map">\u25C0</button>' +
+                '<button class="divider-btn" id="divider-right" title="More video">\u25B6</button>' +
+                '</div>' +
+                '<div class="video-iframe-pane" id="video-iframe-pane">' +
+                (embedUrl
+                    ? `<iframe id="video-iframe" src="${embedUrl}" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>`
+                    : '<p class="video-unavailable">No video available for this section.</p>') +
+                '</div>' +
+                '</div>' +
+                // Bottom strip
+                '<div class="video-bottom-strip">' +
+                '<div class="video-info">' +
+                `<span class="video-region">${escapeHtml(regionName)}</span>` +
+                (highlight ? ` <span class="video-highlight">${escapeHtml(highlight)}</span>` : '') +
+                (notes ? `<p class="video-notes">${escapeHtml(notes)}</p>` : '') +
+                (author ? `<p class="video-author">Credit: ${escapeHtml(author)}</p>` : '') +
+                '</div>' +
+                '<div class="video-nav">' +
+                `<span class="video-section-label">After: ${escapeHtml(sectionLabel)} \u2192 Next: ${escapeHtml(nextSectionLabel)}</span>` +
+                `<button class="btn-primary" id="video-continue">Continue</button>` +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+
+            // Initialise map
+            const mapEl = document.getElementById('map')!;
+            mapViewer = new MapViewer(mapEl);
+
+            // Show video location polygon on the map if available
+            if (video && video.geometry) {
+                const videoGeoJson = {
+                    type: 'FeatureCollection',
+                    features: [video]
+                };
+                mapViewer.setReefFeatures(videoGeoJson);
+                mapViewer.setOverlayVisible('reefs', true);
+
+                // Fit to video polygon extent
+                const coords = video.geometry.coordinates;
+                if (coords && coords[0]) {
+                    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                    for (const ring of coords[0]) {
+                        if (ring[0] < minX) minX = ring[0];
+                        if (ring[1] < minY) minY = ring[1];
+                        if (ring[0] > maxX) maxX = ring[0];
+                        if (ring[1] > maxY) maxY = ring[1];
+                    }
+                    mapViewer.fitBounds([minX, minY, maxX, maxY], { padding: [40, 40, 40, 40] });
+                }
+            }
+
+            // Enhancement controls
+            const enhContainer = document.getElementById('enhancement-container');
+            if (enhContainer) {
+                enhancementControls = new EnhancementControls(enhContainer, mapViewer);
+            }
+
+            // Wire style radios
+            document.querySelectorAll<HTMLInputElement>('input[name="img-style"]').forEach((radio) => {
+                radio.addEventListener('change', function () {
+                    mapViewer!.applyPreset(this.value);
+                    if (enhancementControls) enhancementControls.syncFromMap();
+                });
+            });
+
+            // Wire collapse toggle
+            document.getElementById('panel-collapse-toggle')!.addEventListener('click', function () {
+                const panel = document.querySelector('.left-panel')!;
+                panel.classList.toggle('collapsed');
+                this.textContent = panel.classList.contains('collapsed') ? '\u25B6' : '\u25C0';
+                setTimeout(() => { mapViewer!.updateSize(); }, 250);
+            });
+
+            // Wire divider buttons for split ratio (25/75 -> 50/50 -> 75/25)
+            let splitRatio = 0; // 0=25/75, 1=50/50, 2=75/25
+            const mapPane = document.getElementById('video-map-pane')!;
+            const iframePane = document.getElementById('video-iframe-pane')!;
+
+            function applySplitRatio(): void {
+                const ratios = ['1', '1', '3'];
+                const iframeRatios = ['3', '1', '1'];
+                mapPane.style.flex = ratios[splitRatio];
+                iframePane.style.flex = iframeRatios[splitRatio];
+                setTimeout(() => { mapViewer!.updateSize(); }, 250);
+            }
+            applySplitRatio();
+
+            document.getElementById('divider-left')!.addEventListener('click', () => {
+                if (splitRatio > 0) { splitRatio--; applySplitRatio(); }
+            });
+            document.getElementById('divider-right')!.addEventListener('click', () => {
+                if (splitRatio < 2) { splitRatio++; applySplitRatio(); }
+            });
+
+            // Wire continue button
+            document.getElementById('video-continue')!.addEventListener('click', () => {
+                if (nextQuestionIndex >= decoded.length) {
+                    // No more questions, go to results
+                    navigate('#/results/' + base);
+                } else {
+                    navigate('#/q/' + base + '/' + nextQuestionIndex);
+                }
+            });
+        });
+    }
+
+    /** Convert a YouTube URL to an embeddable iframe URL. */
+    function youtubeToEmbed(url: string): string {
+        if (!url) return '';
+        // Handle youtu.be/ID and youtube.com/watch?v=ID formats
+        let videoId = '';
+        let timeParam = '';
+        try {
+            if (url.indexOf('youtu.be/') >= 0) {
+                const parts = url.split('youtu.be/')[1];
+                const qIdx = parts.indexOf('?');
+                videoId = qIdx >= 0 ? parts.substring(0, qIdx) : parts;
+                if (qIdx >= 0) {
+                    const params = parts.substring(qIdx + 1);
+                    // Match t= anywhere in the query string (may follow si= param)
+                    const tMatch = params.match(/(?:^|&)t=(\d+)/);
+                    if (tMatch) timeParam = '?start=' + tMatch[1];
+                }
+            } else if (url.indexOf('youtube.com') >= 0) {
+                const vMatch = url.match(/[?&]v=([^&]+)/);
+                if (vMatch) videoId = vMatch[1];
+                const tMatch = url.match(/[?&]t=(\d+)/);
+                if (tMatch) timeParam = '?start=' + tMatch[1];
+            }
+        } catch {
+            return '';
+        }
+        if (!videoId) return '';
+        return 'https://www.youtube.com/embed/' + videoId + timeParam;
+    }
+
+    /** Escape HTML special characters. */
+    function escapeHtml(text: string): string {
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(text));
+        return div.innerHTML;
     }
 
     // === PUBLIC API ===
@@ -854,6 +1106,14 @@ const App = (() => {
 
     function init(): void {
         window.addEventListener('hashchange', handleRoute);
+
+        // Save current question state on browser close/refresh
+        window.addEventListener('beforeunload', () => {
+            if (_activeSessionKey && _activeQuestionIndex >= 0) {
+                saveCurrentState(_activeSessionKey, _activeQuestionIndex);
+            }
+        });
+
         handleRoute();
     }
 

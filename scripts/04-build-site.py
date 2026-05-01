@@ -35,6 +35,10 @@ REEF_FILE = (
     f'{IN_3P_PATH}/Aus-Trop-Reef-Features_{AUS_FEATURES_VERSION}/'
     f'AU_NESP-MaC-3-17_AIMS_Aus-Trop-Reef-Features_{AUS_FEATURES_VERSION}.shp'
 )
+GEO_MEDIA_FILE = (
+    f'{IN_3P_PATH}/Geo-media/'
+    f'AU_AIMS_NESP-3-17_Reef-map-geo-media.shp'
+)
 REFERENCE_AREAS_TUTORIAL_DIR = f'{DATA_PATH}/in/reference-areas-tutorial'
 REFERENCE_AREAS_TEST_DIR = f'{DATA_PATH}/in/reference-areas-test'
 OUTPUT_DIR = 'docs/data'
@@ -331,6 +335,44 @@ def write_pool_json(areas, answer_features, edge_lines, bpp, pool_tag):
 
 
 # ---------------------------------------------------------------------------
+# Geo-media video export
+# ---------------------------------------------------------------------------
+def export_geo_media_videos():
+    """Export geo-media videos filtered to HabitatRef=1, MediaType=Video."""
+    if not os.path.exists(GEO_MEDIA_FILE):
+        print(f'  Geo-media file not found: {GEO_MEDIA_FILE}')
+        print('  Skipping video export. Run 01a-download-input-data.py first.')
+        return
+
+    gm = gpd.read_file(GEO_MEDIA_FILE)
+    if gm.crs and gm.crs.to_epsg() != 4326:
+        gm = gm.to_crs('EPSG:4326')
+
+    # Filter to habitat reference videos
+    filtered = gm.copy()
+    if 'HabitatMap' in filtered.columns:
+        filtered = filtered[filtered['HabitatMap'] == 1]
+    if 'MediaType' in filtered.columns:
+        filtered = filtered[filtered['MediaType'] == 'Video']
+
+    if filtered.empty:
+        print('  No matching geo-media videos found.')
+        return
+
+    # Select relevant columns
+    keep_cols = ['RegionName', 'URL', 'Notes', 'Highlight', 'Author', 'geometry']
+    keep_cols = [c for c in keep_cols if c in filtered.columns]
+    filtered = filtered[keep_cols].copy()
+
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    geojson = gdf_to_geojson_dict(filtered)
+    out_path = os.path.join(OUTPUT_DIR, 'geo-media-videos.json')
+    with open(out_path, 'w') as f:
+        json.dump(geojson, f, indent=2)
+    print(f'  geo-media-videos.json: {len(geojson.get("features", []))} videos')
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 def main():
@@ -398,6 +440,10 @@ def main():
     csv_path = os.path.join(WORKING_DIR, 'key-concepts.csv')
     pd.DataFrame({'KeyConcept': KEY_CONCEPTS}).to_csv(csv_path, index=False)
     print(f'  KeyConcepts CSV: {csv_path}')
+
+    # Export geo-media videos
+    print('\nExporting geo-media videos...')
+    export_geo_media_videos()
 
     print('\nBuild complete.')
 

@@ -92,8 +92,12 @@ wheel or buttons. Below the map is a narrow bottom bar containing the answer
 reveal area (hidden until Show Answer is clicked) and navigation buttons.
 In tutorial mode the bottom bar shows Prev and Show Answer. Clicking Show
 Answer reveals the answer and replaces the Show Answer button with Next (or
-Finish on the last question). In test mode an answered count and Finish Test
-button appear alongside Prev and Next.
+Finish on the last question). In test mode the bottom bar shows, from left to
+right: Prev, Finish Test (deemphasised, allows early exit with confirmation),
+answered count, and Next (primary action, on the far right). The Next button
+starts uncoloured and turns blue when all question fields are complete. On the
+last question, Finish Test replaces Next on the right and follows the same
+completion-based colouring.
 
 **Right panel (~280px).** Contains the question type label with a help icon
 and all question-specific controls (see Section 5.4). The panel scrolls
@@ -148,9 +152,11 @@ question), so the user must see the answer before advancing.
 
 ### 5.7 Test Mode Completion
 
-Finish Test button becomes active when all questions are answered. Early finish
-is allowed with a confirmation prompt. On finish the application navigates to
-the results summary.
+On non-last questions, Finish Test is deemphasised on the left as an early-exit
+option. Clicking it triggers a confirmation prompt showing how many questions
+have been answered. On the last question, Finish Test moves to the right
+(replacing Next) and gains primary styling once the question is fully answered.
+On finish the application navigates to the results summary.
 
 ### 5.8 Results Summary
 

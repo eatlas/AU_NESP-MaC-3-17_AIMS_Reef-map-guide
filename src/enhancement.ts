@@ -148,12 +148,28 @@ class EnhancementControls {
             this._setSlider('enh-white-r', vars.whiteR);
             this._setSlider('enh-white-g', vars.whiteG);
             this._setSlider('enh-white-b', vars.whiteB);
+
+            // BUG-01 fix: Force single band off and disable radios for per-channel presets
+            const bandRadios = document.querySelectorAll<HTMLInputElement>('input[name="enh-singleband"]');
+            bandRadios.forEach((radio) => {
+                radio.disabled = true;
+                radio.checked = (parseInt(radio.value, 10) === 0);
+            });
+            if (vars.singleBand !== 0) {
+                this._map.updateStyleVariables({ singleBand: 0 });
+            }
         } else {
             if (syncDiv) syncDiv.style.display = '';
             if (perChDiv) perChDiv.style.display = 'none';
             if (bandRow) bandRow.style.display = '';
             this._setSlider('enh-black-sync', vars.blackR);
             this._setSlider('enh-white-sync', vars.whiteR);
+
+            // BUG-01 fix: Re-enable single band radios for sync presets
+            const bandRadios = document.querySelectorAll<HTMLInputElement>('input[name="enh-singleband"]');
+            bandRadios.forEach((radio) => {
+                radio.disabled = false;
+            });
         }
         this._setSlider('enh-gamma', vars.gamma);
 

@@ -66,7 +66,8 @@ landing page.
 
 ### 5.3 Question Screen
 
-Three zones arranged as left panel, centre map and bottom panel.
+Four zones arranged as left panel, centre column (map + bottom bar), and right
+panel.
 
 **Top bar.** Spans the full width. Contains: home button (returns to landing
 page), mode and difficulty label, current question type name, position within
@@ -84,47 +85,66 @@ state: style radio buttons become small squares, overlays become icons, sliders
 hidden behind a floating popover on click. Collapse state persists in the
 session.
 
-**Centre.** Map viewer filling the remaining space. Bounding box outline drawn
-on the map. Reset View button returns to the question bounding box extent.
-Zoom and pan via scroll wheel or buttons.
+**Centre column.** Map viewer filling the remaining horizontal space between
+the left and right panels. Bounding box outline drawn on the map. Reset View
+button returns to the question bounding box extent. Zoom and pan via scroll
+wheel or buttons. Below the map is a narrow bottom bar containing the answer
+reveal area (hidden until Show Answer is clicked) and navigation buttons.
+In tutorial mode the bottom bar shows Prev and Show Answer. Clicking Show
+Answer reveals the answer and replaces the Show Answer button with Next (or
+Finish on the last question). In test mode an answered count and Finish Test
+button appear alongside Prev and Next.
 
-**Bottom panel.** Variable height depending on question type and state (answer
-revealed or not). Contains: question type label with a help icon, question
-specific controls, navigation buttons (Prev, Next). In tutorial mode a Show
-Answer button is present. In test mode an answered count and Finish Test button
-appear. The map resizes vertically when the bottom panel height changes.
+**Right panel (~280px).** Contains the question type label with a help icon
+and all question-specific controls (see Section 5.4). The panel scrolls
+vertically when content exceeds the viewport height. For multi-feature
+question types (L2, L3) all features are displayed simultaneously as
+stacked cards rather than behind a feature switcher, so the user can see
+and answer every feature without navigating away from the current view.
 
-### 5.4 Question Type Controls (Bottom Panel)
+### 5.4 Question Type Controls (Right Panel)
 
 **Spot All Reefs.** Instruction text. Marker count. Clear All button. User
 clicks on the map to place point markers (deletable, not draggable).
 
-**Classify L2.** Feature navigation (Feature N of M with left/right arrows).
-Four radio buttons: Coral Reef, Rocky Reef, Sand Bank, Other.
+**Classify L2.** All features displayed simultaneously as stacked feature
+cards in the right panel. Each card shows a header ("Feature N") and four
+radio buttons: Coral Reef, Rocky Reef, Sand Bank, Other. Clicking a card
+highlights the corresponding feature on the map. The active card has a blue
+border with a subtle shadow.
 
-**Classify L3 + Confidence.** Feature navigation. Dropdown for RB_Type_L3.
-Four radio buttons for TypeConf: Very Low, Low, Medium, High.
+**Classify L3 + Confidence.** All features displayed as stacked feature cards.
+Each card contains a dropdown for RB_Type_L3 and four radio buttons for
+TypeConf: Very Low, Low, Medium, High. Clicking a card highlights the
+corresponding feature on the map.
 
-**Boundary Point Placement.** Feature navigation. Instruction text. Four
-draggable point markers on the map with leash circles.
+**Boundary Point Placement.** No feature navigation; targets the primary
+feature only. Instruction text. Four draggable point markers on the map with
+leash circles. On answer reveal, snap lines are drawn from each placed point
+to the nearest point on the reef boundary, with distances labelled.
 
-**Edge Accuracy Estimation.** Feature navigation. Ruler tool button (click two
-points on map to measure geodesic distance). Numeric input field for estimate
-in metres.
+**Edge Accuracy Estimation.** Feature navigation (left/right arrows) for
+multi-feature locations. Ruler tool button (click two points on map to measure
+geodesic distance). Numeric input field for estimate in metres.
 
 ### 5.5 Question Type Help Overlay
 
-Triggered by the help icon next to the question type label. Slides over the
-bottom panel without covering the map. Contains a brief explanation of the
-task and scoring. Dismissed on close and stays dismissed for the remainder of
-the current section. The icon remains available to re-open it.
+Triggered by the help icon next to the question type label in the right panel.
+Expands inline within the right panel without covering the map. Contains a
+brief explanation of the task and scoring. Dismissed on close and stays
+dismissed for the remainder of the current section. The icon remains available
+to re-open it.
 
 ### 5.6 Tutorial Answer Reveal
 
-Clicking Show Answer expands the bottom panel to display: correct answer
+Clicking Show Answer reveals the answer in the bottom bar: correct answer
 summary, score for this question (with a brief animation flash), curated
 commentary text. Overlays (outlines, labels, annotation points) toggle on
 automatically. The user can still interact with the map and switch layers.
+For L2 and L3 questions, per-feature feedback (correct/incorrect indicator)
+also appears on each feature card in the right panel. Once the answer is
+revealed the Show Answer button is replaced by Next (or Finish on the last
+question), so the user must see the answer before advancing.
 
 ### 5.7 Test Mode Completion
 
@@ -144,9 +164,10 @@ walkthrough), Home (return to landing page).
 
 ### 5.9 Review Mode
 
-Same layout as the question screen. The bottom panel shows: the user's
-submitted answer, the correct answer, a correct/incorrect indicator, curated
-commentary. Overlays are toggled on. Map state (centre, zoom, active style) and
+Same layout as the question screen. The bottom bar shows: the correct answer
+summary, score and curated commentary. The right panel shows the user's
+submitted answers alongside the correct answers with per-feature feedback.
+Overlays are toggled on. Map state (centre, zoom, active style) and
 enhancement settings are restored from the snapshot saved at submission time.
 Navigation: Prev, Next, and a Results button to return to the summary.
 

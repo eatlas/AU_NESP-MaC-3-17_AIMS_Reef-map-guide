@@ -41,7 +41,8 @@ enhancement and displays vector overlays. No question logic yet.
    - Landing page (session list from localStorage, Tutorial/Test buttons).
    - Configure screen (length, difficulty).
    - Three-zone layout: left panel (style radio list, overlay toggles,
-     enhancement controls), centre map, bottom panel (placeholder).
+     enhancement controls), centre column (map + bottom bar), right panel
+     (question controls placeholder).
    - Left panel collapse toggle.
    - Progress dots in top bar.
 
@@ -153,8 +154,9 @@ separation.
 2. `src/questions.ts` — Question framework:
    - Decodes the question sequence from the URL hash (see
      `09-design-question-sequencing.md` for URL format).
-   - Renders question-specific controls into the bottom panel.
-   - Multi-feature navigation (left/right arrows, feature highlight).
+   - Renders question-specific controls into the right panel.
+   - Feature cards (all-at-once display for L2/L3; click card to highlight
+     on map). Multi-feature navigation arrows retained for EAE only.
    - **Per-question mapState save.** On navigation and answer submission,
      saves centre coordinates, zoom level and active style to
      `QuestionRecord.mapState`. Required for review mode to restore the map
@@ -180,8 +182,9 @@ separation.
 5. All five question types (each as a self-contained renderer and scorer):
    - **Spot All Reefs.** Click-to-place markers (deletable, not draggable).
      Reef boundary and label overlays hidden by default; revealed on answer.
-   - **Classify L2.** Feature navigation, four radio buttons.
-   - **Classify L3 + Confidence.** Feature navigation, dropdown + radio buttons.
+   - **Classify L2.** All features as stacked cards, four radio buttons each.
+   - **Classify L3 + Confidence.** All features as stacked cards, dropdown
+     + radio buttons each.
    - **Boundary Point Placement.** Loads spawn points from
      `boundary-placement-points.json`. Four draggable points
      (`ol.interaction.Translate` with leash clamping). Interior hint points

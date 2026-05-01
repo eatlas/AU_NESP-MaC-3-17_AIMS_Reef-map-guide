@@ -517,10 +517,17 @@ leash radii.
 
 ### 6.1 Common Interaction Patterns
 
+**Feature cards (all-at-once).** For classification questions (L2 and L3), all
+features within a reference area are displayed simultaneously as stacked cards
+in the right panel. Clicking a card highlights the corresponding feature on the
+map. This replaces the earlier left/right arrow navigation pattern for these
+question types.
+
 **Multi-feature navigation.** Left/right arrows cycle through features within a
 reference area. The active feature is highlighted on the map with an indicator
-showing position (e.g., "Feature 2 of 5"). Used for classification and
-boundary placement questions.
+showing position (e.g., "Feature 2 of 5"). Used for edge accuracy estimation
+questions only. Boundary point placement targets only the primary feature
+(FeatIdx 0) and does not use multi-feature navigation.
 
 **Overlay toggles.** Independent toggle buttons for reef boundaries (thin,
 semi-transparent), feature labels (numbered, at centroid) and annotation points

@@ -170,20 +170,34 @@ const App = (() => {
             const poolMode = (mode === 'tutorial' || mode === 'test') ? mode as 'tutorial' | 'test' : 'tutorial' as const;
 
             TrainingData.loadPool(poolMode).then((pool) => {
+                if (pool.length === 0) {
+                    alert('The ' + poolMode + ' question pool is empty. No curated locations are available for this mode. Add enabled reference areas to the ' + poolMode + ' input directory and rebuild.');
+                    return;
+                }
+
                 // Filter by difficulty (Mixed includes all)
                 const filtered = difficulty === 'mixed'
                     ? pool
                     : pool.filter(e => e.difficulty.toLowerCase() === difficulty);
 
+                if (filtered.length === 0) {
+                    alert('No locations match difficulty "' + difficulty + '" in the ' + poolMode + ' pool. Try "Mixed" or a different difficulty.');
+                    return;
+                }
+
                 const perType = length === 'short' ? 4 : 8;
                 const typeOrder = ['SAR', 'L2', 'L3', 'BPP', 'EAE'];
                 const questions: {id: string, type: string}[] = [];
+                const usedIds = new Set<string>();
 
                 for (const type of typeOrder) {
-                    const eligible = filtered.filter(e => e.eligibleTypes.indexOf(type) >= 0);
+                    const eligible = filtered.filter(e =>
+                        e.eligibleTypes.indexOf(type) >= 0 && !usedIds.has(e.id)
+                    );
                     const selected = selectWithDiversity(eligible, perType);
                     for (const entry of selected) {
                         questions.push({ id: entry.id, type });
+                        usedIds.add(entry.id);
                     }
                 }
 
@@ -244,6 +258,10 @@ const App = (() => {
     // === QUESTION SCREEN ===
 
     function renderQuestion(mode: string, length: string, difficulty: string, questionList: string, index: number): void {
+        renderQuestionInternal(mode, length, difficulty, questionList, index, false);
+    }
+
+    function renderQuestionInternal(mode: string, length: string, difficulty: string, questionList: string, index: number, isReview: boolean): void {
         const sessionKey = questionList;
         const block = AppState.getBlock(sessionKey);
         if (!block) {
@@ -253,8 +271,15 @@ const App = (() => {
 
         AppState.updateProgress(sessionKey, index);
 
+        const decoded = AppState.decodeQuestionList(questionList);
+        const totalQuestions = decoded.length;
+        if (index >= totalQuestions) {
+            navigate('#/results/' + sessionBasePath(mode, length, difficulty, questionList));
+            return;
+        }
+
         const app = document.getElementById('app')!;
-        app.innerHTML = buildQuestionLayout(block, index);
+        app.innerHTML = buildQuestionLayout(block, index, isReview);
 
         const base = sessionBasePath(mode, length, difficulty, questionList);
 
@@ -262,8 +287,19 @@ const App = (() => {
         const mapEl = document.getElementById('map')!;
         mapViewer = new MapViewer(mapEl);
 
-        // Apply saved enhancement state
-        if (block.enhancementState && block.enhancementState.perStyleVars) {
+        // Restore per-question mapState if available (for both review and regular navigation)
+        const qRecord = block.questions[index];
+        if (qRecord && qRecord.mapState) {
+            if (qRecord.mapState.activePreset) {
+                mapViewer.applyPreset(qRecord.mapState.activePreset);
+            }
+            if (qRecord.mapState.center) {
+                mapViewer.getMap().getView().setCenter(qRecord.mapState.center);
+            }
+            if (qRecord.mapState.zoom) {
+                mapViewer.getMap().getView().setZoom(qRecord.mapState.zoom);
+            }
+        } else if (block.enhancementState && block.enhancementState.perStyleVars) {
             mapViewer.setMapState({
                 activePreset: block.enhancementState.activePreset,
                 perStyleVars: block.enhancementState.perStyleVars as unknown as Record<string, StyleVars>
@@ -298,7 +334,7 @@ const App = (() => {
 
         // Wire home button
         document.getElementById('nav-home')!.addEventListener('click', () => {
-            saveCurrentState(sessionKey, index);
+            saveCurrentState(sessionKey, index, block);
             navigate('#/');
         });
 
@@ -317,8 +353,6 @@ const App = (() => {
 
         // Load training data and apply to map based on decoded question list
         TrainingData.load().then(() => {
-            const decoded = AppState.decodeQuestionList(questionList);
-            const totalQuestions = decoded.length;
             if (index < totalQuestions) {
                 const q = decoded[index];
                 const ra = TrainingData.getReferenceArea(q.id);
@@ -329,15 +363,34 @@ const App = (() => {
                     mapViewer!.setBbox(ra.bbox);
                     mapViewer!.setReefFeatures(features);
                     mapViewer!.setAnnotationPoints(annotations);
-                    mapViewer!.fitBounds(ra.bbox, { padding: [20, 20, 20, 20] });
+
+                    // Only fit bounds if not restoring a saved mapState
+                    if (!(qRecord && qRecord.mapState && qRecord.mapState.center)) {
+                        mapViewer!.fitBounds(ra.bbox, { padding: [20, 20, 20, 20] });
+                    }
 
                     // Update position label
                     const posEl = document.querySelector('.position');
                     if (posEl) posEl.textContent = `Q ${index + 1} of ${totalQuestions}`;
 
-                    // Update type label with region
+                    // Update type label
+                    const typeNameMap: Record<string, string> = {
+                        'SAR': 'Spot All Reefs',
+                        'L2': 'Classify L2',
+                        'L3': 'Classify L3 + Conf',
+                        'BPP': 'Boundary Placement',
+                        'EAE': 'Edge Accuracy',
+                    };
                     const typeEl = document.querySelector('.question-type');
-                    if (typeEl) typeEl.textContent = ra.RegionName || '\u2014';
+                    if (typeEl) {
+                        const typeName = typeNameMap[q.type] || q.type;
+                        const region = ra.RegionName || '';
+                        typeEl.textContent = typeName + (region ? ' \u2014 ' + region : '');
+                    }
+
+                    // Render question controls via Questions module
+                    const answerFeatures = features.features || [];
+                    Questions.render(mapViewer!, block, index, mode, answerFeatures, isReview);
                 }
             }
         }).catch(err => {
@@ -349,29 +402,160 @@ const App = (() => {
         const nextBtn = document.getElementById('nav-next');
         if (prevBtn) {
             prevBtn.addEventListener('click', () => {
-                saveCurrentState(sessionKey, index);
-                if (index > 0) navigate('#/q/' + base + '/' + (index - 1));
+                saveCurrentState(sessionKey, index, block);
+                if (isReview) {
+                    if (index > 0) navigate('#/review/' + base + '/' + (index - 1));
+                } else {
+                    if (index > 0) navigate('#/q/' + base + '/' + (index - 1));
+                }
             });
         }
         if (nextBtn) {
             nextBtn.addEventListener('click', () => {
-                saveCurrentState(sessionKey, index);
-                navigate('#/q/' + base + '/' + (index + 1));
+                saveCurrentState(sessionKey, index, block);
+                if (isReview) {
+                    if (index < totalQuestions - 1) {
+                        navigate('#/review/' + base + '/' + (index + 1));
+                    } else {
+                        navigate('#/results/' + base);
+                    }
+                } else {
+                    if (index < totalQuestions - 1) {
+                        navigate('#/q/' + base + '/' + (index + 1));
+                    }
+                }
             });
+        }
+
+        // Wire show answer button (tutorial mode)
+        const showAnswerBtn = document.getElementById('nav-show-answer') as HTMLElement | null;
+        if (showAnswerBtn) {
+            showAnswerBtn.addEventListener('click', () => {
+                Questions.finalise();
+                Questions.showAnswer();
+                saveCurrentState(sessionKey, index, block);
+                // Swap Show Answer for Next / Finish
+                showAnswerBtn.style.display = 'none';
+                const nextBtn = document.getElementById('nav-next') as HTMLElement | null;
+                const finishBtn = document.getElementById('nav-finish-tutorial') as HTMLElement | null;
+                if (nextBtn) nextBtn.style.display = '';
+                if (finishBtn) finishBtn.style.display = '';
+            });
+            // If the question was already answered (e.g. navigating back), show Next immediately
+            if (block.questions[index]?.answered) {
+                showAnswerBtn.style.display = 'none';
+                const nextBtn = document.getElementById('nav-next') as HTMLElement | null;
+                const finishBtn = document.getElementById('nav-finish-tutorial') as HTMLElement | null;
+                if (nextBtn) nextBtn.style.display = '';
+                if (finishBtn) finishBtn.style.display = '';
+            }
         }
 
         // Wire finish button (test mode)
         const finishBtn = document.getElementById('nav-finish');
         if (finishBtn) {
             finishBtn.addEventListener('click', () => {
-                saveCurrentState(sessionKey, index);
+                const answered = block.questions.filter(q => q.answered).length;
+                const total = block.questions.length;
+                if (answered < total) {
+                    if (!confirm(`You have answered ${answered} of ${total} questions. Finish anyway?`)) {
+                        return;
+                    }
+                }
+                // Score all questions
+                saveCurrentState(sessionKey, index, block);
+                for (let i = 0; i < block.questions.length; i++) {
+                    if (block.questions[i].answered && block.questions[i].score === 0) {
+                        // Need to score — load answer features and score
+                        const qi = decoded[i];
+                        const raData = TrainingData.getReferenceArea(qi.id);
+                        if (raData) {
+                            const af = TrainingData.getAnswerFeaturesForRA(raData.RA_ID);
+                            scoreQuestionOffscreen(block.questions[i], qi.type, af.features || []);
+                        }
+                    }
+                }
                 AppState.completeBlock(sessionKey);
+                AppState.saveBlock(block);
+                navigate('#/results/' + base);
+            });
+        }
+
+        // Wire finish tutorial button
+        const finishTutorialBtn = document.getElementById('nav-finish-tutorial');
+        if (finishTutorialBtn) {
+            finishTutorialBtn.addEventListener('click', () => {
+                saveCurrentState(sessionKey, index, block);
+                // Score any unanswered questions
+                for (let i = 0; i < block.questions.length; i++) {
+                    if (block.questions[i].answered && block.questions[i].score === 0) {
+                        const qi = decoded[i];
+                        const raData = TrainingData.getReferenceArea(qi.id);
+                        if (raData) {
+                            const af = TrainingData.getAnswerFeaturesForRA(raData.RA_ID);
+                            scoreQuestionOffscreen(block.questions[i], qi.type, af.features || []);
+                        }
+                    }
+                }
+                AppState.completeBlock(sessionKey);
+                AppState.saveBlock(block);
+                navigate('#/results/' + base);
+            });
+        }
+
+        // Wire results button (review mode)
+        const resultsBtn = document.getElementById('nav-results');
+        if (resultsBtn) {
+            resultsBtn.addEventListener('click', () => {
                 navigate('#/results/' + base);
             });
         }
     }
 
-    function buildQuestionLayout(block: BlockRecord, index: number): string {
+    /** Score a question record without rendering it (for batch scoring on finish). */
+    function scoreQuestionOffscreen(qRecord: QuestionRecord, qType: string, answerFeatures: any[]): void {
+        if (!qRecord.answered) return;
+        switch (qType) {
+            case 'SAR': {
+                const result = Scoring.scoreSAR(qRecord.userAnswer?.points || [], answerFeatures);
+                qRecord.score = result.score;
+                break;
+            }
+            case 'L2': {
+                const result = Scoring.scoreL2(qRecord.userAnswer as Record<number, string> || {}, answerFeatures);
+                qRecord.score = result.score;
+                break;
+            }
+            case 'L3': {
+                const result = Scoring.scoreL3(
+                    qRecord.userAnswer as Record<number, { type: string; confidence: string }> || {},
+                    answerFeatures
+                );
+                qRecord.score = result.score;
+                break;
+            }
+            case 'BPP': {
+                const target = answerFeatures[0];
+                if (target) {
+                    const edgeAcc = target.properties?.EdgeAcc_m || 50;
+                    const result = Scoring.scoreBPP(qRecord.userAnswer?.points || [], target, edgeAcc);
+                    qRecord.score = result.score;
+                }
+                break;
+            }
+            case 'EAE': {
+                const target = answerFeatures[0];
+                if (target) {
+                    const refValue = target.properties?.EdgeAcc_m || 50;
+                    const result = Scoring.scoreEAE(qRecord.userAnswer?.estimate || 0, refValue);
+                    qRecord.score = result.score;
+                }
+                break;
+            }
+        }
+    }
+
+    function buildQuestionLayout(block: BlockRecord, index: number, isReview: boolean): string {
         // Build style radio list from known presets
         const presetData = [
             { key: 's2-alltide', label: 'S2 All Tide' },
@@ -391,26 +575,63 @@ const App = (() => {
             styleListHtml += `<label><input type="radio" name="img-style" value="${p.key}"${checked}> ${p.label}</label>`;
         }
 
-        // Progress dots
+        // Progress dots grouped by section
         const totalQ = block.questions ? block.questions.length : 0;
+        const decoded = AppState.decodeQuestionList(block.sessionKey);
         let dotsHtml = '';
+        let currentSection = '';
         for (let d = 0; d < Math.max(totalQ, index + 1); d++) {
+            const qType = decoded[d]?.type || '';
+            if (qType !== currentSection && d > 0) {
+                dotsHtml += '<span class="dot-separator"></span>';
+            }
+            currentSection = qType;
             let dotClass = 'dot';
             if (d === index) dotClass += ' current';
             else if (block.questions && block.questions[d] && block.questions[d].answered) dotClass += ' filled';
             dotsHtml += `<span class="${dotClass}"></span>`;
         }
 
+        // Determine per-section position
+        let sectionStart = 0;
+        let sectionCount = 0;
+        const currentType = decoded[index]?.type || '';
+        for (let d = 0; d < decoded.length; d++) {
+            if (decoded[d].type === currentType) {
+                sectionCount++;
+                if (d < index) sectionStart++;
+            }
+        }
+        const posInSection = sectionStart + 1;
+
         // Mode label
         const modeLabel = block.mode.charAt(0).toUpperCase() + block.mode.slice(1) +
             ' \u00B7 ' + block.difficulty;
 
-        // Bottom panel content (placeholder for Phase 3)
-        const bottomContent = '<div class="controls"><span style="color:#888">Question controls will appear here (Phase 3)</span></div>';
+        // Bottom panel: question controls rendered by Questions module, nav buttons built here
         let navHtml = '<div class="nav-buttons">';
-        if (index > 0) navHtml += '<button id="nav-prev">Prev</button>';
-        navHtml += '<button id="nav-next">Next</button>';
-        if (block.mode === 'test') navHtml += '<button id="nav-finish" class="btn-finish">Finish Test</button>';
+        if (isReview) {
+            if (index > 0) navHtml += '<button id="nav-prev">Prev</button>';
+            if (index < totalQ - 1) navHtml += '<button id="nav-next">Next</button>';
+            navHtml += '<button id="nav-results" class="btn-primary">Results</button>';
+        } else {
+            if (index > 0) navHtml += '<button id="nav-prev">Prev</button>';
+            if (block.mode === 'tutorial') {
+                navHtml += '<button id="nav-show-answer" class="btn-show-answer">Show Answer</button>';
+                if (index < totalQ - 1) {
+                    navHtml += '<button id="nav-next" style="display:none">Next</button>';
+                } else {
+                    navHtml += '<button id="nav-finish-tutorial" class="btn-finish" style="display:none">Finish</button>';
+                }
+            } else {
+                if (index < totalQ - 1) navHtml += '<button id="nav-next">Next</button>';
+            }
+            if (block.mode === 'test') {
+                const answeredCount = block.questions.filter(q => q.answered).length;
+                navHtml += `<span class="answered-count">${answeredCount}/${totalQ} answered</span>`;
+                navHtml += '<button id="nav-finish" class="btn-finish">Finish Test</button>';
+            }
+        }
         navHtml += '</div>';
 
         return '<div class="question-screen">' +
@@ -419,7 +640,7 @@ const App = (() => {
             '<button class="home-btn" id="nav-home" title="Back to home">\u2302</button>' +
             `<span class="mode-label">${modeLabel}</span>` +
             '<span class="question-type">\u2014</span>' +
-            `<span class="position">Q ${index + 1}</span>` +
+            `<span class="position">Q ${posInSection}/${sectionCount}</span>` +
             `<div class="progress-dots">${dotsHtml}</div>` +
             '</div>' +
             // Main area
@@ -440,33 +661,51 @@ const App = (() => {
             '<div id="enhancement-container"></div>' +
             '</div>' +
             '</div>' +
-            // Map
-            '<div class="map-container">' +
+            // Centre column: map + bottom panel
+            '<div class="center-column">' +
             '<div class="map-area">' +
             '<div id="map"></div>' +
             '<button class="reset-view-btn" id="reset-view-btn">Reset View</button>' +
             '</div>' +
-            // Bottom panel
+            // Bottom panel — answer reveal / commentary + nav buttons
             '<div class="bottom-panel">' +
-            '<div class="question-header">' +
-            '<span class="type-label">\u2014</span>' +
-            '<span class="help-icon">?</span>' +
-            '</div>' +
-            bottomContent +
+            '<div class="answer-reveal" id="q-answer-reveal" style="display:none"></div>' +
             navHtml +
             '</div>' +
+            '</div>' +
+            // Right panel — question controls
+            '<div class="right-panel">' +
+            '<div id="question-content"></div>' +
             '</div>' +
             '</div>' +
             '</div>';
     }
 
-    function saveCurrentState(sessionKey: string, _index: number): void {
+    function saveCurrentState(sessionKey: string, index: number, block?: BlockRecord): void {
+        // Save question answer via Questions module (updates in-memory block)
+        Questions.finalise();
+
         if (!mapViewer) return;
         const mapState = mapViewer.getMapState();
-        AppState.saveEnhancementState(sessionKey, {
-            activePreset: mapState.activePreset,
-            perStyleVars: mapState.perStyleVars as unknown as Record<string, Record<string, number>>
-        });
+
+        // Use the in-memory block if provided, otherwise fall back to loading from localStorage.
+        // Loading fresh from localStorage would discard in-memory answer changes made by finalise().
+        const targetBlock = block || AppState.getBlock(sessionKey);
+        if (targetBlock) {
+            targetBlock.enhancementState = {
+                activePreset: mapState.activePreset,
+                perStyleVars: mapState.perStyleVars as unknown as Record<string, Record<string, number>>
+            };
+            if (targetBlock.questions[index]) {
+                targetBlock.questions[index].mapState = {
+                    center: mapState.center,
+                    zoom: mapState.zoom,
+                    activePreset: mapState.activePreset,
+                };
+            }
+            targetBlock.lastAccessed = Date.now();
+            AppState.saveBlock(targetBlock);
+        }
     }
 
     // === RESULTS SCREEN ===
@@ -491,15 +730,83 @@ const App = (() => {
         }
         const pct = total > 0 ? Math.round((totalScore / total) * 100) : 0;
 
+        // Per-type breakdown
+        const typeOrder = ['SAR', 'L2', 'L3', 'BPP', 'EAE'];
+        const typeNames: Record<string, string> = {
+            'SAR': 'Spot All Reefs', 'L2': 'Classify L2', 'L3': 'Classify L3 + Conf',
+            'BPP': 'Boundary Placement', 'EAE': 'Edge Accuracy'
+        };
+        let typeBreakdownHtml = '';
+        for (const t of typeOrder) {
+            const qs = block.questions.filter(q => q.questionType === t);
+            if (qs.length === 0) continue;
+            const qAnswered = qs.filter(q => q.answered);
+            const qScore = qAnswered.reduce((sum, q) => sum + (q.score || 0), 0);
+            const typePct = qAnswered.length > 0 ? Math.round((qScore / qs.length) * 100) : 0;
+            const isPerfect = qAnswered.length === qs.length && qScore === qs.length;
+            typeBreakdownHtml +=
+                '<div class="type-score-row">' +
+                `<span class="type-name">${typeNames[t] || t}</span>` +
+                `<span class="type-result">${qAnswered.length}/${qs.length} \u00B7 ${typePct}%` +
+                (isPerfect ? ' <span class="badge-perfect">Perfect</span>' : '') +
+                '</span>' +
+                `<div class="progress-bar"><div class="progress-bar-fill" style="width:${typePct}%"></div></div>` +
+                '</div>';
+        }
+
+        // Question list
+        const decoded = AppState.decodeQuestionList(questionList);
+        let questionListHtml = '<div class="results-question-list">';
+        for (let i = 0; i < total; i++) {
+            const q = block.questions[i];
+            if (!q) continue;
+            const scoreStr = q.answered ? Math.round((q.score || 0) * 100) + '%' : '\u2014';
+            const statusClass = !q.answered ? 'unanswered' :
+                (q.score || 0) >= 0.99 ? 'pass' : (q.score || 0) >= 0.4 ? 'partial' : 'fail';
+            const locId = decoded[i]?.id || q.locationId;
+            questionListHtml +=
+                `<div class="results-q-item ${statusClass}" onclick="App.navigate('#/review/${base}/${i}')">` +
+                `<span class="q-idx">${i + 1}</span>` +
+                `<span class="q-type">${q.questionType}</span>` +
+                `<span class="q-loc">${locId}</span>` +
+                `<span class="q-score">${scoreStr}</span>` +
+                '</div>';
+        }
+        questionListHtml += '</div>';
+
+        // Celebration message based on score
+        let celebrationHtml = '';
+        if (pct >= 90) {
+            celebrationHtml = '<div class="celebration"><span class="celebration-icon">&#127942;</span> Outstanding work!</div>';
+        } else if (pct >= 70) {
+            celebrationHtml = '<div class="celebration"><span class="celebration-icon">&#11088;</span> Great job!</div>';
+        } else if (pct >= 50) {
+            celebrationHtml = '<div class="celebration"><span class="celebration-icon">&#128170;</span> Good effort! Keep practising.</div>';
+        } else {
+            celebrationHtml = '<div class="celebration"><span class="celebration-icon">&#128218;</span> Keep learning! Review your answers below.</div>';
+        }
+
+        // Copy summary
+        const summaryText = `Reef Map Guide Results\\nMode: ${block.mode} | Length: ${block.length} | Difficulty: ${block.difficulty}\\nScore: ${pct}% (${answered}/${total})`;
+
+        const modeTitle = block.mode.charAt(0).toUpperCase() + block.mode.slice(1);
+
         const app = document.getElementById('app')!;
         app.innerHTML =
-            '<div class="landing">' +
-            '<h1>Results</h1>' +
-            `<p><strong>${block.mode}</strong> \u00B7 ${block.length} \u00B7 ${block.difficulty}</p>` +
-            `<p style="font-size:1.4rem; margin:16px 0"><strong>${pct}%</strong> (${answered}/${total} answered)</p>` +
-            '<p style="color:#888; margin-bottom:24px">Detailed per-type scoring will be available in Phase 3.</p>' +
-            '<div class="landing-buttons">' +
-            `<button onclick="App.navigate('#/review/${base}/0')">Review All</button>` +
+            '<div class="results-page">' +
+            `<h1>${modeTitle} Complete</h1>` +
+            celebrationHtml +
+            `<p class="results-meta">${modeTitle} \u00B7 ${block.length} \u00B7 ${block.difficulty}</p>` +
+            `<div class="results-overall"><span class="results-pct">${pct}%</span> <span class="results-fraction">(${answered}/${total} answered)</span></div>` +
+            '<div class="results-overall-bar"><div class="progress-bar"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div></div>' +
+            '<h2>Per-Type Breakdown</h2>' +
+            typeBreakdownHtml +
+            '<h2>Questions</h2>' +
+            questionListHtml +
+            '<div class="results-actions">' +
+            `<button class="btn-primary" onclick="App.navigate('#/review/${base}/0')">Review All</button>` +
+            `<button onclick="App.navigate('#/configure/${block.mode}')">New ${modeTitle}</button>` +
+            `<button onclick="App.copySummary(\`${summaryText}\`)">Copy Summary</button>` +
             `<button onclick="App.navigate('#/')">Home</button>` +
             '</div>' +
             '</div>';
@@ -508,7 +815,7 @@ const App = (() => {
     // === REVIEW SCREEN ===
 
     function renderReview(mode: string, length: string, difficulty: string, questionList: string, index: number): void {
-        renderQuestion(mode, length, difficulty, questionList, index);
+        renderQuestionInternal(mode, length, difficulty, questionList, index, true);
     }
 
     // === VIDEO PAGE ===
@@ -535,6 +842,14 @@ const App = (() => {
         }
     }
 
+    function copySummary(text: string): void {
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Summary copied to clipboard.');
+        }).catch(() => {
+            prompt('Copy this text:', text);
+        });
+    }
+
     // === INIT ===
 
     function init(): void {
@@ -550,6 +865,7 @@ const App = (() => {
 
     return {
         navigate,
-        deleteSession
+        deleteSession,
+        copySummary
     };
 })();

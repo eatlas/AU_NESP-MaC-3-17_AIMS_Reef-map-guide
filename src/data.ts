@@ -155,6 +155,24 @@ const TrainingData = (() => {
         }
     }
 
+    /** Get boundary placement points for a given RA_ID and optional feature index. */
+    function getBoundaryPlacementPointsForRA(raId: string, featIdx?: number): any[] {
+        if (!_data) return [];
+        const features = _data.boundaryPlacementPoints?.features || [];
+        return features.filter((f: any) =>
+            f.properties && f.properties.RA_ID === raId &&
+            (featIdx === undefined || f.properties.FeatIdx === featIdx)
+        );
+    }
+
+    /** Get edge accuracy lines for a given RA_ID. */
+    function getEdgeAccuracyLinesForRA(raId: string): any {
+        if (!_data) return { type: 'FeatureCollection', features: [] };
+        const features = (_data.edgeAccuracyLines?.features || []).filter(
+            (f: any) => f.properties && f.properties.RA_ID === raId);
+        return { type: 'FeatureCollection', features };
+    }
+
     return {
         DATA_PATH,
         load,
@@ -163,6 +181,8 @@ const TrainingData = (() => {
         getReferenceArea,
         getAnswerFeaturesForRA,
         getAnnotationsForRA,
+        getBoundaryPlacementPointsForRA,
+        getEdgeAccuracyLinesForRA,
         loadPool,
         isLocationAvailable,
     };

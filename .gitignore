@@ -6,4 +6,6 @@ deprecated/
 .VSCodeCounter/
 __pycache__/
 *.pyc
-
+docs/js/*.js.map
+.vscode/
+docs/

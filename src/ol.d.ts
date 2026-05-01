@@ -12,6 +12,17 @@ declare namespace ol {
         });
         updateSize(): void;
         getView(): View;
+        addLayer(layer: layer.BaseLayer): void;
+        removeLayer(layer: layer.BaseLayer): void;
+        addInteraction(interaction: interaction.Interaction): void;
+        removeInteraction(interaction: interaction.Interaction): void;
+        on(type: string, listener: (evt: any) => void): void;
+        un(type: string, listener: (evt: any) => void): void;
+    }
+
+    class Collection<T = any> {
+        constructor(items?: T[]);
+        getArray(): T[];
     }
 
     class View {
@@ -33,6 +44,7 @@ declare namespace ol {
         constructor(geometry?: geom.Geometry);
         getGeometry(): geom.Geometry | undefined;
         get(key: string): any;
+        set(key: string, value: any): void;
         getId(): string | number | undefined;
         getExtent(): number[];
     }
@@ -84,6 +96,7 @@ declare namespace ol {
             clear(): void;
             addFeatures(features: Feature[]): void;
             addFeature(feature: Feature): void;
+            removeFeature(feature: Feature): void;
         }
     }
 
@@ -106,9 +119,16 @@ declare namespace ol {
 
         class Point extends Geometry {
             constructor(coordinates: [number, number]);
+            getCoordinates(): [number, number];
+            setCoordinates(coordinates: [number, number]): void;
+        }
+
+        class LineString extends Geometry {
+            constructor(coordinates: [number, number][]);
         }
 
         class Polygon extends Geometry {
+            constructor(coordinates: [number, number][][]);
             getInteriorPoint(): Point;
             static fromExtent(extent: number[]): Polygon;
         }
@@ -169,6 +189,18 @@ declare namespace ol {
 
     namespace extent {
         function getCenter(extent: number[]): [number, number];
+    }
+
+    namespace interaction {
+        class Interaction {}
+
+        class Translate extends Interaction {
+            constructor(options: {
+                features?: Collection<Feature>;
+                layers?: layer.BaseLayer[];
+            });
+            on(type: string, listener: (evt: any) => void): void;
+        }
     }
 
     interface ImageTile {

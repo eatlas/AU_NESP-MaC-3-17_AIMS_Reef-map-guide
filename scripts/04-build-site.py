@@ -302,10 +302,16 @@ def compute_eligible_types(ra_id, areas, answer_features, edge_lines, bpp):
 def write_pool_json(areas, answer_features, edge_lines, bpp, pool_tag):
     """Write a pool JSON file for the given pool tag (tutorial or test)."""
     pool_areas = areas[areas['Pool'] == pool_tag] if 'Pool' in areas.columns else areas
-    if pool_areas.empty:
-        return
 
     pool_entries = []
+    if pool_areas.empty:
+        # Write an empty array so the web app gets a 200 instead of 404.
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
+        out_path = os.path.join(OUTPUT_DIR, f'{pool_tag}-pool.json')
+        with open(out_path, 'w') as f:
+            json.dump(pool_entries, f)
+        print(f'  {pool_tag}-pool.json: 0 locations (empty pool)')
+        return
     for _, area in pool_areas.iterrows():
         ra_id = area['RA_ID']
         eligible = compute_eligible_types(ra_id, areas, answer_features, edge_lines, bpp)

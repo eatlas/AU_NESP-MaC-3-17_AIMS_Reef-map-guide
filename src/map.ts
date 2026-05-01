@@ -364,6 +364,10 @@ class MapViewer {
         this._reefSource.clear();
         if (geojson) {
             const features = new ol.format.GeoJSON().readFeatures(geojson);
+            // Assign sequential labels matching the feature card numbering (1-based)
+            for (let i = 0; i < features.length; i++) {
+                features[i].set('_label', String(i + 1));
+            }
             this._reefSource.addFeatures(features);
         }
     }

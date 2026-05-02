@@ -460,6 +460,34 @@ def main():
     else:
         print(f'  No media directory found at {media_src_dir}')
 
+    # Copy index.html from src/ to docs/
+    index_src = os.path.join('src', 'index.html')
+    index_dst = os.path.join(OUTPUT_DIR, '..', 'index.html')
+    if os.path.isfile(index_src):
+        shutil.copy2(index_src, index_dst)
+        print(f'  Copied {index_src} -> {index_dst}')
+    else:
+        print(f'  Warning: {index_src} not found')
+
+    # Copy CSS from src/css/ to docs/css/
+    css_src_dir = os.path.join('src', 'css')
+    css_dst_dir = os.path.join(OUTPUT_DIR, '..', 'css')
+    if os.path.isdir(css_src_dir):
+        os.makedirs(css_dst_dir, exist_ok=True)
+        for fname in os.listdir(css_src_dir):
+            src = os.path.join(css_src_dir, fname)
+            dst = os.path.join(css_dst_dir, fname)
+            if os.path.isfile(src):
+                shutil.copy2(src, dst)
+                print(f'  Copied css: {fname}')
+
+    # Copy .nojekyll from src/ to docs/
+    nojekyll_src = os.path.join('src', '.nojekyll')
+    nojekyll_dst = os.path.join(OUTPUT_DIR, '..', '.nojekyll')
+    if os.path.isfile(nojekyll_src):
+        shutil.copy2(nojekyll_src, nojekyll_dst)
+        print(f'  Copied .nojekyll')
+
     print('\nBuild complete.')
 
 

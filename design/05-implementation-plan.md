@@ -46,9 +46,16 @@ enhancement and displays vector overlays. No question logic yet.
    - Left panel collapse toggle.
    - Progress dots in top bar.
 
-4. `css/style.css` — Layout and component styles.
+4. `src/css/style.css` — Layout and component styles. Source of truth;
+   copied to `docs/css/style.css` by the build script.
 
-5. `index.html` — Single HTML entry point loading OpenLayers from CDN.
+5. `src/index.html` — Single HTML entry point loading OpenLayers from CDN.
+   Contains the full landing page as static HTML (hero banner, introductory
+   text, navigation buttons) with `<meta>` description and Open Graph tags
+   for search engine and link preview visibility. JavaScript enhances the
+   static page by injecting dynamic content (session history list) into a
+   placeholder container rather than replacing it. Source of truth; copied
+   to `docs/index.html` by the build script.
 
 6. `src/state.ts` — localStorage read/write for block records and question
    records. Save on navigation and beforeunload.
@@ -230,8 +237,14 @@ Add video pages, complete the build pipeline and apply final UI polish.
 **Deliverables:**
 
 1. `scripts/04-build-site.py` extensions:
-   - Copies static assets (HTML, CSS, compiled JS) to `docs/`.
+   - Copies all static assets from `src/` to `docs/`: `index.html`,
+     `css/style.css`, `.nojekyll`.
+   - Copies media assets (hero banner images) from `data/{version}/media/`
+     to `docs/media/`.
    - Exports geo-media videos to GeoJSON (HabitatRef=1, MediaType=Video).
+   - Together with TypeScript compilation (`npx tsc` outputs to `docs/js/`)
+     and JSON data generation, the `docs/` directory is entirely a build
+     output that can be deleted and fully regenerated.
 
 2. Video page (`#/video/{mode}/{length}/{difficulty}/{question-list}/{section}`):
    - Split layout: map (left) and YouTube iframe (right).

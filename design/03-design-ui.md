@@ -53,9 +53,26 @@ video, 4 questions, video, 4 questions, results.
 
 ### 5.1 Landing Page
 
-Title and tagline. Two large buttons: Tutorial and Test. Below, a session
-history list showing all previous sessions sorted most-recent first. Each row
-displays: mode, length, difficulty, progress bar with fraction, score
+The landing page content is defined as static HTML in `src/index.html` and
+copied to `docs/index.html` by the build script. This ensures the page is
+visible to search engines, web archivers (e.g. the Wayback Machine) and link
+preview generators without requiring JavaScript. The HTML includes `<meta>`
+description and Open Graph tags for discoverability.
+
+The static HTML contains: hero banner image with semi-transparent overlay,
+title, tagline, introductory text with a link to the NESP MaC 3.17 project
+page, and Tutorial and Test buttons rendered as `<a>` elements linking to the
+configure routes. A `<noscript>` block provides a fallback message.
+
+JavaScript enhances the static page rather than replacing it. On load, the
+application caches the static HTML content and injects dynamic elements into
+placeholder containers. The only dynamic content is the session history list,
+which is populated into a `<div id="session-list-container">` placeholder.
+When navigating back to the landing page from another route, the cached static
+HTML is restored and the session list is re-rendered.
+
+The session history list shows all previous sessions sorted most-recent first.
+Each row displays: mode, length, difficulty, progress bar with fraction, score
 percentage (if complete), resume button (if incomplete), delete button (with
 confirmation). All sessions persist in localStorage indefinitely.
 

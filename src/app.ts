@@ -14,6 +14,7 @@ const App = (() => {
     let currentRoute: { path: string; params: string[] } | null = null;
     let _activeSessionKey: string | null = null;
     let _activeQuestionIndex: number = -1;
+    let _staticLandingHtml: string = '';
 
     // === URL HELPERS ===
 
@@ -98,77 +99,54 @@ const App = (() => {
     // === LANDING PAGE ===
 
     function renderLanding(): void {
+        // Restore the static landing page HTML if we navigated away.
         const app = document.getElementById('app')!;
-        const sessions = AppState.listBlocks();
-
-        let sessionHtml = '';
-        if (sessions.length > 0) {
-            sessionHtml = '<div class="session-list"><h2>Previous Sessions</h2>';
-            for (const s of sessions) {
-                const total = s.questions ? s.questions.length : 0;
-                let answered = 0;
-                let totalScore = 0;
-                for (let j = 0; j < total; j++) {
-                    if (s.questions[j] && s.questions[j].answered) {
-                        answered++;
-                        totalScore += (s.questions[j].score || 0);
-                    }
-                }
-                const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
-                const scoreStr = s.completed && total > 0
-                    ? ' &middot; ' + Math.round((totalScore / total) * 100) + '%'
-                    : '';
-                const base = sessionBasePath(s.mode, s.length, s.difficulty, s.sessionKey);
-                const actionBtn = s.completed
-                    ? `<button onclick="App.navigate('#/results/${base}')">Review</button>`
-                    : `<button onclick="App.navigate('#/q/${base}/${s.currentIndex}')">Resume</button>`;
-
-                sessionHtml +=
-                    '<div class="session-item">' +
-                    `<div class="meta"><strong>${s.mode}</strong> ${s.length} ${s.difficulty}${scoreStr}</div>` +
-                    `<div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%"></div></div>` +
-                    actionBtn +
-                    `<button class="delete" onclick="App.deleteSession('${s.sessionKey}')">Del</button>` +
-                    '</div>';
-            }
-            sessionHtml += '</div>';
+        if (!app.querySelector('.landing')) {
+            // Another route replaced app contents; restore from the
+            // original static HTML cached at startup.
+            app.innerHTML = _staticLandingHtml;
         }
 
-        app.innerHTML =
-            '<div class="landing">' +
-            '<div class="hero">' +
-            '<div class="hero-content">' +
-            '<h1>Reef Boundary Mapping Training Guide</h1>' +
-            '<p class="tagline">Training and testing for reef boundary digitisation from satellite imagery</p>' +
-            '</div>' +
-            '</div>' +
-            '<div class="landing-body">' +
-            '<p class="landing-intro">' +
-            'This guide is part of the ' +
-            '<a href="https://www.nespmarinecoastal.edu.au/project/3-17/" target="_blank" rel="noopener">NESP Marine and Coastal Hub Project 3.17</a>, ' +
-            'which produced the first comprehensive mapping of tropical reef features across northern and western Australia. ' +
-            'It provides a structured refresher course for the mapping team on digitising reef boundaries from ' +
-            'Sentinel\u00a02 satellite composites, and serves as a self-assessment tool for anyone interested in ' +
-            'testing their ability to detect and classify coral reefs, rocky reefs and sand banks from satellite imagery.' +
-            '</p>' +
-            '<p class="landing-intro">' +
-            'Work through <strong>tutorial</strong> exercises with guided feedback, or take a <strong>test</strong> to ' +
-            'measure your consistency against reference sites drawn from the ' +
-            'Australian Tropical Reef Features dataset.' +
-            '</p>' +
-            '<div class="landing-buttons">' +
-            `<button onclick="App.navigate('#/configure/tutorial')">` +
-            'Tutorial' +
-            '<span class="btn-desc">Guided practice with feedback</span>' +
-            '</button>' +
-            `<button onclick="App.navigate('#/configure/test')">` +
-            'Test' +
-            '<span class="btn-desc">Assess your mapping accuracy</span>' +
-            '</button>' +
-            '</div>' +
-            sessionHtml +
-            '</div>' +
-            '</div>';
+        // Populate the session list container (dynamic content only).
+        const container = document.getElementById('session-list-container');
+        if (!container) return;
+
+        const sessions = AppState.listBlocks();
+        if (sessions.length === 0) {
+            container.innerHTML = '';
+            return;
+        }
+
+        let html = '<div class="session-list"><h2>Previous Sessions</h2>';
+        for (const s of sessions) {
+            const total = s.questions ? s.questions.length : 0;
+            let answered = 0;
+            let totalScore = 0;
+            for (let j = 0; j < total; j++) {
+                if (s.questions[j] && s.questions[j].answered) {
+                    answered++;
+                    totalScore += (s.questions[j].score || 0);
+                }
+            }
+            const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+            const scoreStr = s.completed && total > 0
+                ? ' &middot; ' + Math.round((totalScore / total) * 100) + '%'
+                : '';
+            const base = sessionBasePath(s.mode, s.length, s.difficulty, s.sessionKey);
+            const actionBtn = s.completed
+                ? `<button onclick="App.navigate('#/results/${base}')">Review</button>`
+                : `<button onclick="App.navigate('#/q/${base}/${s.currentIndex}')">Resume</button>`;
+
+            html +=
+                '<div class="session-item">' +
+                `<div class="meta"><strong>${s.mode}</strong> ${s.length} ${s.difficulty}${scoreStr}</div>` +
+                `<div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%"></div></div>` +
+                actionBtn +
+                `<button class="delete" onclick="App.deleteSession('${s.sessionKey}')">Del</button>` +
+                '</div>';
+        }
+        html += '</div>';
+        container.innerHTML = html;
     }
 
     // === CONFIGURE SCREEN ===
@@ -1147,6 +1125,11 @@ const App = (() => {
     // === INIT ===
 
     function init(): void {
+        // Cache the static landing page HTML so it can be restored
+        // after navigating away. The source of truth is src/index.html.
+        const app = document.getElementById('app')!;
+        _staticLandingHtml = app.innerHTML;
+
         window.addEventListener('hashchange', handleRoute);
 
         // Save current question state on browser close/refresh

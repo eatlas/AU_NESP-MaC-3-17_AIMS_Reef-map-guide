@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reef Boundary Mapping Training Guide</title>
+    <meta name="description" content="Training and testing for reef boundary digitisation from satellite imagery. Part of NESP Marine and Coastal Hub Project 3.17, mapping tropical reef features across northern and western Australia.">
+    <meta property="og:title" content="Reef Boundary Mapping Training Guide">
+    <meta property="og:description" content="Training and testing for reef boundary digitisation from satellite imagery. Practice identifying coral reefs, rocky reefs and sand banks from Sentinel 2 composites.">
+    <meta property="og:image" content="media/RMG1-Banner-hero-image.jpg">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10/ol.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <div class="landing">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1>Reef Boundary Mapping Training Guide</h1>
+                    <p class="tagline">Training and testing for reef boundary digitisation from satellite imagery</p>
+                </div>
+            </div>
+            <div class="landing-body">
+                <p class="landing-intro">
+                    This guide is part of the
+                    <a href="https://www.nespmarinecoastal.edu.au/project/3-17/" target="_blank" rel="noopener">NESP Marine and Coastal Hub Project 3.17</a>,
+                    which produced the first comprehensive mapping of tropical reef features across northern and western Australia.
+                    It provides a structured refresher course for the mapping team on digitising reef boundaries from
+                    Sentinel&nbsp;2 satellite composites, and serves as a self-assessment tool for anyone interested in
+                    testing their ability to detect and classify coral reefs, rocky reefs and sand banks from satellite imagery.
+                </p>
+                <p class="landing-intro">
+                    Work through <strong>tutorial</strong> exercises with guided feedback, or take a <strong>test</strong> to
+                    measure your consistency against reference sites drawn from the
+                    Australian Tropical Reef Features dataset.
+                </p>
+                <div class="landing-buttons">
+                    <a href="#/configure/tutorial" class="landing-btn">Tutorial<span class="btn-desc">Guided practice with feedback</span></a>
+                    <a href="#/configure/test" class="landing-btn">Test<span class="btn-desc">Assess your mapping accuracy</span></a>
+                </div>
+                <div id="session-list-container"></div>
+                <noscript>
+                    <p class="landing-intro" style="margin-top: 24px; color: #c00;">
+                        This application requires JavaScript to run the interactive training exercises.
+                        Please enable JavaScript in your browser to continue.
+                    </p>
+                </noscript>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ol@10/dist/ol.js"></script>
+    <!-- Compiled from src/*.ts via: npx tsc (output to docs/js/) -->
+    <script src="js/geo-utils.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/enhancement.js"></script>
+    <script src="js/scoring.js"></script>
+    <script src="js/questions.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

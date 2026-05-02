@@ -136,13 +136,38 @@ const App = (() => {
 
         app.innerHTML =
             '<div class="landing">' +
+            '<div class="hero">' +
+            '<div class="hero-content">' +
             '<h1>Reef Boundary Mapping Training Guide</h1>' +
-            '<p class="tagline">Training and testing for reef boundary digitisation</p>' +
+            '<p class="tagline">Training and testing for reef boundary digitisation from satellite imagery</p>' +
+            '</div>' +
+            '</div>' +
+            '<div class="landing-body">' +
+            '<p class="landing-intro">' +
+            'This guide is part of the ' +
+            '<a href="https://www.nespmarinecoastal.edu.au/project/3-17/" target="_blank" rel="noopener">NESP Marine and Coastal Hub Project 3.17</a>, ' +
+            'which produced the first comprehensive mapping of tropical reef features across northern and western Australia. ' +
+            'It provides a structured refresher course for the mapping team on digitising reef boundaries from ' +
+            'Sentinel\u00a02 satellite composites, and serves as a self-assessment tool for anyone interested in ' +
+            'testing their ability to detect and classify coral reefs, rocky reefs and sand banks from satellite imagery.' +
+            '</p>' +
+            '<p class="landing-intro">' +
+            'Work through <strong>tutorial</strong> exercises with guided feedback, or take a <strong>test</strong> to ' +
+            'measure your consistency against reference sites drawn from the ' +
+            'Australian Tropical Reef Features dataset.' +
+            '</p>' +
             '<div class="landing-buttons">' +
-            `<button onclick="App.navigate('#/configure/tutorial')">Tutorial</button>` +
-            `<button onclick="App.navigate('#/configure/test')">Test</button>` +
+            `<button onclick="App.navigate('#/configure/tutorial')">` +
+            'Tutorial' +
+            '<span class="btn-desc">Guided practice with feedback</span>' +
+            '</button>' +
+            `<button onclick="App.navigate('#/configure/test')">` +
+            'Test' +
+            '<span class="btn-desc">Assess your mapping accuracy</span>' +
+            '</button>' +
             '</div>' +
             sessionHtml +
+            '</div>' +
             '</div>';
     }
 
@@ -150,9 +175,25 @@ const App = (() => {
 
     function renderConfigure(mode: string): void {
         const app = document.getElementById('app')!;
+        const modeTitle = mode.charAt(0).toUpperCase() + mode.slice(1);
+
+        const description = mode === 'test'
+            ? 'Test your ability to detect and classify reef features from satellite imagery. ' +
+              'Your answers are scored against reference sites from the Australian Tropical Reef Features dataset. ' +
+              'No feedback is provided until the end.'
+            : 'Practice identifying and classifying reef boundaries with guided feedback after each question. ' +
+              'Tutorial exercises cover reef detection, classification at Level 2 and Level 3, ' +
+              'boundary placement and edge accuracy estimation.';
+
         app.innerHTML =
             '<div class="configure">' +
-            '<h2>Configure ' + mode.charAt(0).toUpperCase() + mode.slice(1) + '</h2>' +
+            '<div class="configure-hero">' +
+            '<div class="configure-hero-content">' +
+            '<h2>' + modeTitle + '</h2>' +
+            '<p>' + description + '</p>' +
+            '</div>' +
+            '</div>' +
+            '<div class="configure-body">' +
             '<fieldset><legend>Length</legend>' +
             '<label><input type="radio" name="cfg-length" value="short" checked> Short (20 questions)</label>' +
             '<label><input type="radio" name="cfg-length" value="long"> Long (40 questions)</label>' +
@@ -165,7 +206,8 @@ const App = (() => {
             '</fieldset>' +
             '<div class="actions">' +
             '<button class="btn-primary" id="cfg-start">Start</button>' +
-            `<button class="btn-secondary" onclick="App.navigate('#/')">← Back to Home</button>` +
+            `<button class="btn-secondary" onclick="App.navigate('#/')">\u2190 Back to Home</button>` +
+            '</div>' +
             '</div>' +
             '</div>';
 
@@ -648,11 +690,11 @@ const App = (() => {
         } else {
             if (index > 0) navHtml += '<button id="nav-prev">Prev</button>';
             if (block.mode === 'tutorial') {
-                navHtml += '<button id="nav-show-answer" class="btn-show-answer">Show Answer</button>';
+                navHtml += '<button id="nav-show-answer" class="btn-primary btn-show-answer">Show Answer</button>';
                 if (index < totalQ - 1) {
-                    navHtml += '<button id="nav-next" style="display:none">Next</button>';
+                    navHtml += '<button id="nav-next" class="btn-primary" style="display:none;margin-left:auto">Next Question</button>';
                 } else {
-                    navHtml += '<button id="nav-finish-tutorial" class="btn-primary" style="display:none">Finish</button>';
+                    navHtml += '<button id="nav-finish-tutorial" class="btn-primary" style="display:none;margin-left:auto">Finish</button>';
                 }
             } else {
                 if (block.mode === 'test') {

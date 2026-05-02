@@ -13,6 +13,7 @@ import glob
 import json
 import math
 import os
+import shutil
 import warnings
 
 import geopandas as gpd
@@ -444,6 +445,20 @@ def main():
     # Export geo-media videos
     print('\nExporting geo-media videos...')
     export_geo_media_videos()
+
+    # Copy media assets (e.g. hero banner) to docs
+    media_src_dir = os.path.join(DATA_PATH, 'media')
+    media_dst_dir = os.path.join(OUTPUT_DIR, '..', 'media')
+    if os.path.isdir(media_src_dir):
+        os.makedirs(media_dst_dir, exist_ok=True)
+        for fname in os.listdir(media_src_dir):
+            src = os.path.join(media_src_dir, fname)
+            dst = os.path.join(media_dst_dir, fname)
+            if os.path.isfile(src):
+                shutil.copy2(src, dst)
+                print(f'  Copied media: {fname}')
+    else:
+        print(f'  No media directory found at {media_src_dir}')
 
     print('\nBuild complete.')
 

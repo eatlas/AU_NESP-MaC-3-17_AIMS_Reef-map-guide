@@ -716,14 +716,18 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
 }
 
 /* EAE controls */
-.eae-controls {
+.eae-toolbar {
     display: flex;
     align-items: center;
     gap: 12px;
     font-size: 0.85rem;
-    flex-wrap: wrap;
+    margin-bottom: 12px;
 }
-.eae-controls .eae-input {
+.eae-card-controls {
+    margin-top: 2px;
+    font-size: 0.85rem;
+}
+.eae-card-controls .eae-input {
     width: 80px;
     padding: 3px 6px;
     font-size: 0.85rem;

@@ -50,8 +50,10 @@ const QUESTION_TYPE_HELP: Record<string, string> = {
     'BPP': 'Drag the four boundary points to where you believe the true reef edge is. ' +
         'Distance to the actual boundary is scored relative to EdgeAcc_m: ' +
         '< 0.5x = 1, 0.5–2x = 0.5, > 2x = 0.',
-    'EAE': 'Use the ruler tool to measure on the map, then enter your estimate of ' +
-        'edge accuracy (boundary uncertainty) in metres. ' +
+    'EAE': 'Estimate the accuracy of the digitised edge. Use the ruler to measure the inner and outer ' +
+        'plausible edge of the feature at the location where the edge has the greatest uncertainty. ' +
+        'The digitised edge should be within the inner and outer plausible edge. If not, the edge accuracy is ' +
+        'the distance from the worst digitisation edge and the best estimate for the true edge of the feature. ' +
         'Within 50% of reference = 1, within 100% = 0.5.',
 };
 
@@ -799,40 +801,50 @@ const Questions = (() => {
 
     function renderEAEControls(isReview: boolean): string {
         const total = _answerFeatures.length;
-        let html = '';
-        if (total > 1) {
-            html += '<div class="feature-nav">' +
-                `<button id="feat-prev" class="btn-small">&larr;</button>` +
-                `<span id="feat-position">Feature 1 of ${total}</span>` +
-                `<button id="feat-next" class="btn-small">&rarr;</button>` +
-                '</div>';
-        }
+        if (total === 0) return '<p>No features at this location.</p>';
 
         const disabled = isReview ? ' disabled' : '';
 
-        html += '<div class="eae-controls">' +
+        let html = '<div class="eae-toolbar">' +
             `<button id="eae-ruler-btn" class="btn-small"${disabled}>Ruler Tool</button>` +
             `<span id="eae-ruler-distance"></span>` +
-            `<label>Edge accuracy estimate (m): <input type="number" id="eae-estimate" min="0" step="10" class="eae-input"${disabled}></label>` +
             '</div>';
+
+        html += '<div class="feature-cards">';
+        for (let i = 0; i < total; i++) {
+            const activeClass = i === _currentFeatureIndex ? ' active' : '';
+            html += `<div class="feature-card${activeClass}" data-feat-idx="${i}">`;
+            html += `<div class="feature-card-header">Feature ${i + 1}</div>`;
+            html += '<div class="eae-card-controls">';
+            html += `<label>Edge accuracy (m): <input type="number" id="eae-estimate-${i}" min="0" step="10" class="eae-input"${disabled}></label>`;
+            html += '</div>';
+            html += '</div>';
+        }
+        html += '</div>';
 
         return html;
     }
 
     function wireEAE(isReview: boolean): void {
-        if (_answerFeatures.length > 1) wireFeatureNav();
+        wireFeatureCardClicks();
         highlightCurrentFeature();
 
-        // Restore saved answer
+        // Restore saved answers for all features
         if (_block) {
             const qRecord = _block.questions[_questionIndex];
             if (qRecord && qRecord.userAnswer) {
-                const est = document.getElementById('eae-estimate') as HTMLInputElement | null;
-                if (est && qRecord.userAnswer.estimate != null) {
-                    est.value = String(qRecord.userAnswer.estimate);
+                const answers = qRecord.userAnswer as Record<number, { estimate: number | null; rulerDistance: number | null }>;
+                for (let i = 0; i < _answerFeatures.length; i++) {
+                    const entry = answers[i];
+                    const est = document.getElementById(`eae-estimate-${i}`) as HTMLInputElement | null;
+                    if (est && entry && entry.estimate != null) {
+                        est.value = String(entry.estimate);
+                    }
                 }
-                if (qRecord.userAnswer.rulerDistance != null) {
-                    _eaeMeasuredDistance = qRecord.userAnswer.rulerDistance;
+                // Restore last ruler distance from any feature that has one
+                const lastEntry = answers[0];
+                if (lastEntry && lastEntry.rulerDistance != null) {
+                    _eaeMeasuredDistance = lastEntry.rulerDistance;
                     const distEl = document.getElementById('eae-ruler-distance');
                     if (distEl) distEl.textContent = Math.round(_eaeMeasuredDistance!) + ' m';
                 }
@@ -862,9 +874,12 @@ const Questions = (() => {
             });
         }
 
-        const estInput = document.getElementById('eae-estimate') as HTMLInputElement | null;
-        if (estInput) {
-            estInput.addEventListener('change', () => saveAnswer());
+        // Wire change events on all per-feature estimate inputs
+        for (let i = 0; i < _answerFeatures.length; i++) {
+            const estInput = document.getElementById(`eae-estimate-${i}`) as HTMLInputElement | null;
+            if (estInput) {
+                estInput.addEventListener('change', () => saveAnswer());
+            }
         }
     }
 
@@ -1065,13 +1080,19 @@ const Questions = (() => {
                 break;
             }
             case 'EAE': {
-                const estInput = document.getElementById('eae-estimate') as HTMLInputElement | null;
-                const estimate = estInput ? parseFloat(estInput.value) : null;
-                qRecord.userAnswer = {
-                    estimate: estimate != null && !isNaN(estimate) ? estimate : null,
-                    rulerDistance: _eaeMeasuredDistance,
-                };
-                qRecord.answered = estimate != null && !isNaN(estimate);
+                const answers: Record<number, { estimate: number | null; rulerDistance: number | null }> = {};
+                let anyAnsweredEAE = false;
+                for (let i = 0; i < _answerFeatures.length; i++) {
+                    const estInput = document.getElementById(`eae-estimate-${i}`) as HTMLInputElement | null;
+                    const estimate = estInput ? parseFloat(estInput.value) : NaN;
+                    answers[i] = {
+                        estimate: !isNaN(estimate) ? estimate : null,
+                        rulerDistance: _eaeMeasuredDistance,
+                    };
+                    if (!isNaN(estimate)) anyAnsweredEAE = true;
+                }
+                qRecord.userAnswer = answers;
+                qRecord.answered = anyAnsweredEAE;
                 break;
             }
         }
@@ -1106,9 +1127,12 @@ const Questions = (() => {
             case 'BPP':
                 return true; // Points are always placed (pre-spawned)
             case 'EAE': {
-                const estInput = document.getElementById('eae-estimate') as HTMLInputElement | null;
-                const val = estInput ? parseFloat(estInput.value) : NaN;
-                return !isNaN(val);
+                for (let i = 0; i < _answerFeatures.length; i++) {
+                    const estInput = document.getElementById(`eae-estimate-${i}`) as HTMLInputElement | null;
+                    const val = estInput ? parseFloat(estInput.value) : NaN;
+                    if (isNaN(val)) return false;
+                }
+                return _answerFeatures.length > 0;
             }
             default:
                 return false;
@@ -1185,15 +1209,19 @@ const Questions = (() => {
                 break;
             }
             case 'EAE': {
-                const targetFeature = _answerFeatures[0];
-                if (targetFeature) {
-                    const refValue = targetFeature.properties?.EdgeAcc_m || 50;
-                    const result = Scoring.scoreEAE(
-                        qRecord.userAnswer?.estimate || 0,
-                        refValue
-                    );
-                    score = result.score;
+                const eaeAnswers = qRecord.userAnswer as Record<number, { estimate: number | null; rulerDistance: number | null }> || {};
+                let eaeTotal = 0;
+                let eaeCount = 0;
+                for (let i = 0; i < _answerFeatures.length; i++) {
+                    const feat = _answerFeatures[i];
+                    const refValue = feat?.properties?.EdgeAcc_m || 50;
+                    const entry = eaeAnswers[i];
+                    const estimate = entry?.estimate ?? 0;
+                    const result = Scoring.scoreEAE(estimate, refValue);
+                    eaeTotal += result.score;
+                    eaeCount++;
                 }
+                score = eaeCount > 0 ? eaeTotal / eaeCount : 0;
                 break;
             }
         }
@@ -1307,11 +1335,16 @@ const Questions = (() => {
                 break;
             }
             case 'EAE': {
-                const targetFeature = _answerFeatures[0];
-                if (targetFeature) {
-                    const refValue = targetFeature.properties?.EdgeAcc_m || 50;
-                    html += `<p>Your estimate: ${qRecord.userAnswer?.estimate ?? '—'} m | ` +
-                        `Reference: ${refValue} m</p>`;
+                const eaeAnswers = qRecord.userAnswer as Record<number, { estimate: number | null; rulerDistance: number | null }> || {};
+                for (let i = 0; i < _answerFeatures.length; i++) {
+                    const feat = _answerFeatures[i];
+                    const refValue = feat?.properties?.EdgeAcc_m || 50;
+                    const entry = eaeAnswers[i];
+                    const userEst = entry?.estimate;
+                    const result = Scoring.scoreEAE(userEst ?? 0, refValue);
+                    const mark = result.score >= 1 ? '\u2714' : result.score >= 0.5 ? '~' : '\u2718';
+                    html += `<p>${mark} Feature ${i + 1}: ` +
+                        `${userEst ?? '—'} m (reference: ${refValue} m)</p>`;
                 }
                 break;
             }

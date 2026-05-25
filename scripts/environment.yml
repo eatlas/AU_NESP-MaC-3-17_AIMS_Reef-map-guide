@@ -1,4 +1,4 @@
-name: nw-aus-feat-env
+name: rmg
 channels:
   - conda-forge
 dependencies:

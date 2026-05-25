@@ -562,7 +562,7 @@ const App = (() => {
                         const raData = TrainingData.getReferenceArea(qi.id);
                         if (raData) {
                             const af = TrainingData.getAnswerFeaturesForRA(raData.RA_ID);
-                            scoreQuestionOffscreen(block.questions[i], qi.type, af.features || []);
+                            Questions.scoreOffscreen(block.questions[i], qi.type, af.features || []);
                         }
                     }
                 }
@@ -584,7 +584,7 @@ const App = (() => {
                         const raData = TrainingData.getReferenceArea(qi.id);
                         if (raData) {
                             const af = TrainingData.getAnswerFeaturesForRA(raData.RA_ID);
-                            scoreQuestionOffscreen(block.questions[i], qi.type, af.features || []);
+                            Questions.scoreOffscreen(block.questions[i], qi.type, af.features || []);
                         }
                     }
                 }
@@ -603,48 +603,7 @@ const App = (() => {
         }
     }
 
-    /** Score a question record without rendering it (for batch scoring on finish). */
-    function scoreQuestionOffscreen(qRecord: QuestionRecord, qType: string, answerFeatures: any[]): void {
-        if (!qRecord.answered) return;
-        switch (qType) {
-            case 'SAR': {
-                const result = Scoring.scoreSAR(qRecord.userAnswer?.points || [], answerFeatures);
-                qRecord.score = result.score;
-                break;
-            }
-            case 'L2': {
-                const result = Scoring.scoreL2(qRecord.userAnswer as Record<number, string> || {}, answerFeatures);
-                qRecord.score = result.score;
-                break;
-            }
-            case 'L3': {
-                const result = Scoring.scoreL3(
-                    qRecord.userAnswer as Record<number, { type: string; confidence: string }> || {},
-                    answerFeatures
-                );
-                qRecord.score = result.score;
-                break;
-            }
-            case 'BPP': {
-                const target = answerFeatures[0];
-                if (target) {
-                    const edgeAcc = target.properties?.EdgeAcc_m || 50;
-                    const result = Scoring.scoreBPP(qRecord.userAnswer?.points || [], target, edgeAcc);
-                    qRecord.score = result.score;
-                }
-                break;
-            }
-            case 'EAE': {
-                const target = answerFeatures[0];
-                if (target) {
-                    const refValue = target.properties?.EdgeAcc_m || 50;
-                    const result = Scoring.scoreEAE(qRecord.userAnswer?.estimate || 0, refValue);
-                    qRecord.score = result.score;
-                }
-                break;
-            }
-        }
-    }
+
 
     function buildQuestionLayout(block: BlockRecord, index: number, isReview: boolean): string {
         // Build style radio list from known presets

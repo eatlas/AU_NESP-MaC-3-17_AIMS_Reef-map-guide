@@ -89,3 +89,34 @@ format, including `reference-areas.json` (which carries bounding box polygon
 geometries). Plain JSON arrays cannot be loaded into QGIS for visual
 verification. The web application extracts properties from the GeoJSON features
 rather than consuming a flat array.
+
+## Phase 1: OpenLayers Style Expressions
+
+**Use `color` not `array` for colour output.** The WebGL style expression must
+use `['color', R, G, B, alpha]` (R, G, B in 0–255, alpha in 0–1). The
+`['array', ...]` operator is not intended for colour output and produces
+incorrect rendering.
+
+**The power operator is `^`.** Style expressions use `['^', base, exponent]`
+for exponentiation. The name `pow` is not recognised and produces a runtime
+error. Math operators use symbolic names (`^`, `*`, `/`, `+`, `-`).
+
+**`getInteriorPoint()` only exists on Polygon.** For MultiPolygon features, use
+`ol.extent.getCenter(geom.getExtent())` for label placement. Calling
+`getInteriorPoint()` on a MultiPolygon throws a TypeError.
+
+**WMTS tile grid configuration.** The eAtlas GetCapabilities document is ~33 MB
+and must not be fetched at runtime. Hardcode: origin `[-180, 90]`, tile size
+256, resolutions from `0.703125 / 2^z` for levels 0–21, matrix IDs
+`EPSG:4326:z`.
+
+## Phase 1: Boundary Point Placement Interaction
+
+**`Polygon.getClosestPoint()` interpolates along edges.** It returns the true
+nearest point on the polygon boundary, not just the closest vertex. For
+MultiPolygon, iterate each component polygon and return the overall closest.
+
+**`ol.interaction.Translate` canvas warning.** Translate triggers a benign
+console warning about `willReadFrequently` from OpenLayers internal
+hit-detection. It does not affect functionality and cannot be fixed without
+patching OpenLayers. Ignore it.

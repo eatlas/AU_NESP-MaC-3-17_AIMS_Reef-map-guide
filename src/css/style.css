@@ -151,6 +151,20 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
     color: #c00;
     border-color: #c00;
 }
+.landing-footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 0.85rem;
+    color: #888;
+}
+.landing-footer a {
+    color: #666;
+    text-decoration: none;
+}
+.landing-footer a:hover {
+    color: #0066cc;
+    text-decoration: underline;
+}
 
 /* === CONFIGURE SCREEN === */
 .configure {
@@ -739,9 +753,12 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
 
 /* === RESULTS PAGE === */
 .results-page {
-    max-width: 720px;
-    margin: 40px auto;
-    padding: 24px;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 24px 40px;
+}
+.results-page .celebration {
+    margin-top: 24px;
 }
 .results-page h1 {
     font-size: 1.6rem;
@@ -750,7 +767,7 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
 .celebration {
     font-size: 1.2rem;
     font-weight: 600;
-    margin: 12px 0 16px;
+    margin: 0 0 16px;
     padding: 16px 20px;
     background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
     border: 1px solid #c8e6c9;
@@ -886,7 +903,13 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
 /* === VIDEO PAGE === */
 .video-page {
     display: flex;
+    flex-direction: column;
     height: 100%;
+}
+.video-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
 }
 .video-page .left-panel {
     flex-shrink: 0;
@@ -917,11 +940,63 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
     min-width: 0;
     background: #000;
     display: flex;
+    flex-direction: column;
     align-items: stretch;
+}
+.video-instruction-banner {
+    background: #f0f6ff;
+    border-bottom: 1px solid #b3d4fc;
+    padding: 8px 14px;
+    flex-shrink: 0;
+}
+.video-instruction-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.video-instruction-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1a1a1a;
+}
+.video-instruction-banner .help-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid #999;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: #666;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.video-instruction-text {
+    font-size: 0.82rem;
+    color: #444;
+    margin: 4px 0 0;
+    line-height: 1.4;
+}
+.video-instruction-detail {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: #555;
+    line-height: 1.5;
+}
+.video-instruction-detail button {
+    margin-top: 4px;
+    padding: 3px 10px;
+    font-size: 0.8rem;
+    border: 1px solid #b3d4fc;
+    border-radius: 3px;
+    background: #fff;
+    cursor: pointer;
 }
 .video-iframe-pane iframe {
     width: 100%;
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     border: none;
 }
 .video-iframe-pane .video-unavailable {

@@ -8,7 +8,7 @@ question types, test structure and technology choices for the complete system.
 
 ### 1.1 Problem
 
-The NESP MaC 3.17 project produced over 10,000 manually digitised reef
+The NESP MaC 3.17 project produced over 13,000 manually digitised reef
 boundaries across northern and western Australia. This mapping was performed by
 experienced GIS operators working with optimised Sentinel 2 satellite imagery.
 As the dataset grows and new contributors join, there is a need to ensure
@@ -76,10 +76,6 @@ own pace.
 The trainee answers by clicking maps, selecting from radio buttons or dropdowns,
 dragging points, or entering numbers. Scores are calculated client-side.
 
-**Tier 3, Practical exam (future extension).** A practical digitisation exam
-in which the trainee maps reef boundaries in QGIS and uploads the result for
-automated scoring. This tier is deferred from the initial implementation. The
-full specification is in design-extensions.md.
 
 ### 2.2 Static Site
 
@@ -495,11 +491,13 @@ for visual verification during development and curation.
 
 **reference-areas.json** is a GeoJSON FeatureCollection with bounding box
 polygon geometries. Properties include all fields from the curated layers plus
-derived fields: NumFeatures, Region, HasEdgeLines, bounding box coordinates as
-`[xmin, ymin, xmax, ymax]`. `HasEdgeLines` is a boolean precomputed by the
-build script indicating whether `edge_accuracy_lines` exist for the area's
-primary reef feature. This allows the web application to filter for EAE-eligible
-locations without scanning the edge lines collection.
+derived fields: NumFeatures, Region, HasEdgeAcc, HasEdgeLines, bounding box
+coordinates as `[xmin, ymin, xmax, ymax]`. `HasEdgeAcc` is a boolean
+precomputed by the build script indicating whether any answer feature within the
+reference area has EdgeAcc_m populated. This is used for EAE eligibility
+filtering in simplified mode (see Section 6.6). `HasEdgeLines` is a boolean
+indicating whether curated `edge_accuracy_lines` exist for the area's primary
+reef feature, retained for the future detailed EAE mode.
 
 **answer-features.json** is a GeoJSON FeatureCollection containing reef
 polygons extracted from the reef dataset with all original attributes
@@ -637,11 +635,33 @@ certain than others.
 
 ### 6.6 Edge Accuracy Estimation
 
-**Locations used.** Reference areas with edge_accuracy_lines present. Excludes
-no-reef locations.
+**Locations used.** Any reference area where at least one answer feature has
+EdgeAcc_m populated. Excludes no-reef locations. This is the same eligibility
+criterion as BPP, so the two question types share a large pool of locations.
 
-**Training.** Feature shown with boundary. Answer reveals EdgeAcc_m, the
-reference line segment drawn on the map and commentary.
+The current implementation uses the simplified mode described below. A detailed
+mode using curated edge_accuracy_lines is designed but deferred until the
+curator has time to create the line features.
+
+**Simplified mode (current).** The reference EdgeAcc_m value is read directly
+from the answer feature's attribute in the reef mapping dataset. No curated
+edge_accuracy_lines are required. On answer reveal the reference value and the
+user's estimate are shown but no reference line segment is drawn on the map.
+This mode allows EAE questions to be served from any location with EdgeAcc_m
+populated, greatly increasing pool availability.
+
+**Detailed mode (future).** When curated edge_accuracy_lines are available for
+a location, the answer reveal can additionally display the reference line
+segment on the map with commentary explaining the source of uncertainty. The
+edge_accuracy_lines GeoPackage layer and JSON export infrastructure are
+retained for this purpose. To enable the detailed mode, change the EAE
+eligibility filter in `compute_eligible_types()` (in `04-build-site.py`) and
+`isLocationAvailable()` (in `data.ts`) to require `HasEdgeLines` instead of
+`HasEdgeAcc`.
+
+**Training.** Feature shown with boundary. Answer reveals EdgeAcc_m and
+commentary. In detailed mode, the reference line segment is also drawn on the
+map.
 
 **Test.** A ruler tool lets the trainee click two points on the map to measure
 geodesic distance in metres. They then enter an EdgeAcc_m estimate in a numeric
@@ -662,7 +682,7 @@ criteria applied to the uniform pool of enabled locations.
 | Classify L2 | NumFeatures 1 to 3, excludes no-reef |
 | Classify L3 + Confidence | Any with reefs, single-feature focus |
 | Boundary Point Placement | EdgeAcc_m populated, excludes no-reef |
-| Edge Accuracy Estimation | edge_accuracy_lines present (matched via PrimaryFID), excludes no-reef |
+| Edge Accuracy Estimation | EdgeAcc_m populated on any answer feature, excludes no-reef (simplified mode; see Section 6.6) |
 
 Each reference area can be assigned to multiple question types. The build script
 uses the KeyConcept tags to ensure diversity within each question set.
@@ -693,9 +713,7 @@ pool are required. Combined, the tutorial and test pools together require
 approximately **200–300 enabled locations**.
 
 At a rejection rate below 50%, this requires reviewing approximately 400–600
-candidates (8–12 batches of 50 per pool). If the Tier 3 practical exam is
-implemented in future, an additional 25 locations would be drawn from the test
-pool (see `04-design-extensions-tier3.md`).
+candidates (8–12 batches of 50 per pool).
 
 ## 8. SPA Layout
 
@@ -726,6 +744,13 @@ breakdown and a scrollable question list. The trainee can copy a markdown
 summary or enter Review mode to step through questions with answers revealed.
 No server storage or PDF generation. Full detail in `03-design-ui.md`
 Section 5.8.
+
+The Copy Summary button generates a detailed markdown report including session
+metadata (mode, length, difficulty, date), overall score, per-type score
+sections with a table of each question (location, score, answer detail) and a
+review link back to the results page. The report mirrors the level of detail
+shown on the results screen so the trainee can share or archive their results
+outside the browser.
 
 ## 9. Technology
 
@@ -772,9 +797,7 @@ OpenLayers provides some of these natively and can be used where convenient.
 External dependencies are minimised due to supply chain risk. OpenLayers is the
 only major dependency; all other functionality (image enhancement, geospatial
 scoring) is implemented as custom code. TypeScript is a dev-only dependency
-used for compilation and does not ship to users. If the Tier 3 practical exam is
-implemented in future, a custom shapefile parser would also be required (see
-04-design-extensions-tier3.md).
+used for compilation and does not ship to users. 
 
 ## 10. Build Pipeline Scripts
 

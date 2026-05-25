@@ -6,6 +6,62 @@ imagery with interactive contrast enhancement.
 
 **Live site:** (configure GitHub Pages to deploy from `docs/` on the `main` branch)
 
+## Overview
+
+The Reef Boundary Mapping Training Guide is a web-based application that
+provides structured training and self-assessed testing for GIS operators who
+digitise tropical reef boundaries from satellite imagery. The application was
+developed as part of the NESP MaC 3.17 project, which produced over 10,000
+manually digitised reef boundaries across northern and western Australia. This 
+training guide helps to document the reef mapping approach and classification
+scheme to help with consistancy of its application to new areas. 
+
+The target audience is experienced GIS operators with prior reef mapping
+knowledge. The programme is not intended to train someone from scratch, but
+rather to refresh and standardise digitisation practice across contributors.
+The same material also serves as worked-example documentation of how the
+mapping was performed, providing a detailed record of the digitisation
+standards applied to the Australian Tropical Reef Features dataset.
+
+The application operates as a static single-page website with no server
+back-end, database or user authentication. It loads Sentinel-2 satellite
+imagery composites from the eAtlas WMTS tile service and applies real-time
+per-pixel contrast enhancement (black point, white point, gamma and channel
+selection) directly in the browser using WebGL. This allows trainees to
+manipulate imagery in the same way they would in QGIS during production
+mapping. Eight predefined image styles cover true colour, low-tide, infrared
+false colour and single-band enhancement modes.
+
+The training content is organised around five question types. Spot All Reefs
+tests the trainee's ability to detect reef features in satellite imagery,
+including locations with no reefs present. Classify L2 Type asks the trainee
+to distinguish coral reefs, rocky reefs and sand banks. Classify L3 Type
+requires identification of detailed feature types and assignment of
+classification confidence ratings. Boundary Point Placement tests spatial
+accuracy by having the trainee drag points to where they judge the reef
+boundary to be, scored against the digitised polygon with scaling for boundary
+uncertainty. Edge Accuracy Estimation tests the trainee's ability to estimate
+boundary uncertainty in metres using a ruler measurement tool.
+
+The application supports two modes. In Tutorial mode, trainees work through
+examples at their own pace using a Show Answer button that reveals correct
+answers, reference overlays and curator commentary. In Test mode, trainees
+answer questions and receive scores calculated entirely in the browser. Test
+sessions can be configured by length (20 or 40 questions) and difficulty
+(Easy, Medium, Hard or Mixed). Results include per-question and per-type score
+breakdowns that can be copied as a markdown summary for record-keeping.
+
+All training content is generated from curated geospatial data. A Python
+build script reads GeoPackage files containing reference areas, annotation
+points and edge accuracy measurements curated in QGIS. It extracts answer
+features from the current reef mapping dataset, computes derived fields such
+as feature counts and region assignments, and outputs the complete static
+website. This pipeline ensures that quality improvements to the underlying
+reef mapping are picked up automatically on each rebuild, without changing
+the training locations themselves. The training dataset is designed to grow
+incrementally in batches, with stratified sampling across geographic regions,
+reef types, attachment styles, feature sizes and mapping difficulty.
+
 ## Repository Structure
 
 ```

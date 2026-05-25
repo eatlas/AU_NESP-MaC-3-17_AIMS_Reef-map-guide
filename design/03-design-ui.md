@@ -196,9 +196,26 @@ Navigation: Prev, Next, and a Results button to return to the summary.
 
 ### 5.10 Video Page (Tutorial Only)
 
-Full-width layout. Three zones: left panel (map controls, collapsed by
-default), map viewer on the left side of the content area, embedded YouTube
-video on the right side.
+Full-width layout. A top bar spans the full width, followed by a body row
+containing the left panel (map controls, collapsed by default), map viewer on
+the left side of the content area, and embedded YouTube video on the right
+side.
+
+**Top bar.** Same component as the question screen top bar. Contains: home
+button (returns to landing page), mode and difficulty label, context label
+("Video — after {section name}"), and progress dots showing answered state for
+all questions grouped by section. No position counter is shown because the
+video page is not a question.
+
+**Instruction banner.** A narrow banner sits above the video iframe within the
+video pane. It contains the title "Satellite vs In-Situ Comparison", a one
+sentence instruction ("Compare the satellite imagery on the left with the
+in-water video to learn how reef features appear from above."), and a help
+icon. Clicking the help icon expands a brief paragraph below the title
+explaining that the video starts at the relevant timecode and only a short
+portion is relevant, so the user should continue once the scene changes. The
+banner ensures users understand this is an observation activity, not a question
+to answer.
 
 **Map (left content area).** Shows the video location polygon highlighted.
 Full layer switching and enhancement controls available via the left panel.

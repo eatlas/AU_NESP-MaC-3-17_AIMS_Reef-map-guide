@@ -82,9 +82,9 @@ by region:
 
 | Dataset value | Source |
 |---|---|
-| NW-Aus-Features_v0-4 | North and West Australian Features |
+| NW-Aus-Features_v1-1 | North and West Australian Features |
 | GBR Features | GBRMPA GBR Features (2008) via Lawrey and Stewart (2016) |
-| Aus-Trop-Reef-Features_v0-1 | New features added as part of GBR corrections |
+| Aus-Trop-Reef-Features_v0-9 | New features added as part of GBR corrections |
 | TS Features | Torres Strait Features (Lawrey and Stewart, 2016) |
 | CS Features | Coral Sea Features (Lawrey and Bycroft, 2025) |
 
@@ -131,26 +131,6 @@ West Australian features.
 
 **OrigType:** Records the original classification from the source dataset prior
 to normalisation to RB_Type_L3, providing traceability.
-
-#### Version Status and Known Limitations
-
-Version v0-1 is a draft release. A rough estimate of feature classification
-accuracy is 80 to 95 percent. Known limitations include:
-
-- DepthCat values are draft quality. For the NW-Aus-Features, DepthCat was
-  evaluated for only 70 percent of features with no quality control applied.
-- Sand banks and seagrass features are significantly under-represented. Hundreds
-  of sand banks are likely missing. Seagrass mapping is incomplete and should
-  not be relied upon.
-- In the Pilbara, limestone reefs are difficult to distinguish from modern coral
-  reefs. Classification accuracy in this region is estimated at approximately
-  50 percent for this distinction.
-- Coral reef flat mapping in the NW-Aus-Features is estimated at 50 to 80
-  percent complete.
-- Cay features were inadvertently removed from the Torres Strait and GBR
-  portions during processing.
-- Approximately 50 to 80 fringing coral reefs in the Kimberley are incorrectly
-  assigned DepthCat of 'Shallow' when they should be 'Very Shallow'.
 
 #### Reproducibility
 

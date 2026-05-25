@@ -30,7 +30,7 @@ from shapely.geometry.polygon import orient as orient_polygon
 from shapely.ops import unary_union
 from tqdm import tqdm
 
-from config import DATA_PATH, IN_3P_PATH, AUS_FEATURES_VERSION
+from config import DATA_PATH, IN_3P_PATH, AUS_FEATURES_VERSION, REPO_ROOT
 
 # Suppress geopandas warnings about geographic CRS for .centroid and .area.
 # All uses in this script are approximate (centroid-in-box tests, area ratios)
@@ -47,7 +47,7 @@ M_PER_DEG_LAT = 111_320
 
 # --- Batch generation ---
 # Number of candidate locations per batch.
-CANDIDATES_PER_BATCH = 50
+CANDIDATES_PER_BATCH = 200
 # Fraction of each batch allocated to no-reef locations (dimensionless).
 NO_REEF_FRACTION = 0.15
 # Default base random seed for deterministic batch generation.
@@ -103,7 +103,7 @@ NUM_SPAWN_POINTS = 4
 SPAWN_START_FRAC_MIN = 0.05
 SPAWN_START_FRAC_MAX = 0.20
 # Spacing between successive spawn points as a fraction of the perimeter.
-SPAWN_SPACING_FRAC = 0.25
+SPAWN_SPACING_FRAC = 1/NUM_SPAWN_POINTS
 # Effective-width threshold separating small and large offset ranges (m).
 SMALL_FEATURE_WIDTH_M = 200
 # Outward offset distance range for small features (m).
@@ -117,7 +117,7 @@ COAST_REJECTION_RETRIES = 2
 
 # File paths
 REEF_FILE = (
-    f'{IN_3P_PATH}/Aus-Trop-Reef-Features_{AUS_FEATURES_VERSION}/'
+    f'{IN_3P_PATH}/Aus-Trop-Reef-Features_{AUS_FEATURES_VERSION}/full-classes/'
     f'AU_NESP-MaC-3-17_AIMS_Aus-Trop-Reef-Features_{AUS_FEATURES_VERSION}.shp'
 )
 STRAT_FILE = f'{DATA_PATH}/in/Strat-regions/Aus-Features-statification-regions.shp'
@@ -125,8 +125,8 @@ COASTLINE_FILE = (
     f'{IN_3P_PATH}/Coastline_50k_2024/Simp/'
     'AU_NESP-MaC-3-17_AIMS_Aus-Coastline-50k_2024_V1-1_simp.shp'
 )
-CANDIDATES_DIR = 'working/candidates'  # default; overridden by --pool
-MASK_FILE = 'working/no-reef-mask.gpkg'
+CANDIDATES_DIR = os.path.join(REPO_ROOT, 'working/candidates')  # default; overridden by --pool
+MASK_FILE = os.path.join(REPO_ROOT, 'working/no-reef-mask.gpkg')
 
 # Confidence value → numeric mapping
 CONF_MAP = {
@@ -735,7 +735,7 @@ def main():
     base_seed = args.seed
 
     # Set output directory based on pool argument
-    CANDIDATES_DIR = f'working/candidates-{args.pool}'
+    CANDIDATES_DIR = os.path.join(REPO_ROOT, f'working/candidates-{args.pool}')
 
     eligible, regions, coastline = load_datasets()
     eligible = assign_regions(eligible, regions)

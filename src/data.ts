@@ -15,6 +15,7 @@ interface ReferenceArea {
     RegionID: number | null;
     RegionName: string;
     IsNoReef: boolean;
+    HasEdgeAcc: boolean;
     HasEdgeLines: boolean;
     bbox: [number, number, number, number];
 }
@@ -151,7 +152,7 @@ const TrainingData = (() => {
                     f.properties && f.properties.RA_ID === id);
             }
             case 'EAE':
-                return ra.HasEdgeLines === true;
+                return ra.HasEdgeAcc === true;
             default:
                 return false;
         }

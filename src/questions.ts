@@ -547,6 +547,7 @@ const Questions = (() => {
             'You will be assessed on the distance between your point and the closest edge of the mapped reef.</p> ' +
             '<p>The small black dots are randomly placed in the feature boundary to be mapped. ' +
             'Each drag point has a leash to encourage distributing them around the perimeter.</p>' +
+            '<p>There are always <b>four</b> draggable points to place. Sometimes they will be off screen.</p>'
             '<span id="bpp-status"></span>' +
             '</div>';
         return html;

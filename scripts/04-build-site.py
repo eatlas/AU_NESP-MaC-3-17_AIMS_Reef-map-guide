@@ -20,7 +20,7 @@ import geopandas as gpd
 import pandas as pd
 from tqdm import tqdm
 
-from config import DATA_PATH, IN_3P_PATH, AUS_FEATURES_VERSION
+from config import DATA_PATH, IN_3P_PATH, AUS_FEATURES_VERSION, REPO_ROOT
 
 # Suppress geopandas warnings about geographic CRS for .centroid and .area.
 warnings.filterwarnings(
@@ -33,7 +33,7 @@ warnings.filterwarnings(
 # File paths
 # ---------------------------------------------------------------------------
 REEF_FILE = (
-    f'{IN_3P_PATH}/Aus-Trop-Reef-Features_{AUS_FEATURES_VERSION}/'
+    f'{IN_3P_PATH}/Aus-Trop-Reef-Features_{AUS_FEATURES_VERSION}/full-classes/'
     f'AU_NESP-MaC-3-17_AIMS_Aus-Trop-Reef-Features_{AUS_FEATURES_VERSION}.shp'
 )
 GEO_MEDIA_FILE = (
@@ -42,8 +42,8 @@ GEO_MEDIA_FILE = (
 )
 REFERENCE_AREAS_TUTORIAL_DIR = f'{DATA_PATH}/in/reference-areas-tutorial'
 REFERENCE_AREAS_TEST_DIR = f'{DATA_PATH}/in/reference-areas-test'
-OUTPUT_DIR = 'docs/data'
-WORKING_DIR = 'working'
+OUTPUT_DIR = os.path.join(REPO_ROOT, 'docs/data')
+WORKING_DIR = os.path.join(REPO_ROOT, 'working')
 
 # KeyConcepts vocabulary
 KEY_CONCEPTS = [
@@ -205,8 +205,21 @@ def write_json_output(areas, answer_features, annotations, edge_lines, all_bpp):
     ra_gdf = areas.copy()
     # Add bbox as a property (list) while keeping the polygon geometry
     ra_gdf['bbox'] = ra_gdf.geometry.apply(lambda g: list(g.bounds))
-    # Precompute HasEdgeLines: True if edge_accuracy_lines exist for this
-    # area's PrimaryFID. Allows trivial client-side filtering for EAE questions.
+    # Precompute HasEdgeAcc: True if any answer feature within this
+    # reference area has EdgeAcc_m populated. Used for EAE eligibility.
+    # (Previously required curated edge_accuracy_lines; simplified to use
+    # EdgeAcc_m from the reef mapping directly. The edge_accuracy_lines
+    # infrastructure is retained for future detailed mode.)
+    if not answer_features.empty and 'EdgeAcc_m' in answer_features.columns:
+        ra_ids_with_edge_acc = set(
+            answer_features.loc[
+                answer_features['EdgeAcc_m'].notna(), 'RA_ID'
+            ].unique()
+        )
+        ra_gdf['HasEdgeAcc'] = ra_gdf['RA_ID'].isin(ra_ids_with_edge_acc)
+    else:
+        ra_gdf['HasEdgeAcc'] = False
+    # HasEdgeLines retained for future use when curated lines are available.
     if not edge_lines.empty and 'PrimaryFID' in edge_lines.columns:
         fids_with_lines = set(edge_lines['PrimaryFID'].dropna().astype(int))
         ra_gdf['HasEdgeLines'] = ra_gdf['PrimaryFID'].apply(
@@ -218,7 +231,7 @@ def write_json_output(areas, answer_features, annotations, edge_lines, all_bpp):
     # the web application.
     ra_cols = ['RA_ID', 'Difficulty', 'Commentary', 'KeyConcept',
                'NumFeatures', 'RegionID', 'RegionName', 'IsNoReef',
-               'HasEdgeLines', 'bbox', 'geometry']
+               'HasEdgeAcc', 'HasEdgeLines', 'bbox', 'geometry']
     ra_out = ra_gdf[[c for c in ra_cols if c in ra_gdf.columns]].copy()
     # Clean types for JSON serialisation
     if 'NumFeatures' in ra_out.columns:
@@ -228,6 +241,8 @@ def write_json_output(areas, answer_features, annotations, edge_lines, all_bpp):
             lambda v: int(v) if pd.notna(v) else None)
     if 'IsNoReef' in ra_out.columns:
         ra_out['IsNoReef'] = ra_out['IsNoReef'].astype(bool)
+    if 'HasEdgeAcc' in ra_out.columns:
+        ra_out['HasEdgeAcc'] = ra_out['HasEdgeAcc'].astype(bool)
     if 'HasEdgeLines' in ra_out.columns:
         ra_out['HasEdgeLines'] = ra_out['HasEdgeLines'].astype(bool)
 
@@ -293,12 +308,14 @@ def compute_eligible_types(ra_id, areas, answer_features, edge_lines, bpp):
             if has_edge_acc:
                 eligible.append('BPP')
 
-    # EAE: edge_accuracy_lines present for this RA's PrimaryFID, not no-reef
-    if not is_no_reef and not edge_lines.empty and 'PrimaryFID' in edge_lines.columns:
-        area_primary_fid = area.get('PrimaryFID')
-        if pd.notna(area_primary_fid):
-            ra_lines = edge_lines[edge_lines['PrimaryFID'] == int(area_primary_fid)]
-            if not ra_lines.empty:
+    # EAE: any answer feature has EdgeAcc_m populated, not no-reef.
+    # (Simplified mode: uses EdgeAcc_m from the reef mapping directly.
+    # To restore the original mode requiring curated edge_accuracy_lines,
+    # replace this block with a PrimaryFID match against edge_lines.)
+    if not is_no_reef and not answer_features.empty:
+        ra_features = answer_features[answer_features['RA_ID'] == ra_id]
+        if 'EdgeAcc_m' in ra_features.columns:
+            if ra_features['EdgeAcc_m'].notna().any():
                 eligible.append('EAE')
 
     return eligible

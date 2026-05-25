@@ -134,8 +134,9 @@ const App = (() => {
                 : '';
             const base = sessionBasePath(s.mode, s.length, s.difficulty, s.sessionKey);
             const actionBtn = s.completed
-                ? `<button onclick="App.navigate('#/results/${base}')">Review</button>`
-                : `<button onclick="App.navigate('#/q/${base}/${s.currentIndex}')">Resume</button>`;
+                ? `<button onclick="App.navigate('#/results/${base}')">Results</button>`
+                : `<button onclick="App.navigate('#/q/${base}/${s.currentIndex}')">Resume</button>` +
+                  `<button onclick="App.navigate('#/results/${base}')">Results</button>`;
 
             html +=
                 '<div class="session-item">' +
@@ -844,17 +845,18 @@ const App = (() => {
             celebrationHtml = '<div class="celebration"><span class="celebration-icon">&#128218;</span> Keep learning! Review your answers below.</div>';
         }
 
-        // Copy summary
-        const summaryText = `Reef Map Guide Results\\nMode: ${block.mode} | Length: ${block.length} | Difficulty: ${block.difficulty}\\nScore: ${pct}% (${answered}/${total})`;
-
         const modeTitle = block.mode.charAt(0).toUpperCase() + block.mode.slice(1);
 
         const app = document.getElementById('app')!;
         app.innerHTML =
+            '<div class="configure-hero">' +
+            '<div class="configure-hero-content">' +
+            `<h2>${modeTitle} Complete</h2>` +
+            `<p>${modeTitle} \u00B7 ${block.length} \u00B7 ${block.difficulty}</p>` +
+            '</div>' +
+            '</div>' +
             '<div class="results-page">' +
-            `<h1>${modeTitle} Complete</h1>` +
             celebrationHtml +
-            `<p class="results-meta">${modeTitle} \u00B7 ${block.length} \u00B7 ${block.difficulty}</p>` +
             `<div class="results-overall"><span class="results-pct">${pct}%</span> <span class="results-fraction">(${answered}/${total} answered)</span></div>` +
             '<div class="results-overall-bar"><div class="progress-bar"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div></div>' +
             '<h2>Per-Type Breakdown</h2>' +
@@ -864,7 +866,7 @@ const App = (() => {
             '<div class="results-actions">' +
             `<button class="btn-primary" onclick="App.navigate('#/review/${base}/0')">Review All</button>` +
             `<button onclick="App.navigate('#/configure/${block.mode}')">New ${modeTitle}</button>` +
-            `<button onclick="App.copySummary(\`${summaryText}\`)">Copy Summary</button>` +
+            `<button onclick="App.copySummary('${sessionKey}')">Copy Summary</button>` +
             `<button onclick="App.navigate('#/')">Home</button>` +
             '</div>' +
             '</div>';
@@ -925,6 +927,25 @@ const App = (() => {
             const nextSectionName = typeOrder[sectionNum + 1] || '';
             const nextSectionLabel = QUESTION_TYPE_NAMES[nextSectionName] || 'Results';
 
+            // Build progress dots for the top bar
+            const block = AppState.getBlock(questionList);
+            let dotsHtml = '';
+            let dotSection = '';
+            for (let d = 0; d < decoded.length; d++) {
+                const qType = decoded[d]?.type || '';
+                if (qType !== dotSection && d > 0) {
+                    dotsHtml += '<span class="dot-separator"></span>';
+                }
+                dotSection = qType;
+                let dotClass = 'dot';
+                if (block && block.questions && block.questions[d] && block.questions[d].answered) dotClass += ' filled';
+                dotsHtml += `<span class="${dotClass}"></span>`;
+            }
+
+            // Mode label for top bar
+            const modeLabel = mode.charAt(0).toUpperCase() + mode.slice(1) +
+                ' \u00B7 ' + difficulty;
+
             // Build style radio list for the map
             const presetData = [
                 { key: 's2-alltide', label: 'S2 All Tide' },
@@ -944,6 +965,15 @@ const App = (() => {
 
             app.innerHTML =
                 '<div class="video-page">' +
+                // Top bar
+                '<div class="top-bar">' +
+                '<button class="home-btn" id="nav-home" title="Back to home">\u2302</button>' +
+                `<span class="mode-label">${modeLabel}</span>` +
+                `<span class="question-type">Video \u2014 after ${escapeHtml(sectionLabel)}</span>` +
+                `<div class="progress-dots">${dotsHtml}</div>` +
+                '</div>' +
+                // Body: left panel + content
+                '<div class="video-body">' +
                 // Left panel (collapsed by default)
                 '<div class="left-panel collapsed">' +
                 '<button class="collapse-toggle" id="panel-collapse-toggle">\u25B6</button>' +
@@ -965,6 +995,18 @@ const App = (() => {
                 '<button class="divider-btn" id="divider-right" title="More video">\u25B6</button>' +
                 '</div>' +
                 '<div class="video-iframe-pane" id="video-iframe-pane">' +
+                '<div class="video-instruction-banner">' +
+                '<div class="video-instruction-header">' +
+                '<span class="video-instruction-title">Satellite vs In-Situ Comparison</span>' +
+                '<span class="help-icon" id="video-help-toggle" title="Help">?</span>' +
+                '</div>' +
+                '<p class="video-instruction-text">Compare the satellite imagery on the left with the in-water video to learn how reef features appear from above.</p>' +
+                '<div class="video-instruction-detail" id="video-help-detail" style="display:none">' +
+                '<p>The video starts at the relevant timecode for this location. Only a short portion is relevant. ' +
+                'Continue to the next section once the scene changes to a different area.</p>' +
+                '<button id="video-help-close">Close</button>' +
+                '</div>' +
+                '</div>' +
                 (embedUrl
                     ? `<iframe id="video-iframe" src="${embedUrl}" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>`
                     : '<p class="video-unavailable">No video available for this section.</p>') +
@@ -982,9 +1024,10 @@ const App = (() => {
                 `<span class="video-section-label">After: ${escapeHtml(sectionLabel)} \u2192 Next: ${escapeHtml(nextSectionLabel)}</span>` +
                 `<button class="btn-primary" id="video-continue">Continue</button>` +
                 '</div>' +
-                '</div>' +
-                '</div>' +
-                '</div>';
+                '</div>' +  // video-bottom-strip
+                '</div>' +  // video-content
+                '</div>' +  // video-body
+                '</div>';   // video-page
 
             // Initialise map
             const mapEl = document.getElementById('map')!;
@@ -1025,6 +1068,27 @@ const App = (() => {
                     mapViewer!.applyPreset(this.value);
                     if (enhancementControls) enhancementControls.syncFromMap();
                 });
+            });
+
+            // Wire video help toggle
+            const videoHelpToggle = document.getElementById('video-help-toggle');
+            const videoHelpDetail = document.getElementById('video-help-detail');
+            const videoHelpClose = document.getElementById('video-help-close');
+            if (videoHelpToggle && videoHelpDetail) {
+                videoHelpToggle.addEventListener('click', () => {
+                    const visible = videoHelpDetail.style.display !== 'none';
+                    videoHelpDetail.style.display = visible ? 'none' : '';
+                });
+            }
+            if (videoHelpClose && videoHelpDetail) {
+                videoHelpClose.addEventListener('click', () => {
+                    videoHelpDetail.style.display = 'none';
+                });
+            }
+
+            // Wire home button
+            document.getElementById('nav-home')!.addEventListener('click', () => {
+                navigate('#/');
             });
 
             // Wire collapse toggle
@@ -1114,12 +1178,148 @@ const App = (() => {
         }
     }
 
-    function copySummary(text: string): void {
+    function copySummary(sessionKey: string): void {
+        const text = generateSummaryText(sessionKey);
+        if (!text) return;
         navigator.clipboard.writeText(text).then(() => {
             alert('Summary copied to clipboard.');
         }).catch(() => {
             prompt('Copy this text:', text);
         });
+    }
+
+    /**
+     * Generate a detailed markdown summary of session results.
+     */
+    function generateSummaryText(sessionKey: string): string {
+        const block = AppState.getBlock(sessionKey);
+        if (!block) return '';
+
+        const SITE_BASE = 'https://open-aims.github.io/AU_NESP-MaC-3-17_AIMS_Reef-map-guide/';
+        const typeOrder = ['SAR', 'L2', 'L3', 'BPP', 'EAE'];
+        const typeNames: Record<string, string> = {
+            'SAR': 'Spot All Reefs', 'L2': 'Classify L2', 'L3': 'Classify L3 + Confidence',
+            'BPP': 'Boundary Placement', 'EAE': 'Edge Accuracy'
+        };
+
+        const total = block.questions ? block.questions.length : 0;
+        let answered = 0;
+        let totalScore = 0;
+        for (let i = 0; i < total; i++) {
+            if (block.questions[i] && block.questions[i].answered) {
+                answered++;
+                totalScore += (block.questions[i].score || 0);
+            }
+        }
+        const pct = total > 0 ? Math.round((totalScore / total) * 100) : 0;
+
+        const modeTitle = block.mode.charAt(0).toUpperCase() + block.mode.slice(1);
+        const lengthTitle = block.length.charAt(0).toUpperCase() + block.length.slice(1);
+        const diffTitle = block.difficulty.charAt(0).toUpperCase() + block.difficulty.slice(1);
+
+        const now = new Date();
+        const dateStr = now.getDate() + ' ' +
+            ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()] + ' ' +
+            now.getFullYear();
+
+        const lines: string[] = [];
+        lines.push('# Reef Map Guide Results');
+        lines.push('');
+        lines.push(`**Mode:** ${modeTitle} | **Length:** ${lengthTitle} | **Difficulty:** ${diffTitle}`);
+        lines.push(`**Date:** ${dateStr}`);
+        lines.push(`**Overall Score:** ${pct}% (${answered}/${total} questions answered)`);
+        lines.push('');
+
+        // Per-type sections with individual question rows
+        const decoded = AppState.decodeQuestionList(sessionKey);
+
+        for (const t of typeOrder) {
+            const indices: number[] = [];
+            for (let i = 0; i < total; i++) {
+                if (block.questions[i] && block.questions[i].questionType === t) {
+                    indices.push(i);
+                }
+            }
+            if (indices.length === 0) continue;
+
+            const qs = indices.map(i => block.questions[i]);
+            const qAnswered = qs.filter(q => q.answered);
+            const qScore = qAnswered.reduce((sum, q) => sum + (q.score || 0), 0);
+            const typePct = qAnswered.length > 0 ? Math.round((qScore / qs.length) * 100) : 0;
+
+            lines.push(`## ${typeNames[t] || t}: ${typePct}% (${qAnswered.length}/${qs.length})`);
+            lines.push('');
+            lines.push('| # | Location | Score | Detail |');
+            lines.push('|---|----------|-------|--------|');
+
+            for (const idx of indices) {
+                const q = block.questions[idx];
+                const locId = decoded[idx]?.id || q.locationId;
+                const scoreStr = q.answered ? Math.round((q.score || 0) * 100) + '%' : '\u2014';
+                const detail = formatQuestionDetail(q);
+                lines.push(`| ${idx + 1} | ${locId} | ${scoreStr} | ${detail} |`);
+            }
+            lines.push('');
+        }
+
+        // Review link
+        const base = sessionBasePath(block.mode, block.length, block.difficulty, sessionKey);
+        lines.push('## Review');
+        lines.push('');
+        lines.push(`[Review this session](${SITE_BASE}#/results/${base})`);
+        lines.push('');
+        lines.push('*Note: Review link requires the session to be present in your browser\'s local storage.*');
+
+        return lines.join('\n');
+    }
+
+    /**
+     * Format a one-line detail string for a question result.
+     */
+    function formatQuestionDetail(q: QuestionRecord): string {
+        if (!q.answered) return 'Not answered';
+        const answer = q.userAnswer;
+
+        switch (q.questionType) {
+            case 'SAR': {
+                if (answer && answer.noReefs) return 'Marked: no reefs';
+                const nPoints = answer?.points?.length || 0;
+                return `Marked ${nPoints} point${nPoints !== 1 ? 's' : ''}`;
+            }
+            case 'L2': {
+                if (!answer) return '';
+                const entries: string[] = [];
+                for (const key of Object.keys(answer)) {
+                    if (answer[key]) entries.push(answer[key]);
+                }
+                return entries.join(', ') || '';
+            }
+            case 'L3': {
+                if (!answer) return '';
+                const entries: string[] = [];
+                for (const key of Object.keys(answer)) {
+                    const a = answer[key];
+                    if (a && (a.type || a.confidence)) {
+                        const parts: string[] = [];
+                        if (a.type) parts.push(a.type);
+                        if (a.confidence) parts.push(a.confidence);
+                        entries.push(parts.join(' / '));
+                    }
+                }
+                return entries.join('; ') || '';
+            }
+            case 'BPP': {
+                const nPoints = answer?.points?.length || 0;
+                return `${nPoints} point${nPoints !== 1 ? 's' : ''} placed`;
+            }
+            case 'EAE': {
+                const est = answer?.estimate;
+                if (est != null && !isNaN(est)) return `Estimate: ${est} m`;
+                return '';
+            }
+            default:
+                return '';
+        }
     }
 
     // === INIT ===

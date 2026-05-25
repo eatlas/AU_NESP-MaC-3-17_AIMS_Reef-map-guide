@@ -133,9 +133,22 @@ const App = (() => {
                 ? ' &middot; ' + Math.round((totalScore / total) * 100) + '%'
                 : '';
             const base = sessionBasePath(s.mode, s.length, s.difficulty, s.sessionKey);
+            // Resume targets the first unanswered question
+            let resumeIndex = 0;
+            if (s.questions) {
+                for (let ri = 0; ri < s.questions.length; ri++) {
+                    if (!s.questions[ri] || !s.questions[ri].answered) {
+                        resumeIndex = ri;
+                        break;
+                    }
+                    if (ri === s.questions.length - 1) {
+                        resumeIndex = ri; // all answered, go to last
+                    }
+                }
+            }
             const actionBtn = s.completed
                 ? `<button onclick="App.navigate('#/results/${base}')">Results</button>`
-                : `<button onclick="App.navigate('#/q/${base}/${s.currentIndex}')">Resume</button>` +
+                : `<button onclick="App.navigate('#/q/${base}/${resumeIndex}')">Resume</button>` +
                   `<button onclick="App.navigate('#/results/${base}')">Results</button>`;
 
             html +=
@@ -397,6 +410,32 @@ const App = (() => {
             mapViewer!.resetView();
         });
 
+        // Wire clickable progress dots
+        const dotsContainer = document.querySelector('.progress-dots');
+        if (dotsContainer) {
+            dotsContainer.addEventListener('click', (e) => {
+                const target = e.target as HTMLElement;
+                // Handle dot click (navigate to question)
+                if (target.classList.contains('dot') && target.dataset.index !== undefined) {
+                    const targetIndex = parseInt(target.dataset.index, 10);
+                    if (targetIndex !== index) {
+                        saveCurrentState(sessionKey, index, block);
+                        if (isReview) {
+                            navigate('#/review/' + base + '/' + targetIndex);
+                        } else {
+                            navigate('#/q/' + base + '/' + targetIndex);
+                        }
+                    }
+                }
+                // Handle video marker click (navigate to video page)
+                if (target.classList.contains('dot-video-marker') && target.dataset.section !== undefined) {
+                    const sectionIdx = target.dataset.section;
+                    saveCurrentState(sessionKey, index, block);
+                    navigate('#/video/' + base + '/' + sectionIdx);
+                }
+            });
+        }
+
         // Load training data and apply to map based on decoded question list
         TrainingData.load().then(() => {
             if (index < totalQuestions) {
@@ -632,16 +671,22 @@ const App = (() => {
         const decoded = AppState.decodeQuestionList(block.sessionKey);
         let dotsHtml = '';
         let currentSection = '';
+        let sectionBoundaryCount = 0;
         for (let d = 0; d < Math.max(totalQ, index + 1); d++) {
             const qType = decoded[d]?.type || '';
             if (qType !== currentSection && d > 0) {
-                dotsHtml += '<span class="dot-separator"></span>';
+                if (block.mode === 'tutorial') {
+                    dotsHtml += `<span class="dot-video-marker" data-section="${sectionBoundaryCount}" title="Video page">&#9654;</span>`;
+                } else {
+                    dotsHtml += '<span class="dot-separator"></span>';
+                }
+                sectionBoundaryCount++;
             }
             currentSection = qType;
             let dotClass = 'dot';
             if (d === index) dotClass += ' current';
             else if (block.questions && block.questions[d] && block.questions[d].answered) dotClass += ' filled';
-            dotsHtml += `<span class="${dotClass}"></span>`;
+            dotsHtml += `<span class="${dotClass}" data-index="${d}"></span>`;
         }
 
         // Determine per-section position
@@ -931,15 +976,22 @@ const App = (() => {
             const block = AppState.getBlock(questionList);
             let dotsHtml = '';
             let dotSection = '';
+            let videoSectionCount = 0;
             for (let d = 0; d < decoded.length; d++) {
                 const qType = decoded[d]?.type || '';
                 if (qType !== dotSection && d > 0) {
-                    dotsHtml += '<span class="dot-separator"></span>';
+                    if (mode === 'tutorial') {
+                        const activeVideoClass = videoSectionCount === sectionNum ? ' active' : '';
+                        dotsHtml += `<span class="dot-video-marker${activeVideoClass}" data-section="${videoSectionCount}" title="Video page">&#9654;</span>`;
+                    } else {
+                        dotsHtml += '<span class="dot-separator"></span>';
+                    }
+                    videoSectionCount++;
                 }
                 dotSection = qType;
                 let dotClass = 'dot';
                 if (block && block.questions && block.questions[d] && block.questions[d].answered) dotClass += ' filled';
-                dotsHtml += `<span class="${dotClass}"></span>`;
+                dotsHtml += `<span class="${dotClass}" data-index="${d}"></span>`;
             }
 
             // Mode label for top bar
@@ -1090,6 +1142,24 @@ const App = (() => {
             document.getElementById('nav-home')!.addEventListener('click', () => {
                 navigate('#/');
             });
+
+            // Wire clickable progress dots on video page
+            const dotsContainer = document.querySelector('.progress-dots');
+            if (dotsContainer) {
+                dotsContainer.addEventListener('click', (e) => {
+                    const target = e.target as HTMLElement;
+                    if (target.classList.contains('dot') && target.dataset.index !== undefined) {
+                        const targetIndex = parseInt(target.dataset.index, 10);
+                        navigate('#/q/' + base + '/' + targetIndex);
+                    }
+                    if (target.classList.contains('dot-video-marker') && target.dataset.section !== undefined) {
+                        const targetSection = target.dataset.section;
+                        if (targetSection !== section) {
+                            navigate('#/video/' + base + '/' + targetSection);
+                        }
+                    }
+                });
+            }
 
             // Wire collapse toggle
             document.getElementById('panel-collapse-toggle')!.addEventListener('click', function () {

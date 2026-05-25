@@ -311,14 +311,34 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
     border-radius: 50%;
     border: 1.5px solid #0066cc;
     background: transparent;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+.top-bar .dot:hover {
+    transform: scale(1.4);
 }
 .top-bar .dot.filled { background: #0066cc; }
-.top-bar .dot.current { border-width: 2.5px; }
+.top-bar .dot.current { border-width: 2.5px; cursor: default; }
+.top-bar .dot.current:hover { transform: none; }
 .top-bar .dot-separator {
     width: 1px;
     height: 12px;
     background: #ccc;
     margin: 0 2px;
+}
+.top-bar .dot-video-marker {
+    font-size: 8px;
+    color: #999;
+    cursor: pointer;
+    margin: 0 3px;
+    line-height: 1;
+    transition: color 0.1s ease;
+}
+.top-bar .dot-video-marker:hover {
+    color: #0066cc;
+}
+.top-bar .dot-video-marker.active {
+    color: #0066cc;
 }
 
 /* Main content area: left panel + map */

@@ -76,6 +76,10 @@ Each row displays: mode, length, difficulty, progress bar with fraction, score
 percentage (if complete), resume button (if incomplete), delete button (with
 confirmation). All sessions persist in localStorage indefinitely.
 
+The Resume button navigates to the first unanswered question in the session
+(the lowest index where `answered === false`). If all questions have been
+answered, it navigates to the last question.
+
 ### 5.2 Configure Screen
 
 Radio buttons for Length and Difficulty. Start button. Back button returns to
@@ -88,9 +92,18 @@ panel.
 
 **Top bar.** Spans the full width. Contains: home button (returns to landing
 page), mode and difficulty label, current question type name, position within
-section (e.g. Q 3/4), progress dots. Progress dots are grouped by section
-with vertical bar separators. Each dot is filled (answered), ring (current) or
-hollow (unanswered).
+section (e.g. Q 3/4), progress dots. Progress dots are grouped by section.
+Each dot is clickable and navigates directly to that question index. Dots are
+filled (answered), ring (current) or hollow (unanswered). Clicking any dot
+saves the current partial answer state before navigating.
+
+In tutorial mode, section separators are small clickable play-triangle markers
+(▶) that navigate to the corresponding video page. In test mode (which has
+no video pages), separators remain as non-interactive vertical bars.
+
+Clicking a dot skips any intervening video pages. Video pages are only shown
+when the user explicitly clicks a video marker or reaches them via the linear
+Next button flow at section boundaries.
 
 **Left panel (~180px).** Contains in order from top: image style radio list
 (8 styles, always visible, single-click switching), overlay toggle checkboxes
@@ -309,7 +322,10 @@ answers are stored separately in their own localStorage.
 Lightweight, professional. No timers, no leaderboards, no penalties for
 retaking.
 
-- Progress dots fill as questions are answered, grouped by section.
+- Progress dots fill as questions are answered, grouped by section. Dots are
+  clickable for random-access navigation between questions.
+- Video markers (▶) between sections in tutorial mode provide quick access to
+  video pages without requiring linear traversal.
 - Score flash animation on answer reveal in tutorial mode.
 - Per-type "Perfect" badge shown on results page for 100% in a category.
 - Session history on landing page with progress bars gives sense of progression.

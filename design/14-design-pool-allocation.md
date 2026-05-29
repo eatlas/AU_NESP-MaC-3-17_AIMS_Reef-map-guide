@@ -341,7 +341,17 @@ allocation script is a deliberate decision to regenerate all batches
 - No over-allocation, no disabling
 - No difficulty grading
 
-### 6.4 Question Type Distribution
+### 6.4 Supply Capping
+
+The batch counts in Sections 6.1 and 6.2 are targets. The allocation script
+caps each pool to the number of complete batches that the available supply
+of eligible features can fill. Partial batches are never produced. The
+effective supply depends on spatial weight filtering, progressive exclusion
+and dataset eligibility filtering, so the actual number of batches may be
+lower than the target. The script prints a warning whenever a pool is capped
+below its target count.
+
+### 6.5 Question Type Distribution
 
 Five question types are used: SAR, L2, L3, BPP, EAE.
 
@@ -359,7 +369,7 @@ For training/test batches, L2/L3/BPP/EAE type groups are over-allocated
 to 8 entries (5 enabled, 3 disabled). SAR is over-allocated to 12 entries
 (8 reef + 4 no-reef; 4 reef enabled + 1 no-reef enabled by default).
 
-### 6.5 Question-to-Feature Assignment
+### 6.6 Question-to-Feature Assignment
 
 Each question in a batch targets a specific primary feature identified by
 ReefID. From that primary feature, a reference area (padded bounding box)
@@ -379,7 +389,7 @@ spares. During QAQC, the curator can enable/disable any entries and may change
 QType if needed. The build script follows the final `Enabled` and `QType`
 state in the GeoPackage.
 
-### 6.6 No-Reef Locations for SAR
+### 6.7 No-Reef Locations for SAR
 
 SAR questions include no-reef locations (1 of every 5 enabled SAR
 questions). No-reef locations are not drawn from the ReefID pool. Instead,

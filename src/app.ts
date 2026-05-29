@@ -1,11 +1,11 @@
 /**
  * app.ts — Application shell with hash-based router.
  *
- * Manages navigation between landing page, configure screen,
- * question screen, results and review. Wires together the map viewer,
- * enhancement controls and state management.
+ * Manages navigation between landing page, question screen, results
+ * and review. Wires together the map viewer, enhancement controls and
+ * state management.
  *
- * URL format: #/q/{mode}/{length}/{difficulty}/{question-list}/{index}
+ * URL format: #/q/{mode}/{batch}/{index}
  */
 
 const App = (() => {
@@ -19,8 +19,8 @@ const App = (() => {
     // === URL HELPERS ===
 
     /** Build the URL base path for a session (without trailing index). */
-    function sessionBasePath(mode: string, length: string, difficulty: string, questionList: string): string {
-        return mode + '/' + length + '/' + difficulty + '/' + questionList;
+    function sessionBasePath(mode: string, batch: number): string {
+        return mode + '/' + batch;
     }
 
     // === ROUTER ===
@@ -49,46 +49,41 @@ const App = (() => {
             case '':
                 renderLanding();
                 break;
-            case 'configure':
-                renderConfigure(route.params[0] || 'tutorial');
+            case 'pool': {
+                // #/pool/{mode}
+                const mode = route.params[0] || 'tutorial';
+                renderPool(mode);
                 break;
+            }
             case 'q': {
-                // #/q/{mode}/{length}/{difficulty}/{question-list}/{index}
+                // #/q/{mode}/{batch}/{index}
                 const mode = route.params[0];
-                const length = route.params[1];
-                const difficulty = route.params[2];
-                const questionList = route.params[3];
-                const index = parseInt(route.params[4], 10) || 0;
-                renderQuestion(mode, length, difficulty, questionList, index);
+                const batch = parseInt(route.params[1], 10);
+                const index = parseInt(route.params[2], 10) || 0;
+                renderQuestion(mode, batch, index);
                 break;
             }
             case 'results': {
-                // #/results/{mode}/{length}/{difficulty}/{question-list}
+                // #/results/{mode}/{batch}
                 const mode = route.params[0];
-                const length = route.params[1];
-                const difficulty = route.params[2];
-                const questionList = route.params[3];
-                renderResults(mode, length, difficulty, questionList);
+                const batch = parseInt(route.params[1], 10);
+                renderResults(mode, batch);
                 break;
             }
             case 'review': {
-                // #/review/{mode}/{length}/{difficulty}/{question-list}/{index}
+                // #/review/{mode}/{batch}/{index}
                 const mode = route.params[0];
-                const length = route.params[1];
-                const difficulty = route.params[2];
-                const questionList = route.params[3];
-                const index = parseInt(route.params[4], 10) || 0;
-                renderReview(mode, length, difficulty, questionList, index);
+                const batch = parseInt(route.params[1], 10);
+                const index = parseInt(route.params[2], 10) || 0;
+                renderReview(mode, batch, index);
                 break;
             }
             case 'video': {
-                // #/video/{mode}/{length}/{difficulty}/{question-list}/{section}
+                // #/video/{mode}/{batch}/{section}
                 const mode = route.params[0];
-                const length = route.params[1];
-                const difficulty = route.params[2];
-                const questionList = route.params[3];
-                const section = route.params[4];
-                renderVideo(mode, length, difficulty, questionList, section);
+                const batch = parseInt(route.params[1], 10);
+                const section = route.params[2];
+                renderVideo(mode, batch, section);
                 break;
             }
             default:
@@ -102,251 +97,224 @@ const App = (() => {
         // Restore the static landing page HTML if we navigated away.
         const app = document.getElementById('app')!;
         if (!app.querySelector('.landing')) {
-            // Another route replaced app contents; restore from the
-            // original static HTML cached at startup.
             app.innerHTML = _staticLandingHtml;
         }
 
-        // Populate the session list container (dynamic content only).
-        const container = document.getElementById('session-list-container');
+        // Populate the batch sections container with pool navigation buttons.
+        const container = document.getElementById('batch-sections');
         if (!container) return;
 
-        const sessions = AppState.listBlocks();
-        if (sessions.length === 0) {
-            container.innerHTML = '';
-            return;
-        }
-
-        let html = '<div class="session-list"><h2>Previous Sessions</h2>';
-        for (const s of sessions) {
-            const total = s.questions ? s.questions.length : 0;
-            let answered = 0;
-            let totalScore = 0;
-            for (let j = 0; j < total; j++) {
-                if (s.questions[j] && s.questions[j].answered) {
-                    answered++;
-                    totalScore += (s.questions[j].score || 0);
-                }
-            }
-            const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
-            const scoreStr = s.completed && total > 0
-                ? ' &middot; ' + Math.round((totalScore / total) * 100) + '%'
-                : '';
-            const base = sessionBasePath(s.mode, s.length, s.difficulty, s.sessionKey);
-            // Resume targets the first unanswered question
-            let resumeIndex = 0;
-            if (s.questions) {
-                for (let ri = 0; ri < s.questions.length; ri++) {
-                    if (!s.questions[ri] || !s.questions[ri].answered) {
-                        resumeIndex = ri;
-                        break;
-                    }
-                    if (ri === s.questions.length - 1) {
-                        resumeIndex = ri; // all answered, go to last
-                    }
-                }
-            }
-            const actionBtn = s.completed
-                ? `<button onclick="App.navigate('#/results/${base}')">Results</button>`
-                : `<button onclick="App.navigate('#/q/${base}/${resumeIndex}')">Resume</button>` +
-                  `<button onclick="App.navigate('#/results/${base}')">Results</button>`;
-
-            html +=
-                '<div class="session-item">' +
-                `<div class="meta"><strong>${s.mode}</strong> ${s.length} ${s.difficulty}${scoreStr}</div>` +
-                `<div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%"></div></div>` +
-                actionBtn +
-                `<button class="delete" onclick="App.deleteSession('${s.sessionKey}')">Del</button>` +
-                '</div>';
-        }
+        let html = '<div class="landing-buttons">';
+        html += '<button class="landing-btn" data-pool="tutorial">Tutorial</button>';
+        html += '<button class="landing-btn" data-pool="test">Test</button>';
         html += '</div>';
         container.innerHTML = html;
-    }
 
-    // === CONFIGURE SCREEN ===
-
-    function renderConfigure(mode: string): void {
-        const app = document.getElementById('app')!;
-        const modeTitle = mode.charAt(0).toUpperCase() + mode.slice(1);
-
-        const description = mode === 'test'
-            ? 'Test your ability to detect and classify reef features from satellite imagery. ' +
-              'Your answers are scored against reference sites from the Australian Tropical Reef Features dataset. ' +
-              'No feedback is provided until the end.'
-            : 'Practice identifying and classifying reef boundaries with guided feedback after each question. ' +
-              'Tutorial exercises cover reef detection, classification at Level 2 and Level 3, ' +
-              'boundary placement and edge accuracy estimation.';
-
-        app.innerHTML =
-            '<div class="configure">' +
-            '<div class="configure-hero">' +
-            '<div class="configure-hero-content">' +
-            '<h2>' + modeTitle + '</h2>' +
-            '<p>' + description + '</p>' +
-            '</div>' +
-            '</div>' +
-            '<div class="configure-body">' +
-            '<fieldset><legend>Length</legend>' +
-            '<label><input type="radio" name="cfg-length" value="short" checked> Short (20 questions)</label>' +
-            '<label><input type="radio" name="cfg-length" value="long"> Long (40 questions)</label>' +
-            '</fieldset>' +
-            '<fieldset><legend>Difficulty</legend>' +
-            '<label><input type="radio" name="cfg-difficulty" value="easy" checked> Easy</label>' +
-            '<label><input type="radio" name="cfg-difficulty" value="medium"> Medium</label>' +
-            '<label><input type="radio" name="cfg-difficulty" value="hard"> Hard</label>' +
-            '<label><input type="radio" name="cfg-difficulty" value="mixed"> Mixed</label>' +
-            '</fieldset>' +
-            '<div class="actions">' +
-            '<button class="btn-primary" id="cfg-start">Start</button>' +
-            `<button class="btn-secondary" onclick="App.navigate('#/')">\u2190 Back to Home</button>` +
-            '</div>' +
-            '</div>' +
-            '</div>';
-
-        document.getElementById('cfg-start')!.addEventListener('click', () => {
-            const lengthEl = document.querySelector<HTMLInputElement>('input[name="cfg-length"]:checked');
-            const diffEl = document.querySelector<HTMLInputElement>('input[name="cfg-difficulty"]:checked');
-            const length = lengthEl ? lengthEl.value : 'short';
-            const difficulty = diffEl ? diffEl.value : 'easy';
-
-            const poolMode = (mode === 'tutorial' || mode === 'test') ? mode as 'tutorial' | 'test' : 'tutorial' as const;
-
-            TrainingData.loadPool(poolMode).then((pool) => {
-                if (pool.length === 0) {
-                    alert('The ' + poolMode + ' question pool is empty. No curated locations are available for this mode. Add enabled reference areas to the ' + poolMode + ' input directory and rebuild.');
-                    return;
-                }
-
-                // Filter by difficulty (Mixed includes all)
-                const filtered = difficulty === 'mixed'
-                    ? pool
-                    : pool.filter(e => e.difficulty.toLowerCase() === difficulty);
-
-                if (filtered.length === 0) {
-                    alert('No locations match difficulty "' + difficulty + '" in the ' + poolMode + ' pool. Try "Mixed" or a different difficulty.');
-                    return;
-                }
-
-                const perType = length === 'short' ? 4 : 8;
-                const typeOrder = ['SAR', 'L2', 'L3', 'BPP', 'EAE'];
-                const questions: {id: string, type: string}[] = [];
-                const usedIds = new Set<string>();
-
-                for (const type of typeOrder) {
-                    const eligible = filtered.filter(e =>
-                        e.eligibleTypes.indexOf(type) >= 0 && !usedIds.has(e.id)
-                    );
-                    const selected = selectWithDiversity(eligible, perType);
-                    for (const entry of selected) {
-                        questions.push({ id: entry.id, type });
-                        usedIds.add(entry.id);
-                    }
-                }
-
-                const encoded = AppState.encodeQuestionList(questions);
-
-                // Check for existing session
-                const existing = AppState.getBlock(encoded);
-                if (!existing) {
-                    const block = AppState.createBlock(encoded, mode, length, difficulty);
-                    // Pre-populate questions array
-                    const decoded = AppState.decodeQuestionList(encoded);
-                    block.questions = decoded.map((q, i) => ({
-                        questionIndex: i,
-                        locationId: q.id,
-                        questionType: q.type,
-                        userAnswer: null,
-                        score: 0,
-                        answered: false,
-                    }));
-                    AppState.saveBlock(block);
-                }
-
-                navigate('#/q/' + sessionBasePath(mode, length, difficulty, encoded) + '/0');
-            }).catch(err => {
-                console.warn('Failed to load pool:', err.message);
-                alert('Could not load question pool. Ensure the data files are available.');
+        container.querySelectorAll('.landing-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const pool = (btn as HTMLElement).dataset.pool!;
+                navigate('#/pool/' + pool);
             });
         });
     }
 
-    /** Select up to `count` entries from `eligible` with KeyConcept diversity weighting. */
-    function selectWithDiversity(eligible: PoolEntry[], count: number): PoolEntry[] {
-        if (eligible.length <= count) return eligible.slice();
-        const selected: PoolEntry[] = [];
-        const remaining = eligible.slice();
-        const conceptCounts: Record<string, number> = {};
+    // === POOL PAGE ===
 
-        while (selected.length < count && remaining.length > 0) {
-            // Weight inversely by concept frequency in current selection
-            const weights = remaining.map(e => {
-                const c = conceptCounts[e.keyConcept] || 0;
-                return 1 / (1 + c);
-            });
-            const totalWeight = weights.reduce((a, b) => a + b, 0);
-            let r = Math.random() * totalWeight;
-            let idx = 0;
-            for (let i = 0; i < weights.length; i++) {
-                r -= weights[i];
-                if (r <= 0) { idx = i; break; }
+    const POOL_INTRO: Record<string, string> = {
+        tutorial: '<p>Work through tutorial exercises at your own pace. Each question has a ' +
+            '<strong>Show Answer</strong> button that reveals the correct answer, reference overlays ' +
+            'and curator commentary. Use these to build familiarity with reef types, boundary ' +
+            'placement standards and the satellite imagery before attempting a test.</p>',
+        test: '<p>Test your consistency against curated reference sites. Questions are scored ' +
+            'automatically in the browser. At the end of each batch you receive a score breakdown ' +
+            'by question type that can be copied as a summary for record-keeping.</p>',
+        validation: '<p>Validation exercises are used to measure inter-operator agreement on reef ' +
+            'boundary mapping. Each batch presents a set of locations to digitise. Your responses ' +
+            'are compared against the reference mapping to quantify consistency across the team. ' +
+            'Complete each batch in a single sitting where possible.</p>',
+    };
+
+    function renderPool(mode: string): void {
+        const app = document.getElementById('app')!;
+        const title = mode === 'tutorial' ? 'Tutorial' : mode === 'test' ? 'Test' : 'Validation';
+
+        app.innerHTML = '<div class="pool-page">' +
+            '<div class="pool-header">' +
+            '<button class="back-btn" id="pool-back">&larr; Back</button>' +
+            '<h1>' + title + '</h1>' +
+            '</div>' +
+            '<div class="pool-intro">' + (POOL_INTRO[mode] || '') + '</div>' +
+            '<div class="batch-sections" id="pool-batches"><p class="loading">Loading batches...</p></div>' +
+            '</div>';
+
+        document.getElementById('pool-back')!.addEventListener('click', () => {
+            navigate('#/');
+        });
+
+        const container = document.getElementById('pool-batches')!;
+
+        TrainingData.loadBatches(mode as 'tutorial' | 'test' | 'validate').then(batches => {
+            if (batches.length === 0) {
+                container.innerHTML = '<p>No batches available.</p>';
+                return;
             }
-            const picked = remaining.splice(idx, 1)[0];
-            selected.push(picked);
-            conceptCounts[picked.keyConcept] = (conceptCounts[picked.keyConcept] || 0) + 1;
+
+            const sessions = AppState.listBlocks();
+            const sessionMap: Record<string, BlockRecord> = {};
+            for (const s of sessions) {
+                sessionMap[s.sessionKey] = s;
+            }
+
+            let html = '';
+
+            // Group by difficulty (case-insensitive)
+            const easyBatches = batches.filter(b => b.difficulty.toLowerCase() === 'easy');
+            const mixedBatches = batches.filter(b => b.difficulty.toLowerCase() !== 'easy');
+
+            if (easyBatches.length > 0 && mixedBatches.length > 0) {
+                html += renderBatchSection('Easy', mode, easyBatches, sessionMap);
+                html += renderBatchSection('Mixed', mode, mixedBatches, sessionMap);
+            } else {
+                html += renderBatchSection('', mode, batches, sessionMap);
+            }
+
+            container.innerHTML = html;
+
+            // Wire tile clicks
+            container.querySelectorAll('.batch-tile').forEach(tile => {
+                tile.addEventListener('click', () => {
+                    const tileMode = (tile as HTMLElement).dataset.mode!;
+                    const batch = parseInt((tile as HTMLElement).dataset.batch!, 10);
+                    const key = AppState.sessionKey(tileMode, batch);
+                    const block = sessionMap[key];
+                    let resumeIndex = 0;
+                    if (block && block.questions) {
+                        for (let i = 0; i < block.questions.length; i++) {
+                            if (!block.questions[i] || !block.questions[i].answered) {
+                                resumeIndex = i;
+                                break;
+                            }
+                            if (i === block.questions.length - 1) resumeIndex = i;
+                        }
+                    }
+                    navigate('#/q/' + tileMode + '/' + batch + '/' + resumeIndex);
+                });
+            });
+        }).catch(() => {
+            container.innerHTML = '<p>Could not load batch data.</p>';
+        });
+    }
+
+    function renderBatchSection(title: string, mode: string, batches: Batch[], sessionMap: Record<string, BlockRecord>): string {
+        let html = '<div class="batch-section">';
+        if (title) html += '<h3>' + title + '</h3>';
+        html += '<div class="batch-grid">';
+        for (const b of batches) {
+            const key = AppState.sessionKey(mode, b.batchNumber);
+            const block = sessionMap[key];
+            const total = b.questions.length;
+            let answered = 0;
+            if (block && block.questions) {
+                for (let i = 0; i < block.questions.length; i++) {
+                    if (block.questions[i] && block.questions[i].answered) answered++;
+                }
+            }
+            const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+            const completedClass = block && block.completed ? ' completed' : '';
+            const startedClass = answered > 0 && !block?.completed ? ' started' : '';
+            html += `<div class="batch-tile${completedClass}${startedClass}" data-mode="${mode}" data-batch="${b.batchNumber}">`;
+            html += `<span class="batch-number">${b.batchNumber}</span>`;
+            html += `<span class="batch-difficulty">${b.difficulty}</span>`;
+            html += `<div class="batch-progress"><div class="batch-progress-fill" style="width:${pct}%"></div></div>`;
+            html += `<span class="batch-fraction">${answered}/${total}</span>`;
+            html += '</div>';
         }
-        return selected;
+        html += '</div></div>';
+        return html;
     }
 
     // === QUESTION SCREEN ===
 
     /** Get the section index (0-based) for a given question index.
      *  Returns which type-section the question belongs to. */
-    function getSectionIndex(decoded: { id: string; type: string }[], questionIndex: number): number {
+    function getSectionIndex(questions: QuestionRecord[], questionIndex: number): number {
         let sectionIdx = 0;
-        let prevType = decoded[0]?.type || '';
+        let prevType = questions[0]?.questionType || '';
         for (let i = 1; i <= questionIndex; i++) {
-            if (decoded[i].type !== prevType) {
+            if (questions[i].questionType !== prevType) {
                 sectionIdx++;
-                prevType = decoded[i].type;
+                prevType = questions[i].questionType;
             }
         }
         return sectionIdx;
     }
 
-    function renderQuestion(mode: string, length: string, difficulty: string, questionList: string, index: number): void {
-        renderQuestionInternal(mode, length, difficulty, questionList, index, false);
+    function renderQuestion(mode: string, batch: number, index: number): void {
+        renderQuestionInternal(mode, batch, index, false);
     }
 
-    function renderQuestionInternal(mode: string, length: string, difficulty: string, questionList: string, index: number, isReview: boolean): void {
-        const sessionKey = questionList;
-        const block = AppState.getBlock(sessionKey);
-        if (!block) {
-            navigate('#/');
+    function renderQuestionInternal(mode: string, batch: number, index: number, isReview: boolean): void {
+        const key = AppState.sessionKey(mode, batch);
+        let block = AppState.getBlock(key);
+
+        const app = document.getElementById('app')!;
+
+        // If block does not exist or has no questions, load batch data to create it
+        if (!block || block.questions.length === 0) {
+            app.innerHTML = '<div class="loading">Loading...</div>';
+            const batchMode = (mode === 'tutorial' || mode === 'test') ? mode as 'tutorial' | 'test' : 'tutorial' as const;
+            TrainingData.loadBatches(batchMode).then(batches => {
+                const batchData = batches.find(b => b.batchNumber === batch);
+                if (!batchData) {
+                    navigate('#/');
+                    return;
+                }
+                if (!block) {
+                    block = AppState.createBlock(key, mode, batch, batchData.difficulty);
+                }
+                block.questions = batchData.questions.map((q, i) => ({
+                    questionIndex: i,
+                    locationId: q.RA_ID,
+                    questionType: q.questionType,
+                    userAnswer: null,
+                    score: 0,
+                    answered: false,
+                }));
+                AppState.saveBlock(block);
+                renderQuestionWithBlock(mode, batch, index, isReview, block);
+            }).catch(() => {
+                navigate('#/');
+            });
             return;
         }
+
+        renderQuestionWithBlock(mode, batch, index, isReview, block);
+    }
+
+    function renderQuestionWithBlock(mode: string, batch: number, index: number, isReview: boolean, block: BlockRecord): void {
+        const sessionKey = block.sessionKey;
+        const totalQuestions = block.questions.length;
 
         _activeSessionKey = sessionKey;
         _activeQuestionIndex = index;
 
         AppState.updateProgress(sessionKey, index);
 
-        const decoded = AppState.decodeQuestionList(questionList);
-        const totalQuestions = decoded.length;
         if (index >= totalQuestions) {
-            navigate('#/results/' + sessionBasePath(mode, length, difficulty, questionList));
+            navigate('#/results/' + sessionBasePath(mode, batch));
             return;
         }
 
         const app = document.getElementById('app')!;
         app.innerHTML = buildQuestionLayout(block, index, isReview);
 
-        const base = sessionBasePath(mode, length, difficulty, questionList);
+        const base = sessionBasePath(mode, batch);
 
         // Initialise map
         const mapEl = document.getElementById('map')!;
         mapViewer = new MapViewer(mapEl);
 
-        // Restore per-question mapState if available (for both review and regular navigation)
+        // Restore per-question mapState if available
         const qRecord = block.questions[index];
         if (qRecord && qRecord.mapState) {
             if (qRecord.mapState.activePreset) {
@@ -415,7 +383,6 @@ const App = (() => {
         if (dotsContainer) {
             dotsContainer.addEventListener('click', (e) => {
                 const target = e.target as HTMLElement;
-                // Handle dot click (navigate to question)
                 if (target.classList.contains('dot') && target.dataset.index !== undefined) {
                     const targetIndex = parseInt(target.dataset.index, 10);
                     if (targetIndex !== index) {
@@ -427,7 +394,6 @@ const App = (() => {
                         }
                     }
                 }
-                // Handle video marker click (navigate to video page)
                 if (target.classList.contains('dot-video-marker') && target.dataset.section !== undefined) {
                     const sectionIdx = target.dataset.section;
                     saveCurrentState(sessionKey, index, block);
@@ -436,11 +402,11 @@ const App = (() => {
             });
         }
 
-        // Load training data and apply to map based on decoded question list
+        // Load training data and apply to map
         TrainingData.load().then(() => {
             if (index < totalQuestions) {
-                const q = decoded[index];
-                const ra = TrainingData.getReferenceArea(q.id);
+                const q = block.questions[index];
+                const ra = TrainingData.getReferenceArea(q.locationId);
                 if (ra) {
                     const features = TrainingData.getAnswerFeaturesForRA(ra.RA_ID);
                     const annotations = TrainingData.getAnnotationsForRA(ra.RA_ID);
@@ -468,7 +434,7 @@ const App = (() => {
                     };
                     const typeEl = document.querySelector('.question-type');
                     if (typeEl) {
-                        const typeName = typeNameMap[q.type] || q.type;
+                        const typeName = typeNameMap[q.questionType] || q.questionType;
                         const region = ra.RegionName || '';
                         typeEl.textContent = typeName + (region ? ' \u2014 ' + region : '');
                     }
@@ -507,8 +473,9 @@ const App = (() => {
                 } else {
                     if (index < totalQuestions - 1) {
                         // In tutorial mode, insert video page at section boundaries
-                        if (mode === 'tutorial' && decoded[index + 1] && decoded[index].type !== decoded[index + 1].type) {
-                            const sectionIdx = getSectionIndex(decoded, index);
+                        if (mode === 'tutorial' && block.questions[index + 1] &&
+                            block.questions[index].questionType !== block.questions[index + 1].questionType) {
+                            const sectionIdx = getSectionIndex(block.questions, index);
                             navigate('#/video/' + base + '/' + sectionIdx);
                         } else {
                             navigate('#/q/' + base + '/' + (index + 1));
@@ -525,14 +492,12 @@ const App = (() => {
                 Questions.finalise();
                 Questions.showAnswer();
                 saveCurrentState(sessionKey, index, block);
-                // Swap Show Answer for Next / Finish
                 showAnswerBtn.style.display = 'none';
                 const nextBtn = document.getElementById('nav-next') as HTMLElement | null;
                 const finishBtn = document.getElementById('nav-finish-tutorial') as HTMLElement | null;
                 if (nextBtn) nextBtn.style.display = '';
                 if (finishBtn) finishBtn.style.display = '';
             });
-            // If the question was already answered (e.g. navigating back), show Next immediately
             if (block.questions[index]?.answered) {
                 showAnswerBtn.style.display = 'none';
                 const nextBtn = document.getElementById('nav-next') as HTMLElement | null;
@@ -553,16 +518,13 @@ const App = (() => {
                         return;
                     }
                 }
-                // Score all questions
                 saveCurrentState(sessionKey, index, block);
                 for (let i = 0; i < block.questions.length; i++) {
                     if (block.questions[i].answered && block.questions[i].score === 0) {
-                        // Need to score — load answer features and score
-                        const qi = decoded[i];
-                        const raData = TrainingData.getReferenceArea(qi.id);
+                        const raData = TrainingData.getReferenceArea(block.questions[i].locationId);
                         if (raData) {
                             const af = TrainingData.getAnswerFeaturesForRA(raData.RA_ID);
-                            Questions.scoreOffscreen(block.questions[i], qi.type, af.features || []);
+                            Questions.scoreOffscreen(block.questions[i], block.questions[i].questionType, af.features || []);
                         }
                     }
                 }
@@ -577,14 +539,12 @@ const App = (() => {
         if (finishTutorialBtn) {
             finishTutorialBtn.addEventListener('click', () => {
                 saveCurrentState(sessionKey, index, block);
-                // Score any unanswered questions
                 for (let i = 0; i < block.questions.length; i++) {
                     if (block.questions[i].answered && block.questions[i].score === 0) {
-                        const qi = decoded[i];
-                        const raData = TrainingData.getReferenceArea(qi.id);
+                        const raData = TrainingData.getReferenceArea(block.questions[i].locationId);
                         if (raData) {
                             const af = TrainingData.getAnswerFeaturesForRA(raData.RA_ID);
-                            Questions.scoreOffscreen(block.questions[i], qi.type, af.features || []);
+                            Questions.scoreOffscreen(block.questions[i], block.questions[i].questionType, af.features || []);
                         }
                     }
                 }
@@ -627,12 +587,11 @@ const App = (() => {
 
         // Progress dots grouped by section
         const totalQ = block.questions ? block.questions.length : 0;
-        const decoded = AppState.decodeQuestionList(block.sessionKey);
         let dotsHtml = '';
         let currentSection = '';
         let sectionBoundaryCount = 0;
         for (let d = 0; d < Math.max(totalQ, index + 1); d++) {
-            const qType = decoded[d]?.type || '';
+            const qType = block.questions[d]?.questionType || '';
             if (qType !== currentSection && d > 0) {
                 if (block.mode === 'tutorial') {
                     dotsHtml += `<span class="dot-video-marker" data-section="${sectionBoundaryCount}" title="Video page">&#9654;</span>`;
@@ -651,9 +610,9 @@ const App = (() => {
         // Determine per-section position
         let sectionStart = 0;
         let sectionCount = 0;
-        const currentType = decoded[index]?.type || '';
-        for (let d = 0; d < decoded.length; d++) {
-            if (decoded[d].type === currentType) {
+        const currentType = block.questions[index]?.questionType || '';
+        for (let d = 0; d < block.questions.length; d++) {
+            if (block.questions[d].questionType === currentType) {
                 sectionCount++;
                 if (d < index) sectionStart++;
             }
@@ -773,15 +732,15 @@ const App = (() => {
 
     // === RESULTS SCREEN ===
 
-    function renderResults(mode: string, length: string, difficulty: string, questionList: string): void {
-        const sessionKey = questionList;
+    function renderResults(mode: string, batch: number): void {
+        const sessionKey = AppState.sessionKey(mode, batch);
         const block = AppState.getBlock(sessionKey);
         if (!block) {
             navigate('#/');
             return;
         }
 
-        const base = sessionBasePath(mode, length, difficulty, questionList);
+        const base = sessionBasePath(mode, batch);
         const total = block.questions ? block.questions.length : 0;
         let answered = 0;
         let totalScore = 0;
@@ -818,7 +777,6 @@ const App = (() => {
         }
 
         // Question list
-        const decoded = AppState.decodeQuestionList(questionList);
         let questionListHtml = '<div class="results-question-list">';
         for (let i = 0; i < total; i++) {
             const q = block.questions[i];
@@ -826,7 +784,7 @@ const App = (() => {
             const scoreStr = q.answered ? Math.round((q.score || 0) * 100) + '%' : '\u2014';
             const statusClass = !q.answered ? 'unanswered' :
                 (q.score || 0) >= 0.99 ? 'pass' : (q.score || 0) >= 0.4 ? 'partial' : 'fail';
-            const locId = decoded[i]?.id || q.locationId;
+            const locId = q.locationId;
             questionListHtml +=
                 `<div class="results-q-item ${statusClass}" onclick="App.navigate('#/review/${base}/${i}')">` +
                 `<span class="q-idx">${i + 1}</span>` +
@@ -856,7 +814,7 @@ const App = (() => {
             '<div class="configure-hero">' +
             '<div class="configure-hero-content">' +
             `<h2>${modeTitle} Complete</h2>` +
-            `<p>${modeTitle} \u00B7 ${block.length} \u00B7 ${block.difficulty}</p>` +
+            `<p>${modeTitle} \u00B7 Batch ${block.batch} \u00B7 ${block.difficulty}</p>` +
             '</div>' +
             '</div>' +
             '<div class="results-page">' +
@@ -869,46 +827,49 @@ const App = (() => {
             questionListHtml +
             '<div class="results-actions">' +
             `<button class="btn-primary" onclick="App.navigate('#/review/${base}/0')">Review All</button>` +
-            `<button onclick="App.navigate('#/configure/${block.mode}')">New ${modeTitle}</button>` +
-            `<button onclick="App.copySummary('${sessionKey}')">Copy Summary</button>` +
             `<button onclick="App.navigate('#/')">Home</button>` +
+            `<button onclick="App.copySummary('${sessionKey}')">Copy Summary</button>` +
             '</div>' +
             '</div>';
     }
 
     // === REVIEW SCREEN ===
 
-    function renderReview(mode: string, length: string, difficulty: string, questionList: string, index: number): void {
-        renderQuestionInternal(mode, length, difficulty, questionList, index, true);
+    function renderReview(mode: string, batch: number, index: number): void {
+        renderQuestionInternal(mode, batch, index, true);
     }
 
     // === VIDEO PAGE ===
 
-    function renderVideo(mode: string, length: string, difficulty: string, questionList: string, section: string): void {
-        const base = sessionBasePath(mode, length, difficulty, questionList);
-        const decoded = AppState.decodeQuestionList(questionList);
+    function renderVideo(mode: string, batch: number, section: string): void {
+        const base = sessionBasePath(mode, batch);
+        const key = AppState.sessionKey(mode, batch);
+        const block = AppState.getBlock(key);
         const sectionNum = parseInt(section, 10) || 0;
 
+        if (!block || block.questions.length === 0) {
+            navigate('#/');
+            return;
+        }
+
         // Determine the question index for the first question of the next section.
-        // Sections are the type groups in order: SAR=0, L2=1, L3=2, BPP=3, EAE=4.
-        // Video N appears after section N, so Continue goes to the start of section N+1.
         const typeOrder = ['SAR', 'L2', 'L3', 'BPP', 'EAE'];
-        let nextQuestionIndex = decoded.length; // default: end
+        let nextQuestionIndex = block.questions.length; // default: end
         let sectionsSeen = 0;
         let prevType = '';
-        for (let i = 0; i < decoded.length; i++) {
-            if (decoded[i].type !== prevType) {
+        for (let i = 0; i < block.questions.length; i++) {
+            if (block.questions[i].questionType !== prevType) {
                 if (sectionsSeen === sectionNum + 1) {
                     nextQuestionIndex = i;
                     break;
                 }
                 sectionsSeen++;
-                prevType = decoded[i].type;
+                prevType = block.questions[i].questionType;
             }
         }
 
-        // Select a video deterministically from the question list + section
-        const videoSeed = questionList + ':video:' + section;
+        // Select a video deterministically from batch + section
+        const videoSeed = mode + '-' + batch + ':video:' + section;
 
         const app = document.getElementById('app')!;
 
@@ -932,12 +893,11 @@ const App = (() => {
             const nextSectionLabel = QUESTION_TYPE_NAMES[nextSectionName] || 'Results';
 
             // Build progress dots for the top bar
-            const block = AppState.getBlock(questionList);
             let dotsHtml = '';
             let dotSection = '';
             let videoSectionCount = 0;
-            for (let d = 0; d < decoded.length; d++) {
-                const qType = decoded[d]?.type || '';
+            for (let d = 0; d < block.questions.length; d++) {
+                const qType = block.questions[d]?.questionType || '';
                 if (qType !== dotSection && d > 0) {
                     if (mode === 'tutorial') {
                         const activeVideoClass = videoSectionCount === sectionNum ? ' active' : '';
@@ -949,13 +909,13 @@ const App = (() => {
                 }
                 dotSection = qType;
                 let dotClass = 'dot';
-                if (block && block.questions && block.questions[d] && block.questions[d].answered) dotClass += ' filled';
+                if (block.questions[d] && block.questions[d].answered) dotClass += ' filled';
                 dotsHtml += `<span class="${dotClass}" data-index="${d}"></span>`;
             }
 
             // Mode label for top bar
             const modeLabel = mode.charAt(0).toUpperCase() + mode.slice(1) +
-                ' \u00B7 ' + difficulty;
+                ' \u00B7 ' + block.difficulty;
 
             // Build style radio list for the map
             const presetData = [
@@ -1151,7 +1111,7 @@ const App = (() => {
 
             // Wire continue button
             document.getElementById('video-continue')!.addEventListener('click', () => {
-                if (nextQuestionIndex >= decoded.length) {
+                if (nextQuestionIndex >= block.questions.length) {
                     // No more questions, go to results
                     navigate('#/results/' + base);
                 } else {
@@ -1200,13 +1160,6 @@ const App = (() => {
 
     // === PUBLIC API ===
 
-    function deleteSession(sessionKey: string): void {
-        if (confirm('Delete this session? This cannot be undone.')) {
-            AppState.deleteBlock(sessionKey);
-            renderLanding();
-        }
-    }
-
     function copySummary(sessionKey: string): void {
         const text = generateSummaryText(sessionKey);
         if (!text) return;
@@ -1243,8 +1196,8 @@ const App = (() => {
         const pct = total > 0 ? Math.round((totalScore / total) * 100) : 0;
 
         const modeTitle = block.mode.charAt(0).toUpperCase() + block.mode.slice(1);
-        const lengthTitle = block.length.charAt(0).toUpperCase() + block.length.slice(1);
         const diffTitle = block.difficulty.charAt(0).toUpperCase() + block.difficulty.slice(1);
+        const appVersion = (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'dev';
 
         const now = new Date();
         const dateStr = now.getDate() + ' ' +
@@ -1254,14 +1207,12 @@ const App = (() => {
         const lines: string[] = [];
         lines.push('# Reef Map Guide Results');
         lines.push('');
-        lines.push(`**Mode:** ${modeTitle} | **Length:** ${lengthTitle} | **Difficulty:** ${diffTitle}`);
-        lines.push(`**Date:** ${dateStr}`);
+        lines.push(`**Mode:** ${modeTitle} | **Batch:** ${block.batch} | **Difficulty:** ${diffTitle}`);
+        lines.push(`**Date:** ${dateStr} | **Version:** ${appVersion}`);
         lines.push(`**Overall Score:** ${pct}% (${answered}/${total} questions answered)`);
         lines.push('');
 
         // Per-type sections with individual question rows
-        const decoded = AppState.decodeQuestionList(sessionKey);
-
         for (const t of typeOrder) {
             const indices: number[] = [];
             for (let i = 0; i < total; i++) {
@@ -1283,7 +1234,7 @@ const App = (() => {
 
             for (const idx of indices) {
                 const q = block.questions[idx];
-                const locId = decoded[idx]?.id || q.locationId;
+                const locId = q.locationId;
                 const scoreStr = q.answered ? Math.round((q.score || 0) * 100) + '%' : '\u2014';
                 const detail = formatQuestionDetail(q);
                 lines.push(`| ${idx + 1} | ${locId} | ${scoreStr} | ${detail} |`);
@@ -1292,7 +1243,7 @@ const App = (() => {
         }
 
         // Review link
-        const base = sessionBasePath(block.mode, block.length, block.difficulty, sessionKey);
+        const base = sessionBasePath(block.mode, block.batch);
         lines.push('## Review');
         lines.push('');
         lines.push(`[Review this session](${SITE_BASE}#/results/${base})`);
@@ -1379,7 +1330,6 @@ const App = (() => {
 
     return {
         navigate,
-        deleteSession,
         copySummary
     };
 })();

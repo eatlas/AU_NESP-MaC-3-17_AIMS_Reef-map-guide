@@ -35,11 +35,7 @@
                     measure your consistency against reference sites drawn from the
                     Australian Tropical Reef Features dataset.
                 </p>
-                <div class="landing-buttons">
-                    <a href="#/configure/tutorial" class="landing-btn">Tutorial<span class="btn-desc">Guided practice with feedback</span></a>
-                    <a href="#/configure/test" class="landing-btn">Test<span class="btn-desc">Assess your mapping accuracy</span></a>
-                </div>
-                <div id="session-list-container"></div>
+                <div class="batch-sections" id="batch-sections"></div>
                 <noscript>
                     <p class="landing-intro" style="margin-top: 24px; color: #c00;">
                         This application requires JavaScript to run the interactive training exercises.
@@ -54,6 +50,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/ol@10/dist/ol.js"></script>
+    <script src="js/version.js"></script>
     <!-- Compiled from src/*.ts via: npx tsc (output to docs/js/) -->
     <script src="js/geo-utils.js"></script>
     <script src="js/state.js"></script>

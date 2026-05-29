@@ -81,14 +81,43 @@ const Scoring = (() => {
     // Classify L2
     // ---------------------------------------------------------------
 
+    /** L3 to L2 lookup table. */
+    const L3_TO_L2: Record<string, string> = {
+        'Coral Reef': 'Coral Reef',
+        'Coral Reef Bank': 'Coral Reef',
+        'Coral Reef Flat': 'Coral Reef',
+        'High Intertidal Coral Reef': 'Coral Reef',
+        'Oceanic Lagoon Patch Coral Reef': 'Coral Reef',
+        'Oceanic Rim Coral Reef': 'Coral Reef',
+        'Oceanic Flow Coral Reef': 'Coral Reef',
+        'Oceanic Platform Coral Reef': 'Coral Reef',
+        'Oceanic Lagoon Coral Reef': 'Coral Reef',
+        'Seagrass on Coral Reef': 'Coral Reef',
+        'Rocky Reef': 'Rocky Reef',
+        'Limestone Reef': 'Rocky Reef',
+        'Sandy Limestone Pavement': 'Rocky Reef',
+        'Low Relief Rocky Reef': 'Rocky Reef',
+        'Paleo Coast Rocky Reef': 'Rocky Reef',
+        'Intertidal Sediment': 'Sediment',
+        'Sand Bank': 'Sediment',
+        'Non-reef Bank': 'Sediment',
+        'Seagrass on Sediment': 'Sediment',
+        'Oceanic vegetated sediments': 'Sediment',
+        'Oceanic Platform': 'Sediment',
+        'High Intertidal Sediment Reef': 'Sediment Reef',
+        'Stromatolite Reef': 'Microbial Reef',
+        'Vegetated Cay': 'Reef Island',
+        'Unvegetated Cay': 'Reef Island',
+        'Island': 'Terrestrial Island',
+        'Mainland': 'Terrestrial Island',
+        'Man Made': 'Other',
+        'Unknown': 'Other'
+    };
+
     /** Map RB_Type_L3 values to L2 categories. */
     function l3ToL2(l3: string): string {
         if (!l3) return 'Other';
-        const lower = l3.toLowerCase();
-        if (lower.indexOf('sand') >= 0 && lower.indexOf('bank') >= 0) return 'Sand Bank';
-        if (lower.indexOf('rocky') >= 0) return 'Rocky Reef';
-        if (lower.indexOf('coral') >= 0) return 'Coral Reef';
-        return 'Other';
+        return L3_TO_L2[l3] || 'Other';
     }
 
     interface L2Result {

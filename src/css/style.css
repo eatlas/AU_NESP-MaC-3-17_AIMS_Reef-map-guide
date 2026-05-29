@@ -151,6 +151,132 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
     color: #c00;
     border-color: #c00;
 }
+
+/* === BATCH LISTING === */
+.batch-sections {
+    margin-top: 24px;
+}
+.batch-section {
+    margin-bottom: 32px;
+}
+.batch-section h2 {
+    font-size: 1rem;
+    margin-bottom: 12px;
+    color: #333;
+    font-weight: 600;
+}
+.batch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+}
+.batch-tile {
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.batch-tile:hover {
+    border-color: #0066cc;
+    background: #f0f7ff;
+}
+.batch-tile.completed {
+    border-color: #28a745;
+    background: #f0fff4;
+}
+.batch-tile.started {
+    border-color: #0066cc;
+}
+.batch-number {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #333;
+}
+.batch-difficulty {
+    font-size: 0.7rem;
+    color: #666;
+    text-transform: capitalize;
+}
+.batch-progress {
+    width: 100%;
+    height: 4px;
+    background: #eee;
+    border-radius: 2px;
+    overflow: hidden;
+}
+.batch-progress-fill {
+    height: 100%;
+    background: #0066cc;
+    transition: width 0.3s;
+}
+.batch-tile.completed .batch-progress-fill {
+    background: #28a745;
+}
+.batch-fraction {
+    font-size: 0.7rem;
+    color: #888;
+}
+
+/* === POOL PAGE === */
+.pool-page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+.pool-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.pool-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+.back-btn {
+    background: none;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #333;
+}
+.back-btn:hover {
+    border-color: #0066cc;
+    color: #0066cc;
+}
+.pool-intro {
+    margin-bottom: 24px;
+    line-height: 1.5;
+    color: #444;
+}
+.pool-intro p {
+    margin: 0 0 12px;
+}
+.batch-section h3 {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    color: #555;
+    font-weight: 600;
+}
+
+/* Loading indicator */
+.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 1.1rem;
+    color: #666;
+}
+
 .landing-footer {
     text-align: center;
     padding: 24px;

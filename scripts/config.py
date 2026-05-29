@@ -17,5 +17,8 @@ DATA_PATH = os.path.join(REPO_ROOT, 'data', VERSION)
 # is used by the scripts, but not QGIS.
 IN_3P_PATH = os.path.join(DATA_PATH, 'in-3p')
 
+# Batch allocations GeoPackage (output of 03-oneoff-allocate-reefids-to-batches.py).
+BATCH_ALLOCATIONS_FILE = os.path.join(DATA_PATH, 'in', 'batch-allocations.gpkg')
+
 # ------------ Data versions ------------
 AUS_FEATURES_VERSION = 'v0-9'

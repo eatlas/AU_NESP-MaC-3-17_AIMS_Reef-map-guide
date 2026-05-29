@@ -2,7 +2,7 @@
  * state.ts — localStorage read/write for block records and question records.
  *
  * Manages session persistence: save on navigation and beforeunload.
- * Sessions are keyed by the encoded question-list string from the URL hash.
+ * Sessions are keyed by batch-based session keys (e.g. "tutorial-01").
  */
 
 interface QuestionRecord {
@@ -27,7 +27,7 @@ interface EnhancementStateRecord {
 interface BlockRecord {
     sessionKey: string;
     mode: string;
-    length: string;
+    batch: number;
     difficulty: string;
     currentIndex: number;
     completed: boolean;
@@ -88,11 +88,16 @@ const AppState = (() => {
         return list;
     }
 
-    function createBlock(sessionKey: string, mode: string, length: string, difficulty: string): BlockRecord {
+    /** Generate a session key from mode and batch number. */
+    function sessionKey(mode: string, batch: number): string {
+        return mode + '-' + String(batch).padStart(2, '0');
+    }
+
+    function createBlock(key: string, mode: string, batch: number, difficulty: string): BlockRecord {
         const block: BlockRecord = {
-            sessionKey,
+            sessionKey: key,
             mode,
-            length,
+            batch,
             difficulty,
             currentIndex: 0,
             completed: false,
@@ -104,31 +109,31 @@ const AppState = (() => {
         return block;
     }
 
-    function updateProgress(sessionKey: string, index: number): void {
-        const block = getBlock(sessionKey);
+    function updateProgress(key: string, index: number): void {
+        const block = getBlock(key);
         if (!block) return;
         block.currentIndex = index;
         block.lastAccessed = Date.now();
         saveBlock(block);
     }
 
-    function completeBlock(sessionKey: string): void {
-        const block = getBlock(sessionKey);
+    function completeBlock(key: string): void {
+        const block = getBlock(key);
         if (!block) return;
         block.completed = true;
         block.lastAccessed = Date.now();
         saveBlock(block);
     }
 
-    function saveEnhancementState(sessionKey: string, enhancementState: EnhancementStateRecord): void {
-        const block = getBlock(sessionKey);
+    function saveEnhancementState(key: string, enhancementState: EnhancementStateRecord): void {
+        const block = getBlock(key);
         if (!block) return;
         block.enhancementState = enhancementState;
         saveBlock(block);
     }
 
-    function saveQuestion(sessionKey: string, questionIndex: number, questionData: QuestionRecord): void {
-        const block = getBlock(sessionKey);
+    function saveQuestion(key: string, questionIndex: number, questionData: QuestionRecord): void {
+        const block = getBlock(key);
         if (!block) return;
         block.questions[questionIndex] = questionData;
         block.lastAccessed = Date.now();
@@ -136,65 +141,19 @@ const AppState = (() => {
     }
 
     /**
-     * Encode a question list into the grouped-text URL format.
-     * Strips the 'RA-' prefix from each ID, groups by type in canonical order
-     * (SAR, L2, L3, BPP, EAE), joins IDs with ',' and type groups with ';'.
-     * Empty type groups are omitted.
-     */
-    function encodeQuestionList(questions: {id: string, type: string}[]): string {
-        const groups: Record<string, string[]> = {};
-        for (const q of questions) {
-            if (!groups[q.type]) groups[q.type] = [];
-            const suffix = q.id.startsWith('RA-') ? q.id.substring(3) : q.id;
-            groups[q.type].push(suffix);
-        }
-        const parts: string[] = [];
-        for (const type of TYPE_ORDER) {
-            if (groups[type] && groups[type].length > 0) {
-                parts.push(type + ':' + groups[type].join(','));
-            }
-        }
-        return parts.join(';');
-    }
-
-    /**
-     * Decode a grouped-text question list string into an ordered array of
-     * {id, type} pairs. Restores the 'RA-' prefix on each ID.
-     */
-    function decodeQuestionList(encoded: string): {id: string, type: string}[] {
-        const result: {id: string, type: string}[] = [];
-        if (!encoded) return result;
-        // URL-decode in case the fragment was percent-encoded
-        const decoded = decodeURIComponent(encoded);
-        const typeGroups = decoded.split(';');
-        for (const group of typeGroups) {
-            const colonIdx = group.indexOf(':');
-            if (colonIdx < 0) continue;
-            const type = group.substring(0, colonIdx);
-            if (TYPE_ORDER.indexOf(type) < 0) continue;
-            const ids = group.substring(colonIdx + 1).split(',');
-            for (const suffix of ids) {
-                const trimmed = suffix.trim();
-                if (trimmed) {
-                    result.push({ id: 'RA-' + trimmed, type });
-                }
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Migrate legacy sessions. Detect old seed-keyed entries (short
-     * alphanumeric keys like 'TSE-A8K2MN') and remove them.
+     * Migrate legacy sessions. Detect old question-list-keyed sessions
+     * (keys containing ':' or ';') and old seed-keyed entries, and remove them.
      */
     function migrateLegacySessions(): void {
         const sessions = loadAll();
         const legacyPattern = /^[A-Z]{3}-[A-Z0-9]{4,8}$/;
         let changed = false;
         for (const key in sessions) {
-            if (Object.prototype.hasOwnProperty.call(sessions, key) && legacyPattern.test(key)) {
-                delete sessions[key];
-                changed = true;
+            if (Object.prototype.hasOwnProperty.call(sessions, key)) {
+                if (legacyPattern.test(key) || key.indexOf(':') >= 0 || key.indexOf(';') >= 0) {
+                    delete sessions[key];
+                    changed = true;
+                }
             }
         }
         if (changed) saveAll(sessions);
@@ -213,12 +172,11 @@ const AppState = (() => {
         saveBlock,
         deleteBlock,
         listBlocks,
+        sessionKey,
         createBlock,
         updateProgress,
         completeBlock,
         saveEnhancementState,
         saveQuestion,
-        encodeQuestionList,
-        decodeQuestionList
     };
 })();

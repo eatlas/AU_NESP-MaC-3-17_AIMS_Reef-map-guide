@@ -10,28 +10,32 @@ interface ReferenceArea {
     RA_ID: string;
     Difficulty: string;
     Commentary: string;
-    KeyConcept: string;
     NumFeatures: number;
     RegionID: number | null;
     RegionName: string;
     IsNoReef: boolean;
     HasEdgeAcc: boolean;
-    HasEdgeLines: boolean;
+    Pool: string;
+    ReefID: string;
     bbox: [number, number, number, number];
 }
 
-interface PoolEntry {
-    id: string;
+interface BatchQuestion {
+    RA_ID: string;
+    questionType: string;
+    ReefID: string;
+}
+
+interface Batch {
+    batchNumber: number;
     difficulty: string;
-    keyConcept: string;
-    eligibleTypes: string[];
+    questions: BatchQuestion[];
 }
 
 interface TrainingDataSet {
     referenceAreas: ReferenceArea[];
     answerFeatures: any;
     annotationPoints: any;
-    edgeAccuracyLines: any;
     boundaryPlacementPoints: any;
 }
 
@@ -41,8 +45,8 @@ const TrainingData = (() => {
 
     let _data: TrainingDataSet | null = null;
     let _loading: Promise<TrainingDataSet> | null = null;
-    const _pools: Record<string, PoolEntry[]> = {};
-    const _poolLoading: Record<string, Promise<PoolEntry[]> | undefined> = {};
+    const _batches: Record<string, Batch[]> = {};
+    const _batchLoading: Record<string, Promise<Batch[]> | undefined> = {};
     let _videos: any | null = null;
     let _videosLoading: Promise<any> | null = null;
 
@@ -60,11 +64,10 @@ const TrainingData = (() => {
         if (_loading) return _loading;
 
         _loading = (async () => {
-            const [ra, af, ap, eal, bpp] = await Promise.all([
+            const [ra, af, ap, bpp] = await Promise.all([
                 fetchJson(`${DATA_PATH}/reference-areas.json`),
                 fetchJson(`${DATA_PATH}/answer-features.json`),
                 fetchJson(`${DATA_PATH}/annotation-points.json`),
-                fetchJson(`${DATA_PATH}/edge-accuracy-lines.json`),
                 fetchJson(`${DATA_PATH}/boundary-placement-points.json`),
             ]);
             _data = {
@@ -79,7 +82,6 @@ const TrainingData = (() => {
                 })) as ReferenceArea[],
                 answerFeatures: af,
                 annotationPoints: ap,
-                edgeAccuracyLines: eal,
                 boundaryPlacementPoints: bpp,
             };
             return _data;
@@ -119,43 +121,18 @@ const TrainingData = (() => {
         return { type: 'FeatureCollection', features };
     }
 
-    /** Load and cache a pool JSON file (tutorial-pool.json or test-pool.json). */
-    function loadPool(mode: 'tutorial' | 'test'): Promise<PoolEntry[]> {
-        if (_pools[mode]) return Promise.resolve(_pools[mode]);
-        if (_poolLoading[mode]) return _poolLoading[mode];
+    /** Load and cache batch JSON files for a given mode. */
+    function loadBatches(mode: 'tutorial' | 'test' | 'validate'): Promise<Batch[]> {
+        const key = mode === 'validate' ? 'validation' : mode;
+        if (_batches[key]) return Promise.resolve(_batches[key]);
+        if (_batchLoading[key]) return _batchLoading[key]!;
 
-        _poolLoading[mode] = fetchJson(`${DATA_PATH}/${mode}-pool.json`).then((data: PoolEntry[]) => {
-            _pools[mode] = data;
-            return data;
-        });
-        return _poolLoading[mode];
-    }
-
-    /**
-     * Check whether a location ID exists in the loaded data and has the
-     * required data for the given question type.
-     */
-    function isLocationAvailable(id: string, type: string): boolean {
-        if (!_data) return false;
-        const ra = _data.referenceAreas.find(r => r.RA_ID === id);
-        if (!ra) return false;
-
-        switch (type) {
-            case 'SAR':
-                return true;
-            case 'L2':
-            case 'L3':
-                return ra.NumFeatures >= 1;
-            case 'BPP': {
-                const bppFeatures = _data.boundaryPlacementPoints?.features || [];
-                return bppFeatures.some((f: any) =>
-                    f.properties && f.properties.RA_ID === id);
-            }
-            case 'EAE':
-                return ra.HasEdgeAcc === true;
-            default:
-                return false;
-        }
+        _batchLoading[key] = fetchJson(`${DATA_PATH}/${key}-batches.json`)
+            .then((data: Batch[]) => {
+                _batches[key] = data;
+                return data;
+            });
+        return _batchLoading[key]!;
     }
 
     /** Get boundary placement points for a given RA_ID and optional feature index. */
@@ -166,14 +143,6 @@ const TrainingData = (() => {
             f.properties && f.properties.RA_ID === raId &&
             (featIdx === undefined || f.properties.FeatIdx === featIdx)
         );
-    }
-
-    /** Get edge accuracy lines for a given RA_ID. */
-    function getEdgeAccuracyLinesForRA(raId: string): any {
-        if (!_data) return { type: 'FeatureCollection', features: [] };
-        const features = (_data.edgeAccuracyLines?.features || []).filter(
-            (f: any) => f.properties && f.properties.RA_ID === raId);
-        return { type: 'FeatureCollection', features };
     }
 
     /** Load and cache geo-media videos. */
@@ -224,9 +193,7 @@ const TrainingData = (() => {
         getAnswerFeaturesForRA,
         getAnnotationsForRA,
         getBoundaryPlacementPointsForRA,
-        getEdgeAccuracyLinesForRA,
-        loadPool,
-        isLocationAvailable,
+        loadBatches,
         loadVideos,
         getVideos,
         selectVideo,

@@ -22,7 +22,7 @@ const RB_TYPE_L3_OPTIONS = [
 ];
 
 /** L2 type options for the Classify L2 radio buttons. */
-const L2_OPTIONS = ['Coral Reef', 'Rocky Reef', 'Sand Bank', 'Other'];
+const L2_OPTIONS = ['Coral Reef', 'Rocky Reef', 'Sediment'];
 
 /** Question type display names. */
 const QUESTION_TYPE_NAMES: Record<string, string> = {
@@ -38,8 +38,8 @@ const QUESTION_TYPE_HELP: Record<string, string> = {
     'SAR': 'Click on the map to place a marker on each reef feature you can identify. ' +
         'Points inside a reef polygon score 1 (or 0.5 if multiple points hit the same reef). ' +
         'Points outside any reef are false positives. Missed reefs are false negatives.',
-    'L2': 'For each feature, select its broad type: Coral Reef, Rocky Reef, Sand Bank or Other. ' +
-        'Score is the percentage of features correctly classified.',
+    'L2': 'For each feature, select its broad type: Coral Reef, Rocky Reef ' +
+        'or Sediment. Score is the percentage of features correctly classified.',
     'L3': 'For each feature, select the detailed type (RB_Type_L3) and the most appropriate confidence ' +
         'level for the evidence available from the satellite imagery. ' +
         'Exact L3 match = 1, correct L2 but wrong L3 = 0.5. ' +

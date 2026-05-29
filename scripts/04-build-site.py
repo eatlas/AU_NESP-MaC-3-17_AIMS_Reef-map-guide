@@ -1,7 +1,7 @@
 """
-04-build-site.py — Build the static website data from curated reference areas.
+04-build-site.py — Build the static website data from batch allocations.
 
-Reads all curated GeoPackage files from data/{version}/in/reference-areas/,
+Reads the batch-allocations.gpkg produced by 03-oneoff-allocate-reefids-to-batches.py,
 extracts answer features from the reef dataset, computes derived fields,
 and outputs JSON data files for the web application.
 
@@ -9,7 +9,6 @@ Usage:
     python 04-build-site.py
 """
 
-import glob
 import json
 import math
 import os
@@ -20,7 +19,8 @@ import geopandas as gpd
 import pandas as pd
 from tqdm import tqdm
 
-from config import DATA_PATH, IN_3P_PATH, AUS_FEATURES_VERSION, REPO_ROOT
+from config import (DATA_PATH, IN_3P_PATH, AUS_FEATURES_VERSION, REPO_ROOT,
+                    BATCH_ALLOCATIONS_FILE)
 
 # Suppress geopandas warnings about geographic CRS for .centroid and .area.
 warnings.filterwarnings(
@@ -40,110 +40,82 @@ GEO_MEDIA_FILE = (
     f'{IN_3P_PATH}/Geo-media/'
     f'AU_AIMS_NESP-3-17_Reef-map-geo-media.shp'
 )
-REFERENCE_AREAS_TUTORIAL_DIR = f'{DATA_PATH}/in/reference-areas-tutorial'
-REFERENCE_AREAS_TEST_DIR = f'{DATA_PATH}/in/reference-areas-test'
 OUTPUT_DIR = os.path.join(REPO_ROOT, 'docs/data')
-WORKING_DIR = os.path.join(REPO_ROOT, 'working')
+JS_OUTPUT_DIR = os.path.join(REPO_ROOT, 'docs/js')
 
-# KeyConcepts vocabulary
-KEY_CONCEPTS = [
-    'coral-rocky-boundary', 'reef-flat-division', 'high-intertidal',
-    'macrotidal', 'fringing', 'isolated', 'oceanic',
-    'limestone-coral-ambiguity', 'paleo-coast', 'sand-bank',
-    'turbid-water', 'deep-feature', 'drowned-reef', 'grazing-halo',
-    'cay-present', 'multiple-types', 'low-relief', 'no-reef-present',
-]
+# L3 to L2 mapping table (must match scoring.ts L3_TO_L2)
+L3_TO_L2 = {
+    'Coral Reef': 'Coral Reef',
+    'Coral Reef Bank': 'Coral Reef',
+    'Coral Reef Flat': 'Coral Reef',
+    'High Intertidal Coral Reef': 'Coral Reef',
+    'Oceanic Lagoon Patch Coral Reef': 'Coral Reef',
+    'Oceanic Rim Coral Reef': 'Coral Reef',
+    'Oceanic Flow Coral Reef': 'Coral Reef',
+    'Oceanic Platform Coral Reef': 'Coral Reef',
+    'Oceanic Lagoon Coral Reef': 'Coral Reef',
+    'Seagrass on Coral Reef': 'Coral Reef',
+    'Rocky Reef': 'Rocky Reef',
+    'Limestone Reef': 'Rocky Reef',
+    'Sandy Limestone Pavement': 'Rocky Reef',
+    'Low Relief Rocky Reef': 'Rocky Reef',
+    'Paleo Coast Rocky Reef': 'Rocky Reef',
+    'Intertidal Sediment': 'Sediment',
+    'Sand Bank': 'Sediment',
+    'Non-reef Bank': 'Sediment',
+    'Seagrass on Sediment': 'Sediment',
+    'Oceanic vegetated sediments': 'Sediment',
+    'Oceanic Platform': 'Sediment',
+    'High Intertidal Sediment Reef': 'Sediment Reef',
+    'Stromatolite Reef': 'Microbial Reef',
+    'Vegetated Cay': 'Reef Island',
+    'Unvegetated Cay': 'Reef Island',
+    'Island': 'Terrestrial Island',
+    'Mainland': 'Terrestrial Island',
+    'Man Made': 'Other',
+    'Unknown': 'Other',
+}
+
+# Valid L2 categories for L2 question eligibility
+VALID_L2_CATEGORIES = {'Coral Reef', 'Rocky Reef', 'Sediment'}
 
 
 # ---------------------------------------------------------------------------
-# Load curated data
+# Load batch allocations
 # ---------------------------------------------------------------------------
-def load_curated_areas_from_dir(directory, pool_tag=None):
-    """Load curated GeoPackage files from a single directory. Returns
-    (areas, annotations, edge_lines, bpp) DataFrames, plus a dict mapping
-    RA_ID to source file."""
-    pattern = os.path.join(directory, '*-areas.gpkg')
-    files = sorted(glob.glob(pattern))
-    if not files:
-        print(f'  No curated area files found in {directory}')
-        return gpd.GeoDataFrame(), gpd.GeoDataFrame(), gpd.GeoDataFrame(), gpd.GeoDataFrame(), {}
+def load_batch_allocations():
+    """Load the batch-allocations.gpkg layers. Returns (areas, bpp, annotations)."""
+    if not os.path.exists(BATCH_ALLOCATIONS_FILE):
+        print(f'ERROR: Batch allocations file not found: {BATCH_ALLOCATIONS_FILE}')
+        print('  Run 03-oneoff-allocate-reefids-to-batches.py first.')
+        return None, None, None
 
-    all_areas = []
-    all_annotations = []
-    all_edge_lines = []
-    all_bpp = []
-    ra_source_files = {}
+    print(f'  Reading {os.path.basename(BATCH_ALLOCATIONS_FILE)}')
+    areas = gpd.read_file(BATCH_ALLOCATIONS_FILE, layer='reference_areas')
 
-    for f in files:
-        print(f'  Reading {os.path.basename(f)}')
-        areas = gpd.read_file(f, layer='reference_areas')
-        all_areas.append(areas)
-        for _, row in areas.iterrows():
-            ra_source_files[row['RA_ID']] = f
+    try:
+        bpp = gpd.read_file(BATCH_ALLOCATIONS_FILE, layer='boundary_placement_points')
+    except Exception:
+        bpp = gpd.GeoDataFrame()
 
-        for layer, target in [('annotation_points', all_annotations),
-                              ('edge_accuracy_lines', all_edge_lines),
-                              ('boundary_placement_points', all_bpp)]:
-            try:
-                lyr = gpd.read_file(f, layer=layer)
-                if not lyr.empty:
-                    target.append(lyr)
-            except Exception:
-                pass
+    try:
+        annotations = gpd.read_file(BATCH_ALLOCATIONS_FILE, layer='annotation_points')
+    except Exception:
+        annotations = gpd.GeoDataFrame()
 
-    areas = pd.concat(all_areas, ignore_index=True) if all_areas else gpd.GeoDataFrame()
-    annotations = pd.concat(all_annotations, ignore_index=True) if all_annotations else gpd.GeoDataFrame()
-    edge_lines = pd.concat(all_edge_lines, ignore_index=True) if all_edge_lines else gpd.GeoDataFrame()
-    bpp = pd.concat(all_bpp, ignore_index=True) if all_bpp else gpd.GeoDataFrame()
-
-    # Filter to Enabled = True
+    # Filter to Enabled = 1
     if 'Enabled' in areas.columns:
         areas = areas[areas['Enabled'].astype(bool)].reset_index(drop=True)
 
-    # Tag with pool
-    if pool_tag and not areas.empty:
-        areas['Pool'] = pool_tag
-
-    print(f'  {len(areas)} enabled reference areas from {directory}')
-    return areas, annotations, edge_lines, bpp, ra_source_files
-
-
-def load_curated_areas():
-    """Load curated areas from both tutorial and test directories.
-    Returns combined (areas, annotations, edge_lines, bpp) DataFrames,
-    plus a dict mapping RA_ID to source file."""
-    t_areas, t_ann, t_el, t_bpp, t_src = load_curated_areas_from_dir(
-        REFERENCE_AREAS_TUTORIAL_DIR, pool_tag='tutorial')
-    x_areas, x_ann, x_el, x_bpp, x_src = load_curated_areas_from_dir(
-        REFERENCE_AREAS_TEST_DIR, pool_tag='test')
-
-    all_frames = [df for df in [t_areas, x_areas] if not df.empty]
-    areas = pd.concat(all_frames, ignore_index=True) if all_frames else gpd.GeoDataFrame()
-
-    ann_frames = [df for df in [t_ann, x_ann] if not df.empty]
-    annotations = pd.concat(ann_frames, ignore_index=True) if ann_frames else gpd.GeoDataFrame()
-
-    el_frames = [df for df in [t_el, x_el] if not df.empty]
-    edge_lines = pd.concat(el_frames, ignore_index=True) if el_frames else gpd.GeoDataFrame()
-
-    bpp_frames = [df for df in [t_bpp, x_bpp] if not df.empty]
-    bpp = pd.concat(bpp_frames, ignore_index=True) if bpp_frames else gpd.GeoDataFrame()
-
-    ra_source_files = {**t_src, **x_src}
-
-    if areas.empty:
-        print('No enabled reference areas found in either directory.')
-        return None, None, None, None, {}
-
-    print(f'  {len(areas)} total enabled reference areas')
-    return areas, annotations, edge_lines, bpp, ra_source_files
+    print(f'  {len(areas)} enabled reference areas')
+    return areas, bpp, annotations
 
 
 # ---------------------------------------------------------------------------
 # Answer feature extraction
 # ---------------------------------------------------------------------------
 def extract_answer_features(areas, reefs):
-    """Extract reef features whose centroids fall within each reference area
+    """Extract reef features whose geometries intersect each reference area
     bounding box. Returns a GeoDataFrame with RA_ID, FeatIdx and all original
     attributes."""
     all_features = []
@@ -158,9 +130,6 @@ def extract_answer_features(areas, reefs):
             continue
 
         candidates = reefs.iloc[possible_idx].copy()
-        # Use geometry intersection, not centroid containment. Centroid
-        # containment misses features whose centroid falls outside the
-        # (offset) bounding box even though the polygon overlaps it.
         inside = candidates[candidates.geometry.intersects(bbox)].copy()
         if inside.empty:
             continue
@@ -187,29 +156,69 @@ def extract_answer_features(areas, reefs):
 
 
 # ---------------------------------------------------------------------------
+# L2 eligibility validation
+# ---------------------------------------------------------------------------
+def validate_l2_eligibility(areas, answer_features):
+    """Check that L2-assigned reference areas still satisfy the L2 constraint.
+    Returns a set of RA_IDs that fail validation."""
+    failed = set()
+    l2_areas = areas[areas['QType'] == 'L2'] if 'QType' in areas.columns else pd.DataFrame()
+
+    for _, area in l2_areas.iterrows():
+        ra_id = area['RA_ID']
+        if answer_features.empty:
+            failed.add(ra_id)
+            continue
+        ra_features = answer_features[answer_features['RA_ID'] == ra_id]
+        if ra_features.empty:
+            failed.add(ra_id)
+            continue
+        for _, feat in ra_features.iterrows():
+            l3 = feat.get('RB_Type_L3', '')
+            l2 = L3_TO_L2.get(l3, 'Other')
+            if l2 not in VALID_L2_CATEGORIES:
+                failed.add(ra_id)
+                break
+
+    return failed
+
+
+# ---------------------------------------------------------------------------
 # JSON output
 # ---------------------------------------------------------------------------
-def gdf_to_geojson_dict(gdf):
-    """Convert a GeoDataFrame to a GeoJSON-compatible dict, handling NaN."""
+def gdf_to_geojson_dict(gdf, precision=7):
+    """Convert a GeoDataFrame to a GeoJSON-compatible dict, handling NaN.
+
+    Coordinates are rounded to *precision* decimal places (7 ≈ 1 cm).
+    """
     if gdf.empty:
         return {'type': 'FeatureCollection', 'features': []}
     raw = json.loads(gdf.to_json())
+    if precision is not None:
+        for feat in raw.get('features', []):
+            geom = feat.get('geometry')
+            if geom:
+                geom['coordinates'] = _round_coords(
+                    geom['coordinates'], precision)
     return raw
 
 
-def write_json_output(areas, answer_features, annotations, edge_lines, all_bpp):
-    """Write all JSON data files to dist/data/."""
+def _round_coords(coords, precision):
+    """Recursively round coordinate arrays to *precision* decimal places."""
+    if isinstance(coords, (int, float)):
+        return round(coords, precision)
+    return [_round_coords(c, precision) for c in coords]
+
+
+def write_json_output(areas, answer_features, annotations, all_bpp):
+    """Write all JSON data files to docs/data/."""
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     # reference-areas.json — GeoJSON FeatureCollection with bbox polygons
     ra_gdf = areas.copy()
-    # Add bbox as a property (list) while keeping the polygon geometry
     ra_gdf['bbox'] = ra_gdf.geometry.apply(lambda g: list(g.bounds))
-    # Precompute HasEdgeAcc: True if any answer feature within this
-    # reference area has EdgeAcc_m populated. Used for EAE eligibility.
-    # (Previously required curated edge_accuracy_lines; simplified to use
-    # EdgeAcc_m from the reef mapping directly. The edge_accuracy_lines
-    # infrastructure is retained for future detailed mode.)
+
+    # HasEdgeAcc: True if any answer feature within this RA has EdgeAcc_m
     if not answer_features.empty and 'EdgeAcc_m' in answer_features.columns:
         ra_ids_with_edge_acc = set(
             answer_features.loc[
@@ -219,20 +228,13 @@ def write_json_output(areas, answer_features, annotations, edge_lines, all_bpp):
         ra_gdf['HasEdgeAcc'] = ra_gdf['RA_ID'].isin(ra_ids_with_edge_acc)
     else:
         ra_gdf['HasEdgeAcc'] = False
-    # HasEdgeLines retained for future use when curated lines are available.
-    if not edge_lines.empty and 'PrimaryFID' in edge_lines.columns:
-        fids_with_lines = set(edge_lines['PrimaryFID'].dropna().astype(int))
-        ra_gdf['HasEdgeLines'] = ra_gdf['PrimaryFID'].apply(
-            lambda v: int(v) in fids_with_lines if pd.notna(v) else False)
-    else:
-        ra_gdf['HasEdgeLines'] = False
-    # Select columns for JSON output. IsCombination and LandFrac are used
-    # only during candidate generation and curation and are not needed by
-    # the web application.
-    ra_cols = ['RA_ID', 'Difficulty', 'Commentary', 'KeyConcept',
-               'NumFeatures', 'RegionID', 'RegionName', 'IsNoReef',
-               'HasEdgeAcc', 'HasEdgeLines', 'bbox', 'geometry']
+
+    # Select columns for JSON output
+    ra_cols = ['RA_ID', 'Difficulty', 'Commentary', 'NumFeatures',
+               'RegionID', 'RegionName', 'IsNoReef', 'HasEdgeAcc',
+               'Pool', 'ReefID', 'bbox', 'geometry']
     ra_out = ra_gdf[[c for c in ra_cols if c in ra_gdf.columns]].copy()
+
     # Clean types for JSON serialisation
     if 'NumFeatures' in ra_out.columns:
         ra_out['NumFeatures'] = ra_out['NumFeatures'].fillna(0).astype(int)
@@ -243,8 +245,6 @@ def write_json_output(areas, answer_features, annotations, edge_lines, all_bpp):
         ra_out['IsNoReef'] = ra_out['IsNoReef'].astype(bool)
     if 'HasEdgeAcc' in ra_out.columns:
         ra_out['HasEdgeAcc'] = ra_out['HasEdgeAcc'].astype(bool)
-    if 'HasEdgeLines' in ra_out.columns:
-        ra_out['HasEdgeLines'] = ra_out['HasEdgeLines'].astype(bool)
 
     geojson = gdf_to_geojson_dict(ra_out)
     with open(os.path.join(OUTPUT_DIR, 'reference-areas.json'), 'w') as f:
@@ -264,12 +264,6 @@ def write_json_output(areas, answer_features, annotations, edge_lines, all_bpp):
         json.dump(geojson, f)
     print(f'  annotation-points.json: {len(geojson.get("features", []))} points')
 
-    # edge-accuracy-lines.json
-    geojson = gdf_to_geojson_dict(edge_lines)
-    with open(os.path.join(OUTPUT_DIR, 'edge-accuracy-lines.json'), 'w') as f:
-        json.dump(geojson, f)
-    print(f'  edge-accuracy-lines.json: {len(geojson.get("features", []))} lines')
-
     # boundary-placement-points.json
     geojson = gdf_to_geojson_dict(all_bpp)
     with open(os.path.join(OUTPUT_DIR, 'boundary-placement-points.json'), 'w') as f:
@@ -278,78 +272,85 @@ def write_json_output(areas, answer_features, annotations, edge_lines, all_bpp):
 
 
 # ---------------------------------------------------------------------------
-# Eligible types computation and pool JSON export
+# Batch JSON export
 # ---------------------------------------------------------------------------
-def compute_eligible_types(ra_id, areas, answer_features, edge_lines, bpp):
-    """Compute which question types a location is eligible for."""
-    area = areas[areas['RA_ID'] == ra_id].iloc[0]
-    is_no_reef = bool(area.get('IsNoReef', False))
-    num_features = int(area.get('NumFeatures', 0))
-
-    eligible = []
-
-    # SAR: NumFeatures 0 to 10 (includes no-reef)
-    if 0 <= num_features <= 10:
-        eligible.append('SAR')
-
-    # L2: NumFeatures 1 to 3, not no-reef
-    if not is_no_reef and 1 <= num_features <= 3:
-        eligible.append('L2')
-
-    # L3: NumFeatures >= 1, not no-reef
-    if not is_no_reef and num_features >= 1:
-        eligible.append('L3')
-
-    # BPP: Any answer feature has EdgeAcc_m populated, not no-reef
-    if not is_no_reef and not answer_features.empty:
-        ra_features = answer_features[answer_features['RA_ID'] == ra_id]
-        if 'EdgeAcc_m' in ra_features.columns:
-            has_edge_acc = ra_features['EdgeAcc_m'].notna().any()
-            if has_edge_acc:
-                eligible.append('BPP')
-
-    # EAE: any answer feature has EdgeAcc_m populated, not no-reef.
-    # (Simplified mode: uses EdgeAcc_m from the reef mapping directly.
-    # To restore the original mode requiring curated edge_accuracy_lines,
-    # replace this block with a PrimaryFID match against edge_lines.)
-    if not is_no_reef and not answer_features.empty:
-        ra_features = answer_features[answer_features['RA_ID'] == ra_id]
-        if 'EdgeAcc_m' in ra_features.columns:
-            if ra_features['EdgeAcc_m'].notna().any():
-                eligible.append('EAE')
-
-    return eligible
-
-
-def write_pool_json(areas, answer_features, edge_lines, bpp, pool_tag):
-    """Write a pool JSON file for the given pool tag (tutorial or test)."""
-    pool_areas = areas[areas['Pool'] == pool_tag] if 'Pool' in areas.columns else areas
-
-    pool_entries = []
-    if pool_areas.empty:
-        # Write an empty array so the web app gets a 200 instead of 404.
-        os.makedirs(OUTPUT_DIR, exist_ok=True)
-        out_path = os.path.join(OUTPUT_DIR, f'{pool_tag}-pool.json')
-        with open(out_path, 'w') as f:
-            json.dump(pool_entries, f)
-        print(f'  {pool_tag}-pool.json: 0 locations (empty pool)')
-        return
-    for _, area in pool_areas.iterrows():
-        ra_id = area['RA_ID']
-        eligible = compute_eligible_types(ra_id, areas, answer_features, edge_lines, bpp)
-        entry = {
-            'id': ra_id,
-            'difficulty': area.get('Difficulty', 'Medium'),
-            'keyConcept': area.get('KeyConcept', ''),
-            'eligibleTypes': eligible,
-        }
-        pool_entries.append(entry)
-
+def write_batch_json(areas, l2_failed_ids):
+    """Generate batch JSON files for each pool (test, tutorial, validation)."""
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    out_path = os.path.join(OUTPUT_DIR, f'{pool_tag}-pool.json')
+
+    pool_file_map = {
+        'test': 'test-batches.json',
+        'tutorial': 'tutorial-batches.json',
+        'validation': 'validation-batches.json',
+    }
+
+    for pool_name, filename in pool_file_map.items():
+        pool_areas = areas[areas['Pool'] == pool_name] if 'Pool' in areas.columns else pd.DataFrame()
+        if pool_areas.empty:
+            with open(os.path.join(OUTPUT_DIR, filename), 'w') as f:
+                json.dump([], f)
+            print(f'  {filename}: 0 batches (empty pool)')
+            continue
+
+        # Disable L2 RAs that failed validation
+        if l2_failed_ids:
+            mask = pool_areas['RA_ID'].isin(l2_failed_ids)
+            if mask.any():
+                print(f'  WARNING: Disabling {mask.sum()} L2 RAs in {pool_name} pool '
+                      f'that no longer satisfy L2 eligibility.')
+                pool_areas = pool_areas[~mask].reset_index(drop=True)
+
+        # Group by Batch
+        batches = []
+        for batch_num, group in pool_areas.groupby('Batch'):
+            # Determine difficulty from first row
+            difficulty = group.iloc[0].get('Difficulty', 'mixed')
+
+            # Build question list ordered by QType then seq
+            type_order = ['SAR', 'L2', 'L3', 'BPP', 'EAE', 'VAL']
+            questions = []
+            for qtype in type_order:
+                type_group = group[group['QType'] == qtype] if 'QType' in group.columns else pd.DataFrame()
+                for _, row in type_group.iterrows():
+                    questions.append({
+                        'RA_ID': row['RA_ID'],
+                        'questionType': row['QType'] if row['QType'] != 'VAL' else 'SAR',
+                        'ReefID': row.get('ReefID', ''),
+                    })
+
+            batches.append({
+                'batchNumber': int(batch_num),
+                'difficulty': difficulty,
+                'questions': questions,
+            })
+
+        # Sort batches by number
+        batches.sort(key=lambda b: b['batchNumber'])
+
+        out_path = os.path.join(OUTPUT_DIR, filename)
+        with open(out_path, 'w') as f:
+            json.dump(batches, f, indent=2)
+        total_q = sum(len(b['questions']) for b in batches)
+        print(f'  {filename}: {len(batches)} batches, {total_q} questions')
+
+
+# ---------------------------------------------------------------------------
+# Version JS generation
+# ---------------------------------------------------------------------------
+def write_version_js():
+    """Read version from package.json and write docs/js/version.js."""
+    package_path = os.path.join(REPO_ROOT, 'package.json')
+    version = 'dev'
+    if os.path.exists(package_path):
+        with open(package_path) as f:
+            pkg = json.load(f)
+            version = pkg.get('version', 'dev')
+
+    os.makedirs(JS_OUTPUT_DIR, exist_ok=True)
+    out_path = os.path.join(JS_OUTPUT_DIR, 'version.js')
     with open(out_path, 'w') as f:
-        json.dump(pool_entries, f, indent=2)
-    print(f'  {pool_tag}-pool.json: {len(pool_entries)} locations')
+        f.write(f'const APP_VERSION = "{version}";\n')
+    print(f'  version.js: {version}')
 
 
 # ---------------------------------------------------------------------------
@@ -400,9 +401,8 @@ def main():
         print(f'  Reprojecting from {reefs.crs} to EPSG:4326')
         reefs = reefs.to_crs('EPSG:4326')
 
-    print('Loading curated reference areas...')
-    areas, annotations, edge_lines, bpp, ra_source_files = \
-        load_curated_areas()
+    print('Loading batch allocations...')
+    areas, bpp, annotations = load_batch_allocations()
     if areas is None or areas.empty:
         print('No enabled reference areas found. Exiting.')
         return
@@ -419,51 +419,42 @@ def main():
             if not answer_features.empty else 0
         areas.at[idx, 'NumFeatures'] = n
 
-    # Filter boundary placement points, annotations and edge lines to
-    # enabled areas only. BPP are generated by 02-select-training-candidates.py
-    # and only exported here (not generated).
+    # Filter BPP to enabled areas, FeatIdx 0 only
     enabled_ra_ids = set(areas['RA_ID'])
     if not bpp.empty and 'RA_ID' in bpp.columns:
         bpp = bpp[bpp['RA_ID'].isin(enabled_ra_ids)]
-    # Only export BPP for FeatIdx 0 (primary feature per RA).
     if not bpp.empty and 'FeatIdx' in bpp.columns:
         bpp = bpp[bpp['FeatIdx'] == 0]
     if not annotations.empty and 'RA_ID' in annotations.columns:
         annotations = annotations[annotations['RA_ID'].isin(enabled_ra_ids)]
-    if not edge_lines.empty and 'PrimaryFID' in edge_lines.columns:
-        enabled_primary_fids = set(
-            areas['PrimaryFID'].dropna().astype(int))
-        edge_lines = edge_lines[
-            edge_lines['PrimaryFID'].isin(enabled_primary_fids)]
-        # Resolve PrimaryFID → RA_ID so the web app can look up by RA_ID.
-        fid_to_ra = dict(zip(
-            areas['PrimaryFID'].dropna().astype(int),
-            areas.loc[areas['PrimaryFID'].notna(), 'RA_ID']))
-        edge_lines = edge_lines.copy()
-        edge_lines['RA_ID'] = edge_lines['PrimaryFID'].map(fid_to_ra)
 
     print(f'  {len(bpp)} boundary placement points for enabled areas')
 
+    # Validate L2 eligibility
+    print('\nValidating L2 eligibility...')
+    l2_failed = validate_l2_eligibility(areas, answer_features)
+    if l2_failed:
+        print(f'  WARNING: {len(l2_failed)} L2 reference areas failed eligibility check:')
+        for ra_id in sorted(l2_failed):
+            print(f'    {ra_id}')
+
     # Write JSON output
     print('\nWriting JSON output...')
-    write_json_output(areas, answer_features, annotations, edge_lines, bpp)
+    write_json_output(areas, answer_features, annotations, bpp)
 
-    # Write pool JSON files
-    print('\nWriting pool JSON files...')
-    write_pool_json(areas, answer_features, edge_lines, bpp, 'tutorial')
-    write_pool_json(areas, answer_features, edge_lines, bpp, 'test')
+    # Write batch JSON files
+    print('\nWriting batch JSON files...')
+    write_batch_json(areas, l2_failed)
 
-    # Write KeyConcepts CSV
-    os.makedirs(WORKING_DIR, exist_ok=True)
-    csv_path = os.path.join(WORKING_DIR, 'key-concepts.csv')
-    pd.DataFrame({'KeyConcept': KEY_CONCEPTS}).to_csv(csv_path, index=False)
-    print(f'  KeyConcepts CSV: {csv_path}')
+    # Write version.js
+    print('\nWriting version.js...')
+    write_version_js()
 
     # Export geo-media videos
     print('\nExporting geo-media videos...')
     export_geo_media_videos()
 
-    # Copy media assets (e.g. hero banner) to docs
+    # Copy media assets to docs
     media_src_dir = os.path.join(DATA_PATH, 'media')
     media_dst_dir = os.path.join(OUTPUT_DIR, '..', 'media')
     if os.path.isdir(media_src_dir):
@@ -497,13 +488,6 @@ def main():
             if os.path.isfile(src):
                 shutil.copy2(src, dst)
                 print(f'  Copied css: {fname}')
-
-    # Copy .nojekyll from src/ to docs/
-    nojekyll_src = os.path.join('src', '.nojekyll')
-    nojekyll_dst = os.path.join(OUTPUT_DIR, '..', '.nojekyll')
-    if os.path.isfile(nojekyll_src):
-        shutil.copy2(nojekyll_src, nojekyll_dst)
-        print(f'  Copied .nojekyll')
 
     print('\nBuild complete.')
 

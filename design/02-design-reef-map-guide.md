@@ -28,7 +28,7 @@ providing a detailed, example-driven record of the digitisation standards.
 
 The programme covers:
 - Identifying reef features in satellite imagery (detection)
-- Distinguishing coral reefs, rocky reefs and sand banks (L2 classification)
+- Distinguishing coral reefs, rocky reefs and sediment features (L2 classification)
 - Assigning detailed feature types (RB_Type_L3) and confidence ratings
 - Digitising accurate polygon boundaries at the correct spatial scale
 - Estimating boundary uncertainty (EdgeAcc_m)
@@ -202,8 +202,8 @@ consistency with the WMTS tiles.
 
 The reef features dataset is downloaded by `scripts/01a-download-input-data.py` to:
 ```
-data/{version}/in-3p/Aus-Trop-Reef-Features_v0-1/
-  AU_NESP-MaC-3-17_AIMS_Aus-Trop-Reef-Features_v0-1.shp
+data/{version}/in-3p/Aus-Trop-Reef-Features_v0-9/full-classes/
+  AU_NESP-MaC-3-17_AIMS_Aus-Trop-Reef-Features_v0-9.shp
 ```
 Version numbers in paths are controlled by `scripts/config.py`.
 
@@ -226,18 +226,17 @@ This simplified coastline (~20 m accuracy) is used for two purposes: filtering
 no-reef candidate locations that overlap too much land (Section 4.2), and
 rejection sampling boundary placement points away from land (Section 4.2).
 
-### 4.2 Phase 1: Candidate Selection
+### 4.2 Candidate Selection and Allocation
 
-**Script:** `scripts/02-select-training-candidates.py`
+**Script:** `scripts/03-oneoff-allocate-reefids-to-batches.py`
 
-The script is locked to a specific reef mapping version (recorded in
-`config.py`) and uses a fixed random seed for reproducibility.
+The script uses deterministic hash-based allocation from the reef features
+dataset. See `14-design-pool-allocation.md` for the full algorithm.
 
 **Source filtering.** Features are filtered by the `Dataset` attribute. Only
-features where Dataset matches `NW-Aus-Features_*` or
-`Aus-Trop-Reef-Features_*` (wildcard for version suffix) are eligible. This
-excludes:
-- Coral Sea Features (no matching WMTS imagery)
+features where Dataset matches `NW-Aus-Features_*`,
+`Aus-Trop-Reef-Features_*` or `CS-Features_*` (wildcard for version suffix)
+are eligible. This excludes:
 - Original GBR Features (not quality controlled)
 - Original Torres Strait Features (not quality controlled)
 
@@ -245,28 +244,18 @@ Any GBR or Torres Strait feature that has been upgraded through remapping
 carries the `Aus-Trop-Reef-Features_*` label and is therefore included. This
 guarantees that only quality-controlled features enter the training pool.
 
-**Stratification dimensions:**
+**Stratification.** Geographic stratification ensures approximately equal
+representation across regions. A one-time analysis computes per-region feature
+counts, and regions with high feature density are down-sampled using fixed
+weights (see `14-design-pool-allocation.md` Section 3 for detail).
 
-| Dimension | Method |
-|---|---|
-| Region | Equal allocation across the 16 stratification regions |
-| RB_Type_L3 | Square-root-normalised class distribution (see Phase 2 requirements) |
-| Attachment | Fringing, Isolated, Oceanic each represented |
-| Size | Effective width (diameter of circle with same area as reef). Bins: < 100 m, 100-300 m, 300-1000 m, > 1000 m |
-| Difficulty | Auto-assigned from FeatConf, TypeConf and NumFeatures |
-
-**Combination features.** Spatial queries identify touching features of
-different types: Coral Reef + Rocky Reef, Coral Reef + Coral Reef Flat,
-High Intertidal Coral Reef + Coral Reef, mixed-type clusters (3 or more types
-touching).
-
-**No-reef locations.** Approximately 15% of candidate bounding boxes are placed
-in areas with no mapped reef features. These are generated using rejection
-sampling within a mask defined by buffering existing reefs and coastline by
-approximately 5 km, following the methodology from the validation location
-generator script. The mask includes coastline to produce both coastal and open
-water no-reef examples. Each no-reef bounding box is assigned a random size
-consistent with the size distribution of reef-containing boxes.
+**No-reef locations.** Approximately 20% of SAR questions (1 in every 5
+enabled SAR questions per batch) are no-reef bounding boxes. These are
+generated deterministically by the allocation script using rejection sampling
+within a mask defined by buffering existing reefs and coastline by
+approximately 5 km. The mask includes coastline to produce both coastal and
+open water no-reef examples. Each no-reef bounding box is assigned a random
+size consistent with the size distribution of reef-containing boxes.
 
 After generating a candidate no-reef bounding box the script computes the
 fraction of the box area that overlaps land (using the simplified coastline
@@ -276,11 +265,12 @@ overlap is desirable because it forces the trainee to consider whether fringing
 reefs should be present along the visible coastline. Boxes that are mostly land
 are rejected because they provide no useful imagery interpretation practice.
 
-**Boundary placement spawn points.** For each reef candidate the script
-generates 4 boundary placement spawn points around the primary feature using
-the perimeter-walk algorithm with coastline rejection sampling. These points
-are written to the `boundary_placement_points` layer of the batch GeoPackage
-so the curator can review and adjust them in QGIS before the site is built.
+**Boundary placement spawn points.** For each reef candidate allocated to BPP
+or VAL question types, the allocation script generates 4 boundary placement
+spawn points around the primary feature using the perimeter-walk algorithm
+with coastline rejection sampling. These points are written to the
+`boundary_placement_points` layer of the allocation GeoPackage so the curator
+can review and adjust them in QGIS before the site is built.
 
 The perimeter-walk algorithm:
 
@@ -310,39 +300,32 @@ The leash radius for each point is the larger of 40% of the inter-point spacing
 (perimeter divided by 4) or 1.05 times the maximum spawn offset distance. This
 prevents users from clustering all points on one side of the reef.
 
-### 4.3 Batch Generation
+### 4.3 Pool Allocation
 
-Candidates are generated in **batches of 50 locations**. The script accepts a
-parameter specifying which batches to generate (e.g., batches 1 through 8 for
-400 candidates). Each batch uses a deterministic seed derived from the batch
-number so results are reproducible.
+Reef features are allocated to pools (test, tutorial, validation) using a
+deterministic hash of each feature's permanent identifier (ReefID). This
+ensures stable, reproducible pool assignments regardless of changes to the
+underlying reef dataset. See `14-design-pool-allocation.md` for the full
+algorithm specification.
 
-Batches are saved to:
-```
-working/candidates-tutorial/{NN}-areas.gpkg
-working/candidates-test/{NN}-areas.gpkg
-```
-
-The curator works through batches sequentially. If the generation parameters
-need to change, previously completed batches are kept and new batches are
-generated with adjusted settings. The locked reef mapping version ensures that
-the same batch number always produces the same candidate locations for a given
-reef version.
+The allocation is performed once by `scripts/03-oneoff-allocate-reefids-to-batches.py`
+and stored in a single GeoPackage: `data/v1-0/in/batch-allocations.gpkg`.
+This file serves as both the authoritative allocation and the QAQC review
+layer.
 
 ### 4.4 Manual Curation in QGIS
 
-The curator opens each batch GeoPackage in QGIS alongside the satellite imagery
-and the full reef dataset. For each candidate:
+The curator opens `data/v1-0/in/batch-allocations.gpkg` in QGIS alongside
+the satellite imagery and the full reef dataset. For each allocated feature:
 
-1. Set `Enabled` to True (include in training pool) or leave it False.
+1. Toggle `Enabled` to 0 for unsuitable features (test and tutorial only).
 2. Adjust the auto-assigned `Difficulty` if needed.
 3. Write `Commentary` (general teaching points for the area).
-4. Assign a single `KeyConcept` tag from the controlled vocabulary.
-5. Optionally adjust the bounding box geometry to ensure complete reefs are
-   covered with appropriate context.
+4. Optionally adjust boundary placement point positions or leash radii.
+5. Optionally add annotation points.
 
 A location can be partially set up with commentary, then disabled by setting
-Enabled = False. It can be re-enabled at any time without losing the entered
+Enabled = 0. It can be re-enabled at any time without losing the entered
 data. This allows incremental curation without pressure to make final decisions
 on every candidate immediately.
 
@@ -352,55 +335,39 @@ uncertainty estimates. Corrections are applied to the source reef mapping
 dataset. The build script extracts answer features from the current reef mapping
 version, so improvements are picked up automatically on the next build.
 
-Annotation points and edge accuracy reference lines are created in separate
-layers within the same GeoPackage.
+Annotation points are created in the `annotation_points` layer within the
+same GeoPackage.
 
-When a batch is complete, it is copied to the permanent input directory for
-the appropriate pool:
-```
-data/{version}/in/reference-areas-tutorial/{NN}-areas.gpkg
-data/{version}/in/reference-areas-test/{NN}-areas.gpkg
-```
-
-The directory determines whether the batch is used for tutorial or test
-sessions. The file format and curation workflow are identical between the
-two directories.
-
-This manual copy step prevents accidental overwrite. The build script reads all
-`*-areas.gpkg` files in this directory and combines them into the full pool.
-
-**Expected yield.** With a rejection rate below 50%, approximately 600
-candidates (12 batches) should produce a pool of at least 400 enabled locations.
+Validation features cannot be disabled. Only test and tutorial features
+support the `Enabled` flag.
 
 ### 4.5 Phase 3: Site Generation
 
 **Script:** `scripts/04-build-site.py`
 
-Reads all curated GeoPackage files from the permanent input directories
-(`reference-areas-tutorial/` and `reference-areas-test/`, only Enabled = True
-locations) and the current reef mapping dataset. Computes all derived fields:
+Reads the fixed `data/v1-0/in/batch-allocations.gpkg` (only Enabled = 1
+reference areas) and the current reef mapping dataset. Computes all derived
+fields:
 
 - **NumFeatures:** Spatial count of reef features within each bounding box.
-- **Region:** Spatial join against the stratification regions dataset.
+- **Region:** Carried from the allocation GeoPackage.
 - **Answer features:** Extracted from the reef dataset by spatial intersection
-  with each bounding box. All original attributes retained, RA_ID added.
+  with each reference area's fixed bounding box. All original attributes
+  retained, RA_ID added.
 - **Effective width:** Computed for each answer feature.
 - **Boundary placement spawn points.** Exported from the
-  `boundary_placement_points` GeoPackage layer (generated by
-  `scripts/02-select-training-candidates.py` for the primary feature at each
-  location). The build script filters to FeatIdx 0 and enabled areas only.
-  The curator can review and adjust point positions or leash radii in QGIS
-  before the site is built.
+  `boundary_placement_points` layer in the allocation GeoPackage. The build
+  script filters to enabled areas only. The curator can review and adjust
+  point positions or leash radii in QGIS before the site is built.
 
-The script also generates a CSV file listing the KeyConcepts controlled
-vocabulary, suitable for import into QGIS as a Value Map for the attribute
-form. This ensures consistency when curating new batches.
+The script generates batch JSON files listing the pre-allocated question
+sequences for each mode:
+- `docs/data/test-batches.json`
+- `docs/data/tutorial-batches.json`
+- `docs/data/validation-batches.json`
 
-The script computes eligible question types for each location (see Section 7.1)
-and exports pool metadata to `docs/data/tutorial-pool.json` and
-`docs/data/test-pool.json`. Each entry lists the RA_ID, Difficulty, KeyConcept
-and the list of eligible question types for that location. See
-09-design-question-sequencing.md Section 4 for detail.
+It also generates `docs/js/version.js` containing the application version
+read from `package.json`.
 
 Outputs the static website to `docs/`:
 ```
@@ -412,8 +379,11 @@ docs/
   data/reference-areas.json
   data/answer-features.json
   data/annotation-points.json
-  data/edge-accuracy-lines.json
   data/boundary-placement-points.json
+  data/test-batches.json
+  data/tutorial-batches.json
+  data/validation-batches.json
+  js/version.js
   js/app.js, map.js, enhancement.js, state.js   (compiled by npx tsc)
 ```
 
@@ -432,30 +402,18 @@ Each batch file contains the following layers.
 
 | Attribute | Type | Manual/Auto | Description |
 |---|---|---|---|
-| RA_ID | String | Auto | Unique identifier (e.g., "RA-001") |
-| Enabled | Boolean | Manual | Include in the training pool |
-| Difficulty | String | Auto+Manual | Easy / Medium / Hard |
+| RA_ID | String | Auto | Unique identifier (e.g., "RA-T-01-003") |
+| ReefID | String | Auto | Primary reef permanent identifier |
+| Pool | String | Auto | Pool assignment (test, tutorial, validation) |
+| Batch | Integer | Auto | Batch number within the pool |
+| QType | String | Auto | Question type (SAR, L2, L3, BPP, EAE, VAL) |
+| Enabled | Integer | Manual | 1 = active, 0 = disabled by QAQC |
+| Difficulty | String | Auto+Manual | Easy / Mixed |
 | Commentary | String | Manual | Teaching points for the area |
-| KeyConcept | String | Manual | Single tag from controlled vocabulary |
 
-**KeyConcept controlled vocabulary.** One tag per location, chosen to
-characterise the key mapping condition at that location. The purpose is to
-enable diversity filtering when the build script assigns locations to question
-sets, ensuring that a given question set does not over-represent any single
-condition. The vocabulary is stored as a CSV file generated by the build script
-and loaded into QGIS as a Value Map for the attribute form.
-
-Initial vocabulary:
-
-`coral-rocky-boundary`, `reef-flat-division`, `high-intertidal`,
-`macrotidal`, `fringing`, `isolated`, `oceanic`, `limestone-coral-ambiguity`,
-`paleo-coast`, `sand-bank`, `turbid-water`, `deep-feature`, `drowned-reef`,
-`grazing-halo`, `cay-present`, `multiple-types`, `low-relief`,
-`no-reef-present`
-
-This list is extensible. New tags can be added to the CSV and the QGIS value
-map updated. The vocabulary does not need to be exhaustive or mutually
-exclusive; it is a rough characterisation for diversity control.
+The RA_ID scheme is `RA-{pool_prefix}-{batch:02d}-{seq:03d}` where
+`pool_prefix` is T (test), U (tutorial) or V (validation). Example:
+RA-T-01-003 is the third reference area in test batch 1.
 
 **Layer: annotation_points** (point)
 
@@ -465,42 +423,18 @@ exclusive; it is a rough characterisation for diversity control.
 | NoteID | Integer | Sequential number within the RA |
 | NoteText | String | Annotation text |
 
-**Layer: edge_accuracy_lines** (line)
-
-| Attribute | Type | Description |
-|---|---|---|
-| PrimaryFID | Integer | Foreign key to the reef feature (source shapefile FID) |
-| EdgeAcc_m | Float | Edge accuracy for this segment |
-| EAComment | String | Explanation of uncertainty |
-
-Edge accuracy lines are keyed by `PrimaryFID` rather than `RA_ID` because each
-line measures boundary uncertainty for a specific reef feature, not for a
-reference area as a whole. The `PrimaryFID` matches the FID of the reef feature
-in the source shapefile, which is also recorded in the `reference_areas` layer.
-The build script resolves the `PrimaryFID` to `RA_ID` when generating the JSON
-output for the web application.
-
-The edge accuracy lines are drawn manually in QGIS. The workflow is: draw a
-line segment representing the span of boundary uncertainty, calculate its
-geodesic length (displayed as a label in QGIS), round to the nearest 10 m,
-and enter this value in EdgeAcc_m. The curator then ensures the corresponding
-reef feature in the source dataset has a matching EdgeAcc_m value. This is a
-manual cross-referencing step; alignment between lines and reef features is
-verified visually rather than by automated spatial intersection, avoiding
-complications from closely spaced reefs.
-
 **Layer: boundary_placement_points** (point)
 
 | Attribute | Type | Auto/Manual | Description |
 |---|---|---|---|
 | RA_ID | String | Auto | Foreign key to reference area |
-| FeatIdx | Integer | Auto | Index of the answer feature within the RA |
+| FeatIdx | Integer | Auto | Index of the answer feature within the RA (always 0) |
 | PointIdx | Integer | Auto | Point index (1 to 4) within the feature |
 | LeashRad_m | Float | Auto | Drag leash radius in metres |
 
-These points are generated by `scripts/02-select-training-candidates.py` for the
-primary feature (FeatIdx 0) at each candidate location, using the
-perimeter-walk algorithm with coastline rejection sampling (see Section 4.2).
+These points are generated by `scripts/03-oneoff-allocate-reefids-to-batches.py`
+for the primary feature (FeatIdx 0) at each BPP and VAL reference area, using
+the perimeter-walk algorithm with coastline rejection sampling (see Section 4.2).
 The curator can review and adjust point positions or leash radii in QGIS. The
 build script (`scripts/04-build-site.py`) exports these points without
 modification.
@@ -514,13 +448,12 @@ for visual verification during development and curation.
 
 **reference-areas.json** is a GeoJSON FeatureCollection with bounding box
 polygon geometries. Properties include all fields from the curated layers plus
-derived fields: NumFeatures, Region, HasEdgeAcc, HasEdgeLines, bounding box
+derived fields: NumFeatures, RegionName, HasEdgeAcc, Pool, ReefID, bounding box
 coordinates as `[xmin, ymin, xmax, ymax]`. `HasEdgeAcc` is a boolean
 precomputed by the build script indicating whether any answer feature within the
 reference area has EdgeAcc_m populated. This is used for EAE eligibility
-filtering in simplified mode (see Section 6.6). `HasEdgeLines` is a boolean
-indicating whether curated `edge_accuracy_lines` exist for the area's primary
-reef feature, retained for the future detailed EAE mode.
+filtering. `Pool` indicates whether the reference area belongs to the test,
+tutorial or validation pool. `ReefID` identifies the primary reef feature.
 
 **answer-features.json** is a GeoJSON FeatureCollection containing reef
 polygons extracted from the reef dataset with all original attributes
@@ -528,18 +461,19 @@ polygons extracted from the reef dataset with all original attributes
 an RA_ID field linking each feature to its reference area.
 
 **annotation-points.json** is a GeoJSON FeatureCollection export from the
-curated GeoPackage layer.
-
-**edge-accuracy-lines.json** is a GeoJSON FeatureCollection export from the
-curated GeoPackage layer. The build script resolves `PrimaryFID` to `RA_ID`
-using the reference areas table so the web application can look up lines by
-reference area. Both `PrimaryFID` and `RA_ID` are included in the output.
+allocation GeoPackage layer.
 
 **boundary-placement-points.json** is a GeoJSON FeatureCollection containing
 the precomputed spawn points for the boundary point placement question type.
 Each feature's properties include RA_ID, FeatIdx, PointIdx and LeashRad_m.
 The browser loads these directly and does not recompute spawn positions or
 leash radii.
+
+**test-batches.json, tutorial-batches.json, validation-batches.json** are
+arrays of batch objects, each containing a batch number, difficulty label
+and an ordered list of questions with RA_ID and question type. Only enabled
+reference areas are included. These files define the fixed question sequence
+for each numbered batch.
 
 ## 6. Question Types
 
@@ -581,8 +515,10 @@ Outlines are disabled in test mode, except when reviewing the test.
 **Training.** Map shows all-tide imagery. "Show Answer" reveals numbered
 centroid markers and feature count. Commentary in side panel.
 
-**Test.** Trainee clicks to place point markers. Points can be deleted and
-re-placed but not dragged. No indication of how many reefs to expect.
+**Test.** Trainee clicks to place point markers. A Clear All button removes
+all markers at once (no individual point deletion). Points are not draggable.
+A "No reefs present" checkbox allows the trainee to explicitly mark a location
+as having no reefs. No indication of how many reefs to expect.
 
 **Scoring.** Points are clustered by reef polygon (point-in-polygon test).
 - Exactly one point inside a polygon = 1.0 true positive.
@@ -603,18 +539,19 @@ locations.
 **Training.** Reef outlines shown on imagery with numbered labels. Commentary
 explains the distinguishing characteristics of each feature.
 
-**Test.** All features shown on map, one highlighted at a time via multi-feature
-navigation. Radio buttons for L2 type: Coral Reef, Rocky Reef, Sand Bank, Other
-(4 options, so radio buttons are faster than a dropdown).
+**Test.** All features shown on map as stacked feature cards in the right panel.
+Clicking a card highlights the corresponding feature on the map. Radio buttons
+for L2 type: Coral Reef, Rocky Reef, Sediment (3 options).
 
-**Scoring.** Percentage of features correctly classified.
+**Scoring.** Percentage of features correctly classified. The expected L2
+classification is derived from each feature's RB_Type_L3 via a fixed lookup
+table (see `14-design-pool-allocation.md` Section 12.2).
 
 ### 6.4 Classify L3 Type and Confidence
 
-**Locations used.** Any reference area with reefs (single-feature focus via
-navigation). Excludes no-reef locations.
+**Locations used.** Any reference area with reefs. Excludes no-reef locations.
 
-**Training.** Single feature highlighted. Correct RB_Type_L3 and TypeConf shown
+**Training.** All features displayed as stacked cards. Correct RB_Type_L3 and TypeConf shown
 with explanation.
 
 **Test.** Dropdown for RB_Type_L3 (many options). Radio buttons for TypeConf
@@ -622,7 +559,8 @@ with explanation.
 
 **Scoring.**
 - Type: L3 exact match = 1 point. Correct at L2 but wrong at L3 = 0.5. Wrong
-  at L2 = 0.
+  at L2 = 0. The L2 equivalence is determined by a fixed L3→L2 lookup table
+  (see `14-design-pool-allocation.md` Section 12.2).
 - TypeConf: exact match = 1. One level off = 0.5. Two or more levels off = 0.
 
 ### 6.5 Boundary Point Placement
@@ -630,8 +568,8 @@ with explanation.
 **Locations used.** Features with EdgeAcc_m populated. Excludes no-reef
 locations. Fewer examples needed; this is primarily instructional.
 
-**Spawn points.** The 4 draggable points are precomputed by the Python build
-script (Section 4.5) and loaded from `boundary-placement-points.json`. Each
+**Spawn points.** The 4 draggable points are precomputed by the allocation
+script and loaded from `boundary-placement-points.json`. Each
 point includes a leash radius. The browser does not generate spawn positions.
 
 **Interior hint points.** Small black dots placed randomly inside the target
@@ -676,36 +614,22 @@ certain than others.
 EdgeAcc_m populated. Excludes no-reef locations. This is the same eligibility
 criterion as BPP, so the two question types share a large pool of locations.
 
-The current implementation uses the simplified mode described below. A detailed
-mode using curated edge_accuracy_lines is designed but deferred until the
-curator has time to create the line features.
-
-**Simplified mode (current).** The reference EdgeAcc_m value is read directly
-from the answer feature's attribute in the reef mapping dataset. No curated
-edge_accuracy_lines are required. On answer reveal the reference value and the
-user's estimate are shown but no reference line segment is drawn on the map.
-This mode allows EAE questions to be served from any location with EdgeAcc_m
-populated, greatly increasing pool availability.
-
-**Detailed mode (future).** When curated edge_accuracy_lines are available for
-a location, the answer reveal can additionally display the reference line
-segment on the map with commentary explaining the source of uncertainty. The
-edge_accuracy_lines GeoPackage layer and JSON export infrastructure are
-retained for this purpose. To enable the detailed mode, change the EAE
-eligibility filter in `compute_eligible_types()` (in `04-build-site.py`) and
-`isLocationAvailable()` (in `data.ts`) to require `HasEdgeLines` instead of
-`HasEdgeAcc`.
+The EAE question uses only the `EdgeAcc_m` attribute from the answer feature.
+No curated edge accuracy lines are required. On answer reveal the reference
+value and the user's estimate are shown but no reference line segment is drawn
+on the map.
 
 **Training.** Feature shown with boundary. Answer reveals EdgeAcc_m and
 commentary. In detailed mode, the reference line segment is also drawn on the
 map.
 
-**Test.** A ruler tool lets the trainee click two points on the map to measure
-geodesic distance in metres. They then enter an EdgeAcc_m estimate in a numeric
-field. The ruler uses a three-state interaction: idle, first-placed, complete.
-A `pointermove` listener draws a rubber-band line from the first click to the
-cursor. The second click finalises the measurement. Clicking the Ruler button
-again starts a new measurement.
+**Test.** All features displayed as stacked feature cards in the right panel,
+each with a numeric input field for an EdgeAcc_m estimate in metres. A ruler
+tool lets the trainee click two points on the map to measure geodesic distance
+in metres. The ruler uses a three-state interaction: idle, first-placed,
+complete. A `pointermove` listener draws a rubber-band line from the first click
+to the cursor. The second click finalises the measurement. Clicking the Ruler
+button again starts a new measurement.
 
 **Scoring.** Within 50% of reference value = 1. Within 100% = 0.5. Beyond = 0.
 
@@ -713,47 +637,39 @@ again starts a new measurement.
 
 ### 7.1 Question Assignment
 
-The build script assigns reference areas to question types based on filtering
-criteria applied to the uniform pool of enabled locations.
+Question types are pre-assigned to each reference area by the allocation script
+(`scripts/03-oneoff-allocate-reefids-to-batches.py`) using suitability rules.
 
 | Question type | Filtering rule |
 |---|---|
-| Spot All Reefs | NumFeatures 0 to 10, includes no-reef locations |
-| Classify L2 | NumFeatures 1 to 3, excludes no-reef |
-| Classify L3 + Confidence | Any with reefs, single-feature focus |
-| Boundary Point Placement | EdgeAcc_m populated, excludes no-reef |
-| Edge Accuracy Estimation | EdgeAcc_m populated on any answer feature, excludes no-reef (simplified mode; see Section 6.6) |
+| Spot All Reefs | All reef candidates (NumFeatures 0 to 10), includes no-reef locations |
+| Classify L2 | NumFeatures 1 to 3, all features map to valid L2 type, excludes no-reef |
+| Classify L3 + Confidence | Any with reefs, stacked feature cards |
+| Boundary Point Placement | EdgeAcc_m populated on primary feature, excludes no-reef |
+| Edge Accuracy Estimation | EdgeAcc_m populated on primary feature, excludes no-reef |
 
-Each reference area can be assigned to multiple question types. The build script
-uses the KeyConcept tags to ensure diversity within each question set.
+Each reference area is assigned to exactly one question type at allocation time.
 
-### 7.2 Session Configuration
+### 7.2 Batch Structure
 
-Sessions are configured by selecting Mode (Tutorial or Test), Length (Short or
-Long) and Difficulty (Easy, Medium, Hard or Mixed). The full configuration
-options are specified in `03-design-ui.md` Section 3.
+Questions are delivered in fixed numbered batches. Each batch contains 25
+enabled questions (5 per question type: SAR, L2, L3, BPP, EAE). Questions
+within a batch are ordered by type in the fixed sequence:
+SAR → L2 → L3 → BPP → EAE.
 
-- **Short** session: 4 questions per question type, 20 questions total.
-- **Long** session: 8 questions per question type, 40 questions total.
+Test batches: 10 batches.
+Tutorial batches: 10 easy + 30 mixed-difficulty = 40 batches.
+Validation batches: 40 batches (see `14-design-pool-allocation.md`).
 
 In Tutorial mode, a video page is inserted between each question type section.
-Questions within a session are grouped by type in the order listed in Section 6.
 
 ### 7.3 Pool Requirements
 
-The location pool must be large enough to serve the planned number of Tutorial
-and Test sessions with minimal repetition. Tutorial and Test locations are drawn
-from separate pools (see `09-design-question-sequencing.md` for pool separation
-details).
-
-As a guide, each pool should support at least four Long sessions (40 questions
-each) at each difficulty level with minimal repetition. Assuming 50–60% location
-reuse across question types, approximately 100–150 unique enabled locations per
-pool are required. Combined, the tutorial and test pools together require
-approximately **200–300 enabled locations**.
-
-At a rejection rate below 50%, this requires reviewing approximately 400–600
-candidates (8–12 batches of 50 per pool).
+The allocation pipeline produces fixed batches from the full reef features
+dataset using hash-based partitioning and spatial stratification. Pool sizes
+are determined by the available supply of eligible features after spatial
+weight filtering and progressive exclusion. See `14-design-pool-allocation.md`
+for pool sizing details.
 
 ## 8. SPA Layout
 
@@ -768,11 +684,14 @@ panel collapses to a narrow icon strip. Full detail in `03-design-ui.md`
 Section 5.3.
 
 **Centre.** The map viewer, taking most of the screen. Bounding box outline
-drawn. Reset View button. Zoom and pan via scroll wheel or buttons.
+drawn. Reset View button. Zoom and pan via scroll wheel or buttons. Below the
+map is a narrow bottom bar containing navigation buttons (Prev, Next), the
+answer reveal area and, in Tutorial mode, a Show Answer button. In Test mode a
+Finish Test button appears.
 
-**Bottom panel.** Question-type-specific controls, navigation buttons (Prev,
-Next) and, in Tutorial mode, a Show Answer button. In Test mode a Finish Test
-button appears. Height adjusts to content.
+**Right panel (~280px).** Question-type-specific controls. The panel scrolls
+vertically when content exceeds viewport height. Full detail in
+`03-design-ui.md` Section 5.4.
 
 Tutorial and Test modes share the same three-zone layout. Tutorial mode
 provides a Show Answer button; Test mode hides answers until submission.
@@ -786,7 +705,7 @@ No server storage or PDF generation. Full detail in `03-design-ui.md`
 Section 5.8.
 
 The Copy Summary button generates a detailed markdown report including session
-metadata (mode, length, difficulty, date), overall score, per-type score
+metadata (mode, batch number, difficulty, date), overall score, per-type score
 sections with a table of each question (location, score, answer detail) and a
 review link back to the results page. The report mirrors the level of detail
 shown on the results screen so the trainee can share or archive their results
@@ -843,19 +762,23 @@ used for compilation and does not ship to users.
 
 ```
 scripts/01a-download-input-data.py        Download reef features dataset
-scripts/02-select-training-candidates.py   Generate stratified candidate bounding boxes
-                                           in batches of 50.
-                                           Output: working/candidates-tutorial/{NN}-areas.gpkg
-                                                   working/candidates-test/{NN}-areas.gpkg
+scripts/02-oneoff-compute-spatial-weights.py   One-time: compute per-region
+                                               feature counts and fixed weights.
+                                               Output: data/v1-0/in/spatial-weights.json
 
-    --- Manual curation in QGIS ---
-    Copy completed batches to:
-    data/{version}/in/reference-areas-tutorial/{NN}-areas.gpkg
-    data/{version}/in/reference-areas-test/{NN}-areas.gpkg
+scripts/03-oneoff-allocate-reefids-to-batches.py   One-time: hash-partition
+                                               features, apply spatial weights/
+                                               exclusions, allocate by question
+                                               type and difficulty, file into
+                                               fixed batches.
+                                               Output: data/v1-0/in/batch-allocations.gpkg
 
-scripts/04-build-site.py                   Read all curated batch files, extract answer
-                                           features, compute derived fields, generate
-                                           static website.
+    --- Manual QAQC in QGIS on batch-allocations.gpkg ---
+
+scripts/04-build-site.py                   Repeatable: read fixed allocation
+                                           GeoPackage, extract features from
+                                           latest reef dataset, export JSON
+                                           and batch files for web application.
                                            Output: docs/data/
 ```
 
@@ -865,4 +788,6 @@ Supporting input datasets (stored in `data/{version}/`):
 - `in-3p/Coastline_50k_2024/Simp/AU_NESP-MaC-3-17_AIMS_Aus-Coastline-50k_2024_V1-1_simp.shp`
   (simplified coastline for no-reef land-overlap filtering and boundary point
   rejection sampling)
+- `in/spatial-weights.json` (fixed per-region weights from script 02-oneoff)
+- `in/batch-allocations.gpkg` (fixed allocation from script 03-oneoff)
 

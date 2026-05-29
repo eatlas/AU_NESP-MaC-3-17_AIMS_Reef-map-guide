@@ -237,7 +237,9 @@ position within batch (e.g. "Feature 12/25"), and progress dots.
 ### 8.1 Access
 
 A "Validate" button on the application home page (alongside Tutorial and Test)
-navigates to the validation landing page.
+navigates to the validation pool page at `#/pool/validate`. This page extends
+the standard batch-tile pool page with additional controls for validator
+metadata, tabs and data export/import.
 
 ### 8.2 Page Layout
 
@@ -462,9 +464,8 @@ browser. The data pipeline exports validation polygons as part of the unified
 Pool=validation; intersecting features are excluded to reduce data size).
 Polygons are exported at full resolution (no simplification) because
 simplification would introduce boundary errors that corrupt the distance
-metric. The validation subset is estimated at 3 to 4 MB. If combined file
-sizes exceed acceptable limits, the build script may split outputs by mode
-(see document 14, Section 13.5).
+metric. The validation subset is approximately 2.9 MB; the unified file
+across all modes is approximately 16 MB total.
 
 ## 10. Data Export Format
 
@@ -641,10 +642,9 @@ the polygon geometries (see Section 4.2).
 
 Validation polygons are exported at full resolution (no simplification)
 because simplification would introduce boundary errors that corrupt the
-distance metric. The validation primary-feature-only subset is estimated
-at 3 to 4 MB. If the combined `answer-features.json` exceeds acceptable
-size, the build script may split outputs by mode (see document 14,
-Section 13.5).
+distance metric. The validation primary-feature-only subset is
+approximately 2.9 MB. The unified `answer-features.json` across all modes
+is approximately 16 MB total, which is acceptable for eager loading.
 
 ### 11.6 validation-batches.json Structure
 
@@ -752,11 +752,12 @@ batch list, and the beforeunload event.
 
 | Route | Screen |
 |-------|--------|
-| `#/q/validate` | Validation landing page |
+| `#/pool/validate` | Validation landing/pool page |
 | `#/q/validate/{batch}/{index}` | Assessment screen (batch number, feature index) |
 
-The validation mode uses the same URL pattern as test and tutorial
-(`#/q/{mode}/{batch}/{index}`) for consistency across the application.
+The validation mode uses the same URL patterns as test and tutorial:
+`#/pool/{mode}` for the batch listing page and `#/q/{mode}/{batch}/{index}`
+for the question/assessment screen.
 
 The URL does not encode the validator name. The active validator is determined
 from the currently selected tab in localStorage (`activeTab` index). When

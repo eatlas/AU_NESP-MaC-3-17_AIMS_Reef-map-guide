@@ -40,6 +40,8 @@ GEO_MEDIA_FILE = (
     f'{IN_3P_PATH}/Geo-media/'
     f'AU_AIMS_NESP-3-17_Reef-map-geo-media.shp'
 )
+STRAT_REGIONS_FILE = os.path.join(
+    DATA_PATH, 'in/Strat-regions/Aus-Features-statification-regions.shp')
 OUTPUT_DIR = os.path.join(REPO_ROOT, 'docs/data')
 JS_OUTPUT_DIR = os.path.join(REPO_ROOT, 'docs/js')
 
@@ -117,13 +119,19 @@ def load_batch_allocations():
 def extract_answer_features(areas, reefs):
     """Extract reef features whose geometries intersect each reference area
     bounding box. Returns a GeoDataFrame with RA_ID, FeatIdx and all original
-    attributes."""
+    attributes.
+
+    For validation reference areas (Pool='validation'), only the primary
+    feature (matching ReefID) is included to reduce data size.
+    """
     all_features = []
 
     for _, area in tqdm(areas.iterrows(), total=len(areas),
                         desc='Extracting answer features'):
         ra_id = area['RA_ID']
         bbox = area.geometry
+        pool = area.get('Pool', '')
+        primary_reef_id = area.get('ReefID', '')
 
         possible_idx = reefs.sindex.query(bbox, predicate='intersects')
         if len(possible_idx) == 0:
@@ -133,6 +141,12 @@ def extract_answer_features(areas, reefs):
         inside = candidates[candidates.geometry.intersects(bbox)].copy()
         if inside.empty:
             continue
+
+        # For validation RAs, keep only the primary feature
+        if pool == 'validation' and primary_reef_id:
+            inside = inside[inside['ReefID'] == primary_reef_id].copy()
+            if inside.empty:
+                continue
 
         # Sort by area descending (largest first)
         inside['_area'] = inside.geometry.area
@@ -217,6 +231,29 @@ def write_json_output(areas, answer_features, annotations, all_bpp):
     # reference-areas.json — GeoJSON FeatureCollection with bbox polygons
     ra_gdf = areas.copy()
     ra_gdf['bbox'] = ra_gdf.geometry.apply(lambda g: list(g.bounds))
+
+    # Derive IsNoReef from empty ReefID
+    ra_gdf['IsNoReef'] = ra_gdf['ReefID'].apply(
+        lambda v: not v or (pd.isna(v) if not isinstance(v, str) else False))
+
+    # Derive RegionName/RegionID by spatial join to stratification regions
+    if os.path.exists(STRAT_REGIONS_FILE):
+        regions = gpd.read_file(STRAT_REGIONS_FILE)
+        if regions.crs and regions.crs.to_epsg() != 4326:
+            regions = regions.to_crs('EPSG:4326')
+        centroids = ra_gdf.copy()
+        centroids['geometry'] = centroids.geometry.centroid
+        joined = gpd.sjoin(
+            centroids[['RA_ID', 'geometry']],
+            regions[['RegionID', 'RegionName', 'geometry']],
+            how='left', predicate='within')
+        joined = joined.drop_duplicates(subset=['RA_ID'], keep='first')
+        ra_gdf = ra_gdf.merge(
+            joined[['RA_ID', 'RegionID', 'RegionName']],
+            on='RA_ID', how='left')
+    else:
+        ra_gdf['RegionID'] = None
+        ra_gdf['RegionName'] = ''
 
     # HasEdgeAcc: True if any answer feature within this RA has EdgeAcc_m
     if not answer_features.empty and 'EdgeAcc_m' in answer_features.columns:
@@ -314,7 +351,7 @@ def write_batch_json(areas, l2_failed_ids):
                 for _, row in type_group.iterrows():
                     questions.append({
                         'RA_ID': row['RA_ID'],
-                        'questionType': row['QType'] if row['QType'] != 'VAL' else 'SAR',
+                        'questionType': row['QType'],
                         'ReefID': row.get('ReefID', ''),
                     })
 

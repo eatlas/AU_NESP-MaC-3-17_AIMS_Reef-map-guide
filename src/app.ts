@@ -107,6 +107,7 @@ const App = (() => {
         let html = '<div class="landing-buttons">';
         html += '<button class="landing-btn" data-pool="tutorial">Tutorial</button>';
         html += '<button class="landing-btn" data-pool="test">Test</button>';
+        html += '<button class="landing-btn" data-pool="validate">Validate</button>';
         html += '</div>';
         container.innerHTML = html;
 
@@ -262,8 +263,8 @@ const App = (() => {
         // If block does not exist or has no questions, load batch data to create it
         if (!block || block.questions.length === 0) {
             app.innerHTML = '<div class="loading">Loading...</div>';
-            const batchMode = (mode === 'tutorial' || mode === 'test') ? mode as 'tutorial' | 'test' : 'tutorial' as const;
-            TrainingData.loadBatches(batchMode).then(batches => {
+            const batchMode = (mode === 'test') ? 'test' : (mode === 'validate') ? 'validate' : 'tutorial';
+            TrainingData.loadBatches(batchMode as 'tutorial' | 'test' | 'validate').then(batches => {
                 const batchData = batches.find(b => b.batchNumber === batch);
                 if (!batchData) {
                     navigate('#/');

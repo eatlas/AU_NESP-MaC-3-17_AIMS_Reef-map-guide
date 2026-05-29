@@ -43,6 +43,9 @@ This refactor modifies:
 - The application (app.ts, state.ts, question-types.ts) to remove the
   configure screen, remove edge accuracy line display from EAE questions,
   and display fixed numbered batches instead of randomly generated sessions.
+- The `KeyConcept` field is removed from reference areas, pool data and
+  the diversity-weighted selection logic. It was never used operationally
+  and is superseded by deterministic batch allocation.
 
 ### 1.4 What Does Not Change
 
@@ -218,16 +221,18 @@ spares.
 
 ### 5.2 Mechanism
 
-Each test or tutorial batch stores 40 allocated reference areas arranged as
+Each test or tutorial batch stores 44 allocated reference areas arranged as
 5 question-type groups:
 
-- SAR: 8 allocated (5 enabled by default, 3 disabled spares)
+- SAR: 12 allocated — 8 reef-based (4 enabled, 4 disabled) + 4 no-reef
+  (1 enabled, 3 disabled). See Section 6.6 for no-reef details.
 - L2: 8 allocated (5 enabled by default, 3 disabled spares)
 - L3: 8 allocated (5 enabled by default, 3 disabled spares)
 - BPP: 8 allocated (5 enabled by default, 3 disabled spares)
 - EAE: 8 allocated (5 enabled by default, 3 disabled spares)
 
-This gives 25 enabled questions plus 15 disabled spares per batch.
+This gives 25 enabled questions (5 per type, where SAR = 4 reef + 1
+no-reef) plus 19 disabled spares per batch.
 
 Validation batches are allocated exactly 25 features with no over-allocation.
 Validation features cannot be disabled.
@@ -316,17 +321,17 @@ allocation script is a deliberate decision to regenerate all batches
 
 ### 6.1 Test Batches
 
-- 10 batches × 40 allocated = 400 allocated reference areas
-- Per batch and per type: 8 allocated = 5 enabled + 3 disabled spares
+- 10 batches × 44 allocated = 440 allocated reference areas
+- Per batch: SAR 12 (8 reef + 4 no-reef), L2/L3/BPP/EAE 8 each
 - Default enabled total per batch: 25 questions
 - No difficulty grading (mixed difficulty within each batch)
 
 ### 6.2 Tutorial Batches
 
-- 10 easy batches × 40 allocated = 400 allocated reference areas
-- 30 mixed-difficulty batches × 40 allocated = 1200 allocated reference areas
-- Total: 40 tutorial batches, 1600 allocated reference areas
-- Per batch and per type: 8 allocated = 5 enabled + 3 disabled spares
+- 10 easy batches × 44 allocated = 440 allocated reference areas
+- 30 mixed-difficulty batches × 44 allocated = 1320 allocated reference areas
+- Total: 40 tutorial batches, 1760 allocated reference areas
+- Per batch: SAR 12 (8 reef + 4 no-reef), L2/L3/BPP/EAE 8 each
 - Easy batches are selected using the existing difficulty heuristic from
   document 02 Section 4.4 (confidence + feature count + combination status)
 
@@ -350,8 +355,9 @@ For 25 questions per batch:
 Equal distribution across all types. The distribution is a constant in the
 pipeline script.
 
-For training/test batches, each type group is over-allocated to 8 entries,
-with 5 enabled by default and 3 disabled by default.
+For training/test batches, L2/L3/BPP/EAE type groups are over-allocated
+to 8 entries (5 enabled, 3 disabled). SAR is over-allocated to 12 entries
+(8 reef + 4 no-reef; 4 reef enabled + 1 no-reef enabled by default).
 
 ### 6.5 Question-to-Feature Assignment
 
@@ -375,15 +381,18 @@ state in the GeoPackage.
 
 ### 6.6 No-Reef Locations for SAR
 
-SAR questions include no-reef locations (approximately 15% of enabled SAR
-slots per batch, i.e. 1 of every 5 enabled SAR questions). No-reef locations
-are not drawn from the ReefID pool. Instead, they are generated
-deterministically by the allocation script using a seeded random number
-generator:
+SAR questions include no-reef locations (1 of every 5 enabled SAR
+questions). No-reef locations are not drawn from the ReefID pool. Instead,
+they are generated deterministically by the allocation script using a
+seeded random number generator:
 
 - Per training batch, allocate 4 no-reef SAR reference areas:
   - 1 enabled by default (used in the default 25-question set)
   - 3 disabled by default (backup no-reef spares for QAQC swap-in)
+- Additionally, allocate 8 reef-based SAR reference areas:
+  - 4 enabled by default
+  - 4 disabled by default (backup reef spares)
+- Total SAR allocation per batch: 12 (8 reef + 4 no-reef).
 - These no-reef entries are stored in the same GeoPackage and handled by
   the same `Enabled`/`QType` workflow as other allocated entries.
 
@@ -397,6 +406,15 @@ generator:
 No-reef reference areas are stored in the allocation GeoPackage alongside
 reef-based reference areas. They have a blank ReefID and QType = SAR.
 Their RA_ID follows the same scheme as other allocations.
+
+### 6.7 SAR Question Ordering Within a Batch
+
+When the build script exports the batch JSON, the 5 enabled SAR questions
+(4 reef + 1 no-reef) are interleaved using a deterministic shuffle seeded
+from the batch number. This prevents the no-reef question from always
+appearing in a predictable position (e.g. always last). The user encounters
+no-reef locations at a random but reproducible position within the SAR
+section.
 
 ## 7. Removal of Edge Accuracy Lines
 
@@ -692,8 +710,9 @@ has the same properties as before (RA_ID, Difficulty, Commentary,
 NumFeatures, RegionName, IsNoReef, HasEdgeAcc, bbox) plus a new `ReefID`
 property identifying the primary reef (for debugging and validation joins).
 The `Pool` property (test, tutorial, validation) is added to enable
-filtering by mode. The `HasEdgeLines` property is removed (edge accuracy
-lines are no longer supported).
+filtering by mode. The `HasEdgeLines` and `KeyConcept` properties are
+removed (edge accuracy lines are no longer supported; KeyConcept was never
+used operationally).
 
 `answer-features.json` retains its current structure: reef polygons with
 RA_ID and FeatIdx properties linking each polygon to its reference area.
@@ -768,7 +787,8 @@ Create `scripts/03-oneoff-allocate-reefids-to-batches.py`:
 - Implement L2 eligibility filtering using shared L3→L2 mapping and
   NumFeatures ≤ 3 constraint.
 - Implement batch assignment with type-block over-allocation:
-  8 per type for test/tutorial (5 enabled + 3 disabled), 25 for validation.
+  L2/L3/BPP/EAE: 8 per type (5 enabled + 3 disabled); SAR: 12 (8 reef
+  + 4 no-reef). Validation: 25 per batch (no over-allocation).
 - Implement easy/mixed tutorial split using full existing difficulty
   heuristic (document 02 Section 4.4).
 - Implement question type assignment (validation uses QType = VAL).

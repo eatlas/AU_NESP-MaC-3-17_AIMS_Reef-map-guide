@@ -13,6 +13,7 @@ precedence. For the full pool allocation algorithm see
 | `02-oneoff-compute-spatial-weights.py` | Compute per-region feature counts and fixed weights | Once |
 | `03-oneoff-allocate-reefids-to-batches.py` | Hash-partition features, apply spatial weights, allocate to batches | Once |
 | `04-build-site.py` | Read fixed allocation, extract features from latest dataset, export JSON | On each reef dataset update |
+| `05-fetch-layer-extents.py` | Fetch WMTS layer bounding boxes for tile request suppression | When layers change |
 
 ## Input Datasets
 
@@ -219,3 +220,25 @@ files with geometry.
 | `tutorial-batches.json` | Array of tutorial batches with question assignments |
 | `validation-batches.json` | Array of validation batches |
 | `geo-media-videos.json` | Tutorial videos (unchanged) |
+| `layer-extents.json` | Per-layer WGS84 bounding boxes for tile request suppression |
+
+## scripts/05-fetch-layer-extents.py
+
+Run manually when WMTS layers are added or changed. Not part of the automated
+build pipeline.
+
+1. Fetch GetCapabilities XML from the eAtlas WMTS endpoint.
+2. Parse `<ows:WGS84BoundingBox>` for each configured layer.
+3. Write `docs/data/layer-extents.json` with structure:
+
+```json
+{
+  "s2-alltide": [108.0, -28.5, 156.3, -9.2],
+  "s2-lowtide": [108.0, -28.5, 156.3, -9.2],
+  "s2-infrared": [108.0, -28.5, 156.3, -9.2]
+}
+```
+
+Each value is a WGS84 bounding box [west, south, east, north]. The application
+loads this file at startup and uses per-layer extents in the tile load function
+to suppress requests outside coverage (see `07-technical-traps.md`).

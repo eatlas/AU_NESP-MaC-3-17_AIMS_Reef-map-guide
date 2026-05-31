@@ -164,9 +164,10 @@ A collapsible panel below the layer list provides:
    channels) or per-channel (separate R, G, B sliders). Synchronised is the
    default. Switching modes carries current values over.
 2. **Gamma slider.** Range 0.5 to 3.0, default 1.0.
-3. **Single band toggle.** View R, G or B as greyscale. Not available for
-   per-channel styles (Local contrast) because those styles already apply
-   independent channel adjustments.
+3. **Single band toggle.** View R, G or B as greyscale. Available in all
+   modes including per-channel styles (Local contrast), allowing the user to
+   isolate one channel in greyscale while adjusting that channel's black and
+   white points, then return to the full colour composite.
 4. **Reset to default.** Returns the current style to its preset values.
 
 Enhancement is applied entirely on the GPU using `ol.layer.WebGLTile` with
@@ -284,7 +285,7 @@ The perimeter-walk algorithm:
    random distance, with +/- 30 degrees angular randomisation.
 
 The offset distance is scaled by reef size. For features with effective width
-less than 200 m, use 100 to 200 m. For larger features, use 200 to 400 m.
+less than 200 m, use 30 to 200 m. For larger features, use 60 to 400 m.
 The Python script uses geodesic segment lengths.
 
 Coastline rejection sampling: after computing a candidate spawn position
@@ -296,9 +297,10 @@ the probability of seaward placement without guaranteeing it, which is
 acceptable because fringing reefs have some boundary segments defined by the
 coastline.
 
-The leash radius for each point is the larger of 40% of the inter-point spacing
-(perimeter divided by 4) or 1.05 times the maximum spawn offset distance. This
-prevents users from clustering all points on one side of the reef.
+The leash radius for each point is 1.30 times the larger of 40% of the
+inter-point spacing (perimeter divided by 4) or 1.05 times the maximum spawn
+offset distance. This prevents users from clustering all points on one side of
+the reef. The 1.30 multiplier accommodates the wider GBR reef boundaries.
 
 ### 4.3 Pool Allocation
 

@@ -121,19 +121,19 @@ when the user explicitly clicks a video marker or reaches them via the linear
 Next button flow at section boundaries.
 
 **Left panel (~180px).** Contains in order from top: image style radio list
-(8 styles, always visible, single-click switching), overlay toggle checkboxes
-(Outlines, Labels, Notes), black point slider, white point slider, gamma
-slider, Reset to Defaults button. The sliders are always visible (not
-collapsed) because they are frequently used. The panel can be collapsed to a
-narrow icon strip (~40px) via a toggle arrow at the panel edge. Collapsed
-state: style radio buttons become small squares, overlays become icons, sliders
-hidden behind a floating popover on click. Collapse state persists in the
-session.
+(8 styles, always visible, single-click switching), Hide Overlays toggle
+button, overlay toggle checkboxes (Outlines, Labels, Notes), black point
+slider, white point slider, gamma slider, Reset to Defaults button. The
+sliders are always visible (not collapsed) because they are frequently used.
+The panel can be collapsed to a narrow icon strip (~40px) via a toggle arrow
+at the panel edge. Collapsed state: style radio buttons become small squares,
+overlays become icons, sliders hidden behind a floating popover on click.
+Collapse state persists in the session.
 
 **Centre column.** Map viewer filling the remaining horizontal space between
-the left and right panels. Bounding box outline drawn on the map. Reset View
-button returns to the question bounding box extent. Zoom and pan via scroll
-wheel or buttons. Below the map is a narrow bottom bar containing the answer
+the left and right panels. Bounding box outline drawn on the map (stroke only,
+transparent fill to avoid visual interference). Reset View button returns to
+the question bounding box extent. Zoom and pan via scroll wheel or buttons. Below the map is a narrow bottom bar containing the answer
 reveal area (hidden until Show Answer is clicked) and navigation buttons.
 In tutorial mode the bottom bar shows Prev and Show Answer. Clicking Show
 Answer reveals the answer and replaces the Show Answer button with Next (or
@@ -168,9 +168,10 @@ TypeConf: Very Low, Low, Medium, High. Clicking a card highlights the
 corresponding feature on the map.
 
 **Boundary Point Placement.** No feature navigation; targets the primary
-feature only. Instruction text. Four draggable point markers on the map with
-leash circles. On answer reveal, snap lines are drawn from each placed point
-to the nearest point on the reef boundary, with distances labelled.
+feature only. Instruction text. Four draggable point markers (5 px radius) on
+the map with leash circles. On answer reveal, snap lines are drawn from each
+placed point to the nearest point on the reef boundary, with distances labelled.
+Indicator point markers also use 5 px radius.
 
 **Edge Accuracy Estimation.** All features displayed as stacked feature cards
 (same pattern as L2 and L3). Each card has a numeric input field for an estimate
@@ -267,6 +268,17 @@ number and section index, e.g. hash `{mode}-{batchNumber}:video:{section}` to
 derive a selection index) from the geo-media dataset filtered to HabitatMap=1
 and MediaType=Video. No geographic constraint relative to question locations.
 One video per section break (4 per batch).
+
+### 5.11 Hide Overlays Toggle
+
+A toggle button labelled "Hide Overlays" is placed in the left panel above the
+individual overlay checkboxes. When active, all vector overlays are hidden
+(bounding box, reef outlines, labels, annotation points, indicator points,
+leash circles, BPP markers). Only the satellite imagery raster remains visible.
+
+The toggle remembers the prior visibility state of each layer. Deactivating the
+toggle restores all layers to their previous state. The toggle state resets on
+each question load (not persisted across navigation).
 
 ## 6. State Management
 

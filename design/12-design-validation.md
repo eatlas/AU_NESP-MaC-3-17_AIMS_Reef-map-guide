@@ -89,6 +89,10 @@ The feature outlines overlay toggle that is available in training and test modes
 is disabled (hidden) during validation mode. The only visual indication of the
 target feature is the set of indicator points.
 
+The "Labels" and "Notes" overlay checkboxes in the left panel are also hidden
+during validation mode. These controls are not relevant because validation
+assesses a single feature without contextual labels or annotation.
+
 ## 4. Feature Indication
 
 ### 4.1 Indicator Points
@@ -202,11 +206,44 @@ The right panel is scrollable and contains, in order from top:
 5. Attachment radio buttons (single row: Fringing, Isolated, Oceanic, Land).
 6. DepthCat radio buttons (single row: Land, Surface, Intertidal, Very Shallow,
    Shallow, Deep).
+7. Note text input (free-text, for flagging features for secondary review).
 
 Radio buttons are preferred over dropdowns for FeatConf, TypeConf, Attachment
 and DepthCat because they require one click rather than two. All fields should
 be visible without scrolling on a standard desktop monitor, but the panel
 scrolls gracefully on smaller screens.
+
+### 6.4 Notes Field
+
+A free-text note field below DepthCat allows the validator to flag features for
+secondary review. Features with a non-empty note are indicated in the progress
+dots with an orange fill colour (distinct from the standard filled-dot colour
+for answered features). This supports a workflow where uncertain features are
+marked during a first pass and revisited later. The note is stored and exported
+as a string property `note` on the feature record.
+
+### 6.5 Interaction Time Tracking
+
+Each validation feature records cumulative active interaction time in seconds.
+A per-question timer starts when the feature is displayed and accumulates while
+the user interacts. After 3 minutes of no mouse, key, or touch events on the
+document, the timer pauses. Any subsequent interaction resumes it. Navigating
+away (Next/Prev/dot click) stops the timer for that feature.
+
+Returning to a previously visited feature resumes accumulation from its stored
+value. The 3-minute inactivity timeout is deliberately long to avoid false
+pauses when the validator consults external imagery (e.g. Google Earth) in
+another window.
+
+The accumulated time is stored per feature as an integer `timeSeconds` in
+localStorage and exported as a flat property on the feature-assessment record.
+
+### 6.6 Image Style Persistence
+
+When the validator navigates away from a feature, the current enhancement state
+(active preset and per-style variables) is saved to the feature record. On
+returning to that feature, the saved enhancement settings are restored. This
+allows each feature to retain its own tuned imagery view across revisits.
 
 ## 7. Assessment Interface Navigation
 
@@ -218,7 +255,7 @@ Navigation within a batch follows the same pattern as the test question loop:
 - Progress dots in the top bar showing completion state for all 25 features.
 - Dots are clickable for random-access navigation.
 - Filled dots indicate assessed features; ring indicates current; hollow
-  indicates unassessed.
+  indicates unassessed. Orange fill indicates features with a non-empty note.
 - The validator may skip features and return to them later.
 
 ### 7.2 Completion
@@ -303,6 +340,8 @@ part of the tab's data.
 | Batch | Batch number (1 to 40) |
 | Progress | Fraction complete (e.g. 15/25) with progress bar |
 | Action | Resume button (or View if locked) |
+| Notes | Count of features with non-empty notes (blank if zero) |
+| Time | Sum of interaction time across features, formatted as minutes |
 | Boundary p50 | 50th percentile boundary error in metres (blank if incomplete) |
 | L2 match | L2 classification agreement percentage |
 | Confidence | Combined FeatConf + TypeConf average ordinal difference |
@@ -312,10 +351,10 @@ part of the tab's data.
 Completed batches have a green background. Batches with no progress have a
 neutral background.
 
-When the tab is unlocked, the Action column shows a Resume button that
-navigates to the first unassessed feature (or last feature if the batch is
-complete). When the tab is locked, the Action column shows a View button that
-opens the batch in non-editable review mode.
+When the tab is unlocked, the Action column shows "Start" for batches with
+zero progress and "Resume" for batches with partial or complete progress.
+When the tab is locked, the Action column shows a View button that opens the
+batch in non-editable review mode.
 
 ### 8.6 Lock/Unlock Behaviour
 
@@ -509,12 +548,17 @@ feature centroid (computed client-side from the polygon in
     "batchNumber": 3,
     "featureIndex": 12,
     "ReefID": "NW-0042",
+    "RA_ID": "RA-V-03-013",
     "complete": true,
     "RB_Type_L3": "Coral Reef",
     "FeatConf": "High",
     "TypeConf": "Medium",
     "Attachment": "Fringing",
-    "DepthCat": "Very Shallow"
+    "DepthCat": "Very Shallow",
+    "note": null,
+    "timeSeconds": 87,
+    "activePreset": "s2-alltide-local",
+    "s2_alltide_local_style": "{\"blackR\":10,\"blackG\":40,...}"
   }
 }
 ```
@@ -525,12 +569,17 @@ feature centroid (computed client-side from the polygon in
 | batchNumber | integer | Batch number (1 to 40) |
 | featureIndex | integer | Position within batch (0 to 24) |
 | ReefID | string | Persistent identifier from the reef features dataset |
+| RA_ID | string | Reference area identifier for batch/feature lookup |
 | complete | boolean | Whether all fields are filled and boundary points placed |
 | RB_Type_L3 | string or null | Validator's classification |
 | FeatConf | string or null | Feature confidence level |
 | TypeConf | string or null | Type confidence level |
 | Attachment | string or null | Attachment classification |
 | DepthCat | string or null | Depth category |
+| note | string or null | Free-text note for flagging features |
+| timeSeconds | integer | Cumulative active interaction time in seconds |
+| activePreset | string or null | Last active image style preset key |
+| {key}_style | string or null | Per-preset JSON of modified style variables (only if non-default) |
 
 ### 10.4 Boundary Point Records
 
@@ -737,7 +786,11 @@ Each batch stores an array of 25 feature records:
       "TypeConf": "Medium",
       "Attachment": "Fringing",
       "DepthCat": "Very Shallow",
-      "mapState": { "center": [lon, lat], "zoom": 14, "style": "S2 All Tide" }
+      "note": null,
+      "timeSeconds": 87,
+      "mapState": { "center": [lon, lat], "zoom": 14, "style": "S2 All Tide" },
+      "activePreset": "s2-alltide-local",
+      "perStyleVars": { "s2-alltide-local": { "blackR": 10, "..." : "..." } }
     }
   ]
 }

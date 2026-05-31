@@ -141,7 +141,7 @@ class EnhancementControls {
         if (this._sliderMode === 'per-channel') {
             if (syncDiv) syncDiv.style.display = 'none';
             if (perChDiv) perChDiv.style.display = '';
-            if (bandRow) bandRow.style.display = 'none';
+            if (bandRow) bandRow.style.display = '';
             this._setSlider('enh-black-r', vars.blackR);
             this._setSlider('enh-black-g', vars.blackG);
             this._setSlider('enh-black-b', vars.blackB);
@@ -149,15 +149,11 @@ class EnhancementControls {
             this._setSlider('enh-white-g', vars.whiteG);
             this._setSlider('enh-white-b', vars.whiteB);
 
-            // BUG-01 fix: Force single band off and disable radios for per-channel presets
+            // Band isolation radios enabled in per-channel mode
             const bandRadios = document.querySelectorAll<HTMLInputElement>('input[name="enh-singleband"]');
             bandRadios.forEach((radio) => {
-                radio.disabled = true;
-                radio.checked = (parseInt(radio.value, 10) === 0);
+                radio.disabled = false;
             });
-            if (vars.singleBand !== 0) {
-                this._map.updateStyleVariables({ singleBand: 0 });
-            }
         } else {
             if (syncDiv) syncDiv.style.display = '';
             if (perChDiv) perChDiv.style.display = 'none';

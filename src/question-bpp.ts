@@ -3,16 +3,11 @@
  */
 
 const QuestionBPP: QuestionHandler = (() => {
-    let _pointFeatures: ol.Feature[] = [];
-    let _pointLayer: ol.layer.Vector | null = null;
-    let _pointSource: ol.source.Vector | null = null;
+    let _bpp: ReturnType<typeof BPPInteraction.create> | null = null;
     let _hintLayer: ol.layer.Vector | null = null;
     let _hintSource: ol.source.Vector | null = null;
-    let _leashLayer: ol.layer.Vector | null = null;
-    let _leashSource: ol.source.Vector | null = null;
     let _snapLayer: ol.layer.Vector | null = null;
     let _snapSource: ol.source.Vector | null = null;
-    let _translate: any | null = null;
     let _spawnPoints: any[] = [];
     let _targetFeature: any | null = null;
     let _savedPoints: [number, number][] | null = null;
@@ -50,34 +45,16 @@ const QuestionBPP: QuestionHandler = (() => {
 
         _targetFeature = findTargetFeature(ctx);
 
-        _pointSource = new ol.source.Vector();
-        _pointFeatures = [];
-
         // Use saved positions from restoreAnswer or from qRecord
         const savedPoints = _savedPoints || (qRecord.userAnswer?.points as [number, number][] | undefined);
 
-        for (let i = 0; i < _spawnPoints.length; i++) {
-            const sp = _spawnPoints[i];
-            const coords = savedPoints && savedPoints[i]
-                ? savedPoints[i]
-                : sp.geometry.coordinates as [number, number];
-            const feat = new ol.Feature(new ol.geom.Point(coords));
-            feat.set('_bppIdx', i);
-            _pointFeatures.push(feat);
-            _pointSource.addFeature(feat);
-        }
-
-        _pointLayer = new ol.layer.Vector({
-            source: _pointSource,
-            style: new ol.style.Style({
-                image: new ol.style.Circle({
-                    radius: 7,
-                    fill: new ol.style.Fill({ color: 'rgba(255, 0, 0, 0.8)' }),
-                    stroke: new ol.style.Stroke({ color: '#fff', width: 2 })
-                })
-            })
+        _bpp = BPPInteraction.create({
+            map,
+            spawnPoints: _spawnPoints,
+            savedPoints: savedPoints || null,
+            readonly: ctx.isReview,
+            onChanged: () => ctx.onAnswerChanged(),
         });
-        map.addLayer(_pointLayer);
 
         // Interior hint points
         if (_targetFeature) {
@@ -95,59 +72,12 @@ const QuestionBPP: QuestionHandler = (() => {
                 source: _hintSource,
                 style: new ol.style.Style({
                     image: new ol.style.Circle({
-                        radius: 3,
+                        radius: 2,
                         fill: new ol.style.Fill({ color: '#000' })
                     })
                 })
             });
             map.addLayer(_hintLayer);
-        }
-
-        // Leash circle layer
-        _leashSource = new ol.source.Vector();
-        _leashLayer = new ol.layer.Vector({
-            source: _leashSource,
-            style: new ol.style.Style({
-                stroke: new ol.style.Stroke({ color: 'rgba(255, 0, 0, 0.4)', width: 1, lineDash: [4, 4] })
-            }),
-            visible: false
-        });
-        map.addLayer(_leashLayer);
-
-        if (!ctx.isReview) {
-            _translate = new ol.interaction.Translate({
-                layers: [_pointLayer!]
-            });
-            _translate.on('translating', (evt: any) => {
-                const feat = evt.features.getArray()[0];
-                if (!feat) return;
-                const idx = feat.get('_bppIdx');
-                const sp = _spawnPoints[idx];
-                if (!sp) return;
-                const leashRad = sp.properties.LeashRad_m || 500;
-                const origin = sp.geometry.coordinates as [number, number];
-                const currentCoord = (feat.getGeometry() as ol.geom.Point).getCoordinates() as [number, number];
-                const dist = GeoUtils.haversineDistance(origin, currentCoord);
-
-                _leashSource!.clear();
-                const circle = QuestionHelpers.createCirclePolygon(origin, leashRad, 64);
-                _leashSource!.addFeature(new ol.Feature(circle));
-                _leashLayer!.setVisible(true);
-
-                if (dist > leashRad) {
-                    const bearing = Math.atan2(currentCoord[0] - origin[0], currentCoord[1] - origin[1]);
-                    const maxDeg = leashRad / 111320;
-                    const clampedLon = origin[0] + Math.sin(bearing) * maxDeg;
-                    const clampedLat = origin[1] + Math.cos(bearing) * maxDeg;
-                    (feat.getGeometry() as ol.geom.Point).setCoordinates([clampedLon, clampedLat]);
-                }
-            });
-            _translate.on('translateend', () => {
-                _leashLayer!.setVisible(false);
-                _leashSource!.clear();
-                ctx.onAnswerChanged();
-            });
-            map.addInteraction(_translate);
         }
 
         _savedPoints = null;
@@ -235,9 +165,7 @@ const QuestionBPP: QuestionHandler = (() => {
     }
 
     function saveAnswer(_ctx: QuestionContext): AnswerResult {
-        const points: [number, number][] = _pointFeatures.map(f => {
-            return (f.getGeometry() as ol.geom.Point).getCoordinates() as [number, number];
-        });
+        const points: [number, number][] = _bpp ? _bpp.getPoints() : [];
         return { userAnswer: { points }, answered: points.length > 0 };
     }
 
@@ -303,16 +231,13 @@ const QuestionBPP: QuestionHandler = (() => {
     }
 
     function cleanup(map: any): void {
-        if (_pointLayer) map.removeLayer(_pointLayer);
+        if (_bpp) _bpp.cleanup();
         if (_hintLayer) map.removeLayer(_hintLayer);
-        if (_leashLayer) map.removeLayer(_leashLayer);
         if (_snapLayer) map.removeLayer(_snapLayer);
-        if (_translate) map.removeInteraction(_translate);
-        _pointLayer = null; _pointSource = null; _pointFeatures = [];
+        _bpp = null;
         _hintLayer = null; _hintSource = null;
-        _leashLayer = null; _leashSource = null;
         _snapLayer = null; _snapSource = null;
-        _translate = null; _spawnPoints = [];
+        _spawnPoints = [];
         _targetFeature = null; _savedPoints = null;
     }
 

@@ -15,6 +15,7 @@ declare namespace ol {
         });
         updateSize(): void;
         getView(): View;
+        getLayers(): Collection<layer.BaseLayer>;
         addLayer(layer: layer.BaseLayer): void;
         removeLayer(layer: layer.BaseLayer): void;
         addInteraction(interaction: interaction.Interaction): void;
@@ -53,7 +54,10 @@ declare namespace ol {
     }
 
     namespace layer {
-        class BaseLayer {}
+        class BaseLayer {
+            setVisible(visible: boolean): void;
+            getVisible(): boolean;
+        }
 
         class WebGLTile extends BaseLayer {
             constructor(options: {
@@ -65,6 +69,7 @@ declare namespace ol {
                 };
             });
             setSource(source: source.WMTS): void;
+            setExtent(extent: number[]): void;
             updateStyleVariables(vars: Record<string, number>): void;
         }
 
@@ -74,8 +79,6 @@ declare namespace ol {
                 style: style.Style | ((feature: Feature) => style.Style);
                 visible?: boolean;
             });
-            setVisible(visible: boolean): void;
-            getVisible(): boolean;
         }
     }
 

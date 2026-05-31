@@ -444,6 +444,8 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
     transform: scale(1.4);
 }
 .top-bar .dot.filled { background: #0066cc; }
+.top-bar .dot.noted { background: #f59e0b; }
+.top-bar .dot.filled.noted { background: #f59e0b; }
 .top-bar .dot.current { border-width: 2.5px; cursor: default; }
 .top-bar .dot.current:hover { transform: none; }
 .top-bar .dot-separator {
@@ -532,6 +534,17 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
 }
 .overlay-toggles input[type="checkbox"] {
     margin-right: 4px;
+}
+
+.hide-overlays-btn {
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+}
+.hide-overlays-btn.active {
+    background: #555;
+    color: #fff;
+    border-color: #333;
 }
 
 /* Enhancement sliders in left panel */
@@ -1244,4 +1257,281 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
 }
 .video-nav .btn-primary:hover {
     background: #0055aa;
+}
+
+/* === VALIDATION LANDING PAGE === */
+.validation-landing {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+.val-tab-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px solid #ddd;
+    margin-bottom: 20px;
+    padding-bottom: 0;
+}
+.val-tabs {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+    overflow-x: auto;
+}
+.val-tab {
+    padding: 8px 16px;
+    cursor: pointer;
+    border: 1px solid #ddd;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    background: #f5f5f5;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    position: relative;
+    user-select: none;
+}
+.val-tab.active {
+    background: #fff;
+    border-bottom: 2px solid #fff;
+    margin-bottom: -2px;
+    font-weight: 600;
+}
+.val-tab-close {
+    margin-left: 8px;
+    font-size: 1.1rem;
+    color: #999;
+    cursor: pointer;
+}
+.val-tab-close:hover {
+    color: #c00;
+}
+
+.val-tab-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+}
+.val-lock-icon {
+    cursor: pointer;
+    font-size: 1.2rem;
+    user-select: none;
+}
+.val-action-btn {
+    padding: 6px 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+.val-action-btn:hover {
+    border-color: #0066cc;
+    color: #0066cc;
+}
+.val-action-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.val-tab-content {
+    padding-top: 8px;
+}
+
+.val-metadata {
+    display: flex;
+    gap: 24px;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.val-field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 4px;
+}
+.val-field input[type="text"] {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    width: 220px;
+}
+.val-field input[type="text"]:disabled {
+    background: #f5f5f5;
+    color: #666;
+}
+.val-radio-group {
+    display: flex;
+    gap: 12px;
+}
+.val-radio-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.9rem;
+    font-weight: normal;
+    color: #333;
+}
+
+.val-prompt {
+    color: #666;
+    font-style: italic;
+    margin-top: 12px;
+}
+.val-warning {
+    color: #b45309;
+    background: #fef3c7;
+    padding: 12px 16px;
+    border-radius: 4px;
+    border: 1px solid #fcd34d;
+}
+
+/* Validation batch table */
+.val-batch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+.val-batch-table th {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 2px solid #ddd;
+    font-weight: 600;
+    color: #555;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+.val-batch-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+}
+.val-batch-table tr.batch-complete {
+    background: #ecfdf5;
+}
+.val-batch-table tr:hover {
+    background: #f0f9ff;
+}
+.val-batch-table tr.batch-complete:hover {
+    background: #d1fae5;
+}
+
+.val-progress-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.val-progress-cell .batch-progress {
+    flex: 1;
+    min-width: 60px;
+}
+.val-progress-cell span {
+    font-size: 0.8rem;
+    color: #666;
+    white-space: nowrap;
+}
+
+.val-batch-action {
+    padding: 4px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+.val-batch-action:hover {
+    border-color: #0066cc;
+    color: #0066cc;
+}
+
+/* --- Validation question screen --- */
+.mode-validate .overlay-toggles label:first-child {
+    display: none;
+}
+
+.val-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.val-controls .val-instruction {
+    font-size: 0.85rem;
+    color: #444;
+    margin: 0;
+}
+.val-controls .val-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.val-controls .val-field > label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #333;
+}
+.val-controls .val-field select {
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+.val-controls .val-radio-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.val-controls .val-radio-group label {
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+.val-controls .btn-small {
+    padding: 4px 10px;
+    border: 1px solid #888;
+    border-radius: 4px;
+    background: #f5f5f5;
+    cursor: pointer;
+    font-size: 0.8rem;
+    align-self: flex-start;
+}
+.val-controls .btn-small:hover {
+    background: #e0e0e0;
+}
+.val-controls .val-note-input {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+/* Validation results */
+.validation-results .val-results-summary {
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+}
+.val-metrics-table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 20px;
+}
+.val-metrics-table th,
+.val-metrics-table td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid #eee;
+}
+.val-metrics-table th {
+    font-weight: 600;
+    color: #333;
 }

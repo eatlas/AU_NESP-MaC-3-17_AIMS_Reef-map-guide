@@ -31,6 +31,7 @@ const QUESTION_TYPE_NAMES: Record<string, string> = {
     'L3': 'Classify L3 + Confidence',
     'BPP': 'Boundary Point Placement',
     'EAE': 'Edge Accuracy Estimation',
+    'VAL': 'Validation Assessment',
 };
 
 /** Question type help text. */

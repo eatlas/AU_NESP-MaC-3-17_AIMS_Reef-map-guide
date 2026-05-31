@@ -65,8 +65,8 @@ SPAWN_START_FRAC_MIN = 0.05
 SPAWN_START_FRAC_MAX = 0.20
 SPAWN_SPACING_FRAC = 1 / NUM_SPAWN_POINTS
 SMALL_FEATURE_WIDTH_M = 200
-SMALL_OFFSET_RANGE_M = (100, 200)
-LARGE_OFFSET_RANGE_M = (200, 400)
+SMALL_OFFSET_RANGE_M = (30, 200)
+LARGE_OFFSET_RANGE_M = (60, 400)
 ANGULAR_JITTER_DEG = 30
 COAST_REJECTION_RETRIES = 2
 
@@ -581,8 +581,8 @@ def generate_spawn_points(feature_geom, ra_id, rng, coastline, bbox_geom):
             'geometry': spawn_pt,
         })
 
-    leash_rad = max(0.40 * perimeter / NUM_SPAWN_POINTS,
-                    1.05 * max_offset_used)
+    leash_rad = 1.30 * max(0.40 * perimeter / NUM_SPAWN_POINTS,
+                           1.05 * max_offset_used)
     for p in points:
         p['LeashRad_m'] = round(leash_rad, 1)
 

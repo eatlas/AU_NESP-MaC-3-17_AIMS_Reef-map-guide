@@ -22,3 +22,13 @@ BATCH_ALLOCATIONS_FILE = os.path.join(DATA_PATH, 'in', 'batch-allocations.gpkg')
 
 # ------------ Data versions ------------
 AUS_FEATURES_VERSION = 'v0-9'
+
+# ------------ WMTS layers ------------
+# Mapping from application layer keys to WMTS server layer names.
+# Used by 05-fetch-layer-extents.py to look up bounding boxes.
+WMTS_CAPABILITIES_URL = 'https://maps.eatlas.org.au/maps/gwc/service/wmts?request=GetCapabilities'
+WMTS_LAYERS = {
+    's2-alltide': 'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_p15-trueColour_v2',
+    's2-lowtide': 'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-trueColour',
+    's2-infrared': 'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-nearInfraredFalseColour',
+}

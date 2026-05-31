@@ -52,7 +52,11 @@ const App = (() => {
             case 'pool': {
                 // #/pool/{mode}
                 const mode = route.params[0] || 'tutorial';
-                renderPool(mode);
+                if (mode === 'validate') {
+                    renderValidationLanding();
+                } else {
+                    renderPool(mode);
+                }
                 break;
             }
             case 'q': {
@@ -281,6 +285,7 @@ const App = (() => {
                     score: 0,
                     answered: false,
                 }));
+                syncValidationAnswered(block);
                 AppState.saveBlock(block);
                 renderQuestionWithBlock(mode, batch, index, isReview, block);
             }).catch(() => {
@@ -289,7 +294,28 @@ const App = (() => {
             return;
         }
 
+        syncValidationAnswered(block);
         renderQuestionWithBlock(mode, batch, index, isReview, block);
+    }
+
+    /** Sync answered state from ValidationState into block questions (validate mode only). */
+    function syncValidationAnswered(block: BlockRecord): void {
+        if (block.mode !== 'validate') return;
+        const valStore = ValidationState.load();
+        const valTab = ValidationState.getActiveTab(valStore);
+        const batchRecords = valTab.batches[block.batch];
+        if (!batchRecords) return;
+        let changed = false;
+        for (let i = 0; i < block.questions.length && i < batchRecords.length; i++) {
+            const valAnswered = batchRecords[i].answered;
+            if (block.questions[i].answered !== valAnswered) {
+                block.questions[i].answered = valAnswered;
+                changed = true;
+            }
+        }
+        if (changed) {
+            AppState.saveBlock(block);
+        }
     }
 
     function renderQuestionWithBlock(mode: string, batch: number, index: number, isReview: boolean, block: BlockRecord): void {
@@ -336,12 +362,33 @@ const App = (() => {
             mapViewer.applyPreset(block.enhancementState.activePreset);
         }
 
+        // In validation mode, restore per-feature style settings if stored
+        if (mode === 'validate') {
+            const valStore = ValidationState.load();
+            const valTab = ValidationState.getActiveTab(valStore);
+            const valRec = ValidationState.getFeatureRecord(valTab, batch, index);
+            if (valRec && valRec.perStyleVars) {
+                mapViewer.setMapState({
+                    activePreset: valRec.activePreset || undefined,
+                    perStyleVars: valRec.perStyleVars as unknown as Record<string, StyleVars>
+                });
+            } else if (valRec && valRec.activePreset) {
+                mapViewer.applyPreset(valRec.activePreset);
+            }
+        }
+
+        // Sync image style radio button to match the actual map preset
+        const actualPreset = mapViewer.getActivePreset();
+        const styleRadios = document.querySelectorAll<HTMLInputElement>('input[name="img-style"]');
+        styleRadios.forEach((radio) => {
+            radio.checked = (radio.value === actualPreset);
+        });
+
         // Initialise enhancement controls
         const enhContainer = document.getElementById('enhancement-container')!;
         enhancementControls = new EnhancementControls(enhContainer, mapViewer);
 
         // Wire style radio buttons
-        const styleRadios = document.querySelectorAll<HTMLInputElement>('input[name="img-style"]');
         styleRadios.forEach((radio) => {
             radio.addEventListener('change', function () {
                 mapViewer!.applyPreset(this.value);
@@ -353,11 +400,33 @@ const App = (() => {
         document.getElementById('toggle-reefs')!.addEventListener('change', function () {
             mapViewer!.setOverlayVisible('reefs', (this as HTMLInputElement).checked);
         });
-        document.getElementById('toggle-labels')!.addEventListener('change', function () {
-            mapViewer!.setOverlayVisible('labels', (this as HTMLInputElement).checked);
-        });
-        document.getElementById('toggle-notes')!.addEventListener('change', function () {
-            mapViewer!.setOverlayVisible('annotations', (this as HTMLInputElement).checked);
+        const toggleLabels = document.getElementById('toggle-labels');
+        if (toggleLabels) {
+            toggleLabels.addEventListener('change', function () {
+                mapViewer!.setOverlayVisible('labels', (this as HTMLInputElement).checked);
+            });
+        }
+        const toggleNotes = document.getElementById('toggle-notes');
+        if (toggleNotes) {
+            toggleNotes.addEventListener('change', function () {
+                mapViewer!.setOverlayVisible('annotations', (this as HTMLInputElement).checked);
+            });
+        }
+
+        // Wire hide overlays toggle
+        let overlaysSaved: Record<number, boolean> | null = null;
+        const hideOverlaysBtn = document.getElementById('hide-overlays-btn')!;
+        hideOverlaysBtn.addEventListener('click', () => {
+            if (overlaysSaved === null) {
+                overlaysSaved = mapViewer!.hideAllOverlays();
+                hideOverlaysBtn.textContent = 'Show Overlays';
+                hideOverlaysBtn.classList.add('active');
+            } else {
+                mapViewer!.restoreOverlays(overlaysSaved);
+                overlaysSaved = null;
+                hideOverlaysBtn.textContent = 'Hide Overlays';
+                hideOverlaysBtn.classList.remove('active');
+            }
         });
 
         // Wire home button
@@ -432,6 +501,7 @@ const App = (() => {
                         'L3': 'Classify L3 + Conf',
                         'BPP': 'Boundary Placement',
                         'EAE': 'Edge Accuracy',
+                        'VAL': 'Validation Assessment',
                     };
                     const typeEl = document.querySelector('.question-type');
                     if (typeEl) {
@@ -443,6 +513,11 @@ const App = (() => {
                     // Render question controls via Questions module
                     const answerFeatures = features.features || [];
                     Questions.render(mapViewer!, block, index, mode, answerFeatures, isReview);
+
+                    // Start interaction timer for validation mode
+                    if (mode === 'validate') {
+                        ValidationTimer.start(block.batch, index);
+                    }
                 }
             }
         }).catch(err => {
@@ -555,6 +630,24 @@ const App = (() => {
             });
         }
 
+        // Wire finish validate button
+        const finishValidateBtn = document.getElementById('nav-finish-validate');
+        if (finishValidateBtn) {
+            finishValidateBtn.addEventListener('click', () => {
+                const answered = block.questions.filter(q => q.answered).length;
+                const total = block.questions.length;
+                if (answered < total) {
+                    if (!confirm(`You have answered ${answered} of ${total} features. Finish anyway?`)) {
+                        return;
+                    }
+                }
+                saveCurrentState(sessionKey, index, block);
+                AppState.completeBlock(sessionKey);
+                AppState.saveBlock(block);
+                navigate('#/results/' + base);
+            });
+        }
+
         // Wire results button (review mode)
         const resultsBtn = document.getElementById('nav-results');
         if (resultsBtn) {
@@ -591,6 +684,20 @@ const App = (() => {
         let dotsHtml = '';
         let currentSection = '';
         let sectionBoundaryCount = 0;
+
+        // For validation mode, load note state for dot colouring
+        let valNotes: Record<number, boolean> = {};
+        if (block.mode === 'validate') {
+            const valStore = ValidationState.load();
+            const valTab = ValidationState.getActiveTab(valStore);
+            const batchRecords = valTab.batches[block.batch];
+            if (batchRecords) {
+                for (let i = 0; i < batchRecords.length; i++) {
+                    if (batchRecords[i].note) valNotes[i] = true;
+                }
+            }
+        }
+
         for (let d = 0; d < Math.max(totalQ, index + 1); d++) {
             const qType = block.questions[d]?.questionType || '';
             if (qType !== currentSection && d > 0) {
@@ -605,6 +712,7 @@ const App = (() => {
             let dotClass = 'dot';
             if (d === index) dotClass += ' current';
             else if (block.questions && block.questions[d] && block.questions[d].answered) dotClass += ' filled';
+            if (valNotes[d]) dotClass += ' noted';
             dotsHtml += `<span class="${dotClass}" data-index="${d}"></span>`;
         }
 
@@ -621,8 +729,13 @@ const App = (() => {
         const posInSection = sectionStart + 1;
 
         // Mode label
-        const modeLabel = block.mode.charAt(0).toUpperCase() + block.mode.slice(1) +
-            ' \u00B7 ' + block.difficulty;
+        let modeLabel: string;
+        if (block.mode === 'validate') {
+            modeLabel = 'Validate \u00B7 Batch ' + block.batch;
+        } else {
+            modeLabel = block.mode.charAt(0).toUpperCase() + block.mode.slice(1) +
+                ' \u00B7 ' + block.difficulty;
+        }
 
         // Bottom panel: question controls rendered by Questions module, nav buttons built here
         let navHtml = '<div class="nav-buttons">';
@@ -638,6 +751,16 @@ const App = (() => {
                     navHtml += '<button id="nav-next" class="btn-primary" style="display:none;margin-left:auto">Next Question</button>';
                 } else {
                     navHtml += '<button id="nav-finish-tutorial" class="btn-primary" style="display:none;margin-left:auto">Finish</button>';
+                }
+            } else if (block.mode === 'validate') {
+                const answeredCount = block.questions.filter(q => q.answered).length;
+                if (index < totalQ - 1) {
+                    navHtml += '<button id="nav-next">Next</button>';
+                    navHtml += '<button id="nav-finish-validate" class="btn-finish-deemph">Finish Batch</button>';
+                    navHtml += `<span class="answered-count">${answeredCount}/${totalQ} answered</span>`;
+                } else {
+                    navHtml += '<button id="nav-finish-validate" class="btn-primary">Finish Batch</button>';
+                    navHtml += `<span class="answered-count">${answeredCount}/${totalQ} answered</span>`;
                 }
             } else {
                 if (block.mode === 'test') {
@@ -657,7 +780,9 @@ const App = (() => {
         }
         navHtml += '</div>';
 
-        return '<div class="question-screen">' +
+        const modeClass = block.mode === 'validate' ? ' mode-validate' : '';
+
+        return '<div class="question-screen' + modeClass + '">' +
             // Top bar
             '<div class="top-bar">' +
             '<button class="home-btn" id="nav-home" title="Back to home">\u2302</button>' +
@@ -675,10 +800,11 @@ const App = (() => {
             '<div class="panel-section-title">Image Style</div>' +
             `<div class="style-list">${styleListHtml}</div>` +
             '<div class="panel-section-title" style="margin-top:10px">Overlays</div>' +
+            '<button class="btn-small hide-overlays-btn" id="hide-overlays-btn">Hide Overlays</button>' +
             '<div class="overlay-toggles">' +
             '<label><input type="checkbox" id="toggle-reefs"> Outlines</label>' +
-            '<label><input type="checkbox" id="toggle-labels"> Labels</label>' +
-            '<label><input type="checkbox" id="toggle-notes"> Notes</label>' +
+            (block.mode !== 'validate' ? '<label><input type="checkbox" id="toggle-labels"> Labels</label>' : '') +
+            (block.mode !== 'validate' ? '<label><input type="checkbox" id="toggle-notes"> Notes</label>' : '') +
             '</div>' +
             '<div class="panel-section-title" style="margin-top:10px">Enhancement</div>' +
             '<div id="enhancement-container"></div>' +
@@ -705,6 +831,9 @@ const App = (() => {
     }
 
     function saveCurrentState(sessionKey: string, index: number, block?: BlockRecord): void {
+        // Stop validation timer before saving (persists accumulated time)
+        ValidationTimer.stop();
+
         // Save question answer via Questions module (updates in-memory block)
         Questions.finalise();
 
@@ -729,6 +858,19 @@ const App = (() => {
             targetBlock.lastAccessed = Date.now();
             AppState.saveBlock(targetBlock);
         }
+
+        // Flush ValidationState for validate mode (persist style settings per feature)
+        if (targetBlock && targetBlock.mode === 'validate') {
+            const valStore = ValidationState.load();
+            const valTab = ValidationState.getActiveTab(valStore);
+            const rec = ValidationState.getFeatureRecord(valTab, targetBlock.batch, index);
+            if (rec) {
+                rec.activePreset = mapState.activePreset;
+                rec.perStyleVars = mapState.perStyleVars as unknown as Record<string, Record<string, number>>;
+                ValidationState.setFeatureRecord(valTab, targetBlock.batch, index, rec);
+            }
+            ValidationState.save(valStore);
+        }
     }
 
     // === RESULTS SCREEN ===
@@ -738,6 +880,11 @@ const App = (() => {
         const block = AppState.getBlock(sessionKey);
         if (!block) {
             navigate('#/');
+            return;
+        }
+
+        if (mode === 'validate') {
+            renderValidationResults(block, batch);
             return;
         }
 
@@ -832,6 +979,59 @@ const App = (() => {
             `<button onclick="App.copySummary('${sessionKey}')">Copy Summary</button>` +
             '</div>' +
             '</div>';
+    }
+
+    function renderValidationResults(block: BlockRecord, batch: number): void {
+        const total = block.questions ? block.questions.length : 0;
+        let answered = 0;
+        for (let i = 0; i < total; i++) {
+            if (block.questions[i] && block.questions[i].answered) answered++;
+        }
+
+        const app = document.getElementById('app')!;
+        app.innerHTML =
+            '<div class="configure-hero">' +
+            '<div class="configure-hero-content">' +
+            '<h2>Batch Complete</h2>' +
+            `<p>Validate \u00B7 Batch ${batch}</p>` +
+            '</div>' +
+            '</div>' +
+            '<div class="results-page validation-results">' +
+            `<p class="val-results-summary">${answered} of ${total} features assessed.</p>` +
+            '<div class="val-results-metrics" id="val-results-metrics"></div>' +
+            '<div class="results-actions">' +
+            `<button class="btn-primary" onclick="App.navigate('#/pool/validate')">Back to Batches</button>` +
+            '</div>' +
+            '</div>';
+
+        // Compute and display metrics if ValidationMetrics is available
+        if (typeof ValidationMetrics !== 'undefined') {
+            const valStore = ValidationState.load();
+            const activeTab = ValidationState.getActiveTab(valStore);
+            const metrics = ValidationMetrics.computeBatchMetrics(activeTab, batch);
+            const metricsEl = document.getElementById('val-results-metrics');
+            if (metricsEl && metrics) {
+                let html = '<table class="val-metrics-table">';
+                html += '<tr><th>Metric</th><th>Value</th></tr>';
+                if (metrics.boundaryP50 != null) {
+                    html += `<tr><td>Boundary p50</td><td>${Math.round(metrics.boundaryP50)} m</td></tr>`;
+                }
+                if (metrics.l2Match != null) {
+                    html += `<tr><td>L2 Match</td><td>${Math.round(metrics.l2Match * 100)}%</td></tr>`;
+                }
+                if (metrics.confidenceMeanDiff != null) {
+                    html += `<tr><td>Confidence (mean diff)</td><td>${metrics.confidenceMeanDiff.toFixed(2)}</td></tr>`;
+                }
+                if (metrics.attachmentMatch != null) {
+                    html += `<tr><td>Attachment Match</td><td>${Math.round(metrics.attachmentMatch * 100)}%</td></tr>`;
+                }
+                if (metrics.depthCatMeanDiff != null) {
+                    html += `<tr><td>Depth Category (mean diff)</td><td>${metrics.depthCatMeanDiff.toFixed(2)}</td></tr>`;
+                }
+                html += '</table>';
+                metricsEl.innerHTML = html;
+            }
+        }
     }
 
     // === REVIEW SCREEN ===
@@ -1306,6 +1506,9 @@ const App = (() => {
     // === INIT ===
 
     function init(): void {
+        // Load per-layer extents for WMTS bounds checking
+        MapViewer.loadLayerExtents();
+
         // Cache the static landing page HTML so it can be restored
         // after navigating away. The source of truth is src/index.html.
         const app = document.getElementById('app')!;

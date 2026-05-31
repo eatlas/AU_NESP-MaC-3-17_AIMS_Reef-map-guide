@@ -137,22 +137,62 @@ const GeoUtils = (() => {
     }
 
     /**
+     * Simple seeded PRNG (xorshift32) from a string seed.
+     * Returns a function that produces values in [0, 1).
+     */
+    function seededRandom(seed: string): () => number {
+        // Hash the string into a 32-bit integer
+        let h = 0;
+        for (let i = 0; i < seed.length; i++) {
+            h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+        }
+        // Ensure non-zero state
+        let state = h === 0 ? 1 : h;
+        return function () {
+            state ^= state << 13;
+            state ^= state >>> 17;
+            state ^= state << 5;
+            return (state >>> 0) / 4294967296;
+        };
+    }
+
+    /**
+     * Options for randomPointsInPolygon.
+     */
+    interface RandomPointsOptions {
+        maxAttempts?: number;  // default 1000
+        seed?: string;        // if provided, use seeded PRNG
+    }
+
+    /**
      * Generate random points inside a polygon via rejection sampling.
      * @param geometry GeoJSON geometry (Polygon or MultiPolygon)
      * @param count Number of points to generate
-     * @param maxAttempts Maximum rejection sampling attempts
+     * @param optionsOrMaxAttempts Options object or legacy maxAttempts number
      */
     function randomPointsInPolygon(
         geometry: any,
         count: number,
-        maxAttempts: number = 1000
+        optionsOrMaxAttempts?: number | RandomPointsOptions
     ): [number, number][] {
+        let maxAttempts = 1000;
+        let rng: () => number = Math.random;
+
+        if (typeof optionsOrMaxAttempts === 'number') {
+            maxAttempts = optionsOrMaxAttempts;
+        } else if (optionsOrMaxAttempts) {
+            maxAttempts = optionsOrMaxAttempts.maxAttempts ?? 1000;
+            if (optionsOrMaxAttempts.seed) {
+                rng = seededRandom(optionsOrMaxAttempts.seed);
+            }
+        }
+
         const bbox = geometryBbox(geometry);
         const points: [number, number][] = [];
         let attempts = 0;
         while (points.length < count && attempts < maxAttempts) {
-            const lon = bbox[0] + Math.random() * (bbox[2] - bbox[0]);
-            const lat = bbox[1] + Math.random() * (bbox[3] - bbox[1]);
+            const lon = bbox[0] + rng() * (bbox[2] - bbox[0]);
+            const lat = bbox[1] + rng() * (bbox[3] - bbox[1]);
             const pt: [number, number] = [lon, lat];
             if (pointInGeoJsonGeometry(pt, geometry)) {
                 points.push(pt);
@@ -182,6 +222,73 @@ const GeoUtils = (() => {
         return [minX, minY, maxX, maxY];
     }
 
+    /**
+     * Compute the centroid of a polygon ring using the signed-area formula.
+     * Returns [lon, lat]. If the ring is degenerate, returns the mean of vertices.
+     */
+    function ringCentroid(ring: [number, number][]): [number, number] {
+        const n = ring.length;
+        if (n < 3) {
+            // Degenerate: return mean
+            let sx = 0, sy = 0;
+            for (const p of ring) { sx += p[0]; sy += p[1]; }
+            return [sx / n, sy / n];
+        }
+        let area = 0, cx = 0, cy = 0;
+        for (let i = 0, j = n - 1; i < n; j = i++) {
+            const xi = ring[i][0], yi = ring[i][1];
+            const xj = ring[j][0], yj = ring[j][1];
+            const cross = xi * yj - xj * yi;
+            area += cross;
+            cx += (xi + xj) * cross;
+            cy += (yi + yj) * cross;
+        }
+        if (Math.abs(area) < 1e-12) {
+            // Near-zero area: fall back to mean
+            let sx = 0, sy = 0;
+            for (const p of ring) { sx += p[0]; sy += p[1]; }
+            return [sx / n, sy / n];
+        }
+        area *= 0.5;
+        cx /= (6 * area);
+        cy /= (6 * area);
+        return [cx, cy];
+    }
+
+    /**
+     * Compute the centroid of a GeoJSON Polygon or MultiPolygon geometry.
+     * For MultiPolygon, returns the area-weighted centroid across all parts.
+     * Returns [lon, lat] or null if geometry is invalid.
+     */
+    function polygonCentroid(geometry: any): [number, number] | null {
+        if (!geometry || !geometry.coordinates) return null;
+        if (geometry.type === 'Polygon') {
+            const ring = geometry.coordinates[0];
+            if (!ring || ring.length < 3) return null;
+            return ringCentroid(ring);
+        }
+        if (geometry.type === 'MultiPolygon') {
+            let totalArea = 0, wx = 0, wy = 0;
+            for (const poly of geometry.coordinates) {
+                const ring = poly[0];
+                if (!ring || ring.length < 3) continue;
+                // Compute signed area for weighting
+                let area = 0;
+                for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+                    area += ring[i][0] * ring[j][1] - ring[j][0] * ring[i][1];
+                }
+                area = Math.abs(area) * 0.5;
+                const c = ringCentroid(ring);
+                wx += c[0] * area;
+                wy += c[1] * area;
+                totalArea += area;
+            }
+            if (totalArea < 1e-12) return null;
+            return [wx / totalArea, wy / totalArea];
+        }
+        return null;
+    }
+
     return {
         haversineDistance,
         pointInPolygon,
@@ -191,5 +298,6 @@ const GeoUtils = (() => {
         nearestPointOnPolygonBoundary,
         randomPointsInPolygon,
         geometryBbox,
+        polygonCentroid,
     };
 })();

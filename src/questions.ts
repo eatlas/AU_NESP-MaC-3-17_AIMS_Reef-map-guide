@@ -65,6 +65,34 @@ const Questions = (() => {
         qRecord.userAnswer = result.userAnswer;
         qRecord.answered = result.answered;
         updateNextButtonState();
+        updateCurrentDot();
+    }
+
+    /** Update the current question's progress dot classes to reflect answered/noted state. */
+    function updateCurrentDot(): void {
+        if (!_ctx) return;
+        const dot = document.querySelector(`.progress-dots .dot[data-index="${_ctx.questionIndex}"]`) as HTMLElement | null;
+        if (!dot) return;
+
+        // Update filled state
+        const qRecord = _ctx.block.questions[_ctx.questionIndex];
+        if (qRecord && qRecord.answered) {
+            dot.classList.add('filled');
+        } else {
+            dot.classList.remove('filled');
+        }
+
+        // Update noted state (validation mode)
+        if (_ctx.block.mode === 'validate') {
+            const valStore = ValidationState.load();
+            const valTab = ValidationState.getActiveTab(valStore);
+            const rec = ValidationState.getFeatureRecord(valTab, _ctx.block.batch, _ctx.questionIndex);
+            if (rec && rec.note) {
+                dot.classList.add('noted');
+            } else {
+                dot.classList.remove('noted');
+            }
+        }
     }
 
     function cleanup(): void {

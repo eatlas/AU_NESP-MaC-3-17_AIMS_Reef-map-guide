@@ -74,9 +74,11 @@ class MapViewer {
 
     private static IMAGERY_EXTENT: [number, number, number, number] = [105, -32, 165, -7];
 
-    private static createWmtsSource(layerName: string): ol.source.WMTS {
+    /** Per-layer extents loaded from layer-extents.json. Falls back to IMAGERY_EXTENT. */
+    private static _layerExtents: Record<string, [number, number, number, number]> = {};
+
+    private static createWmtsSource(layerName: string, appKey: string): ol.source.WMTS {
         const resolutions = MapViewer.resolutions;
-        const imgExtent = MapViewer.IMAGERY_EXTENT;
         return new ol.source.WMTS({
             url: 'https://maps.eatlas.org.au/maps/gwc/service/wmts',
             layer: layerName,
@@ -87,6 +89,7 @@ class MapViewer {
             style: 'raster',
             crossOrigin: 'anonymous',
             tileLoadFunction: (imageTile: ol.ImageTile, src: string) => {
+                const imgExtent = MapViewer._layerExtents[appKey] || MapViewer.IMAGERY_EXTENT;
                 const tileCoord = imageTile.getTileCoord();
                 const z = tileCoord[0];
                 const x = tileCoord[1];
@@ -110,11 +113,11 @@ class MapViewer {
 
     private static wmtsSources: Record<string, ol.source.WMTS> = {
         's2-alltide': MapViewer.createWmtsSource(
-            'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_p15-trueColour_v2'),
+            'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_p15-trueColour_v2', 's2-alltide'),
         's2-lowtide': MapViewer.createWmtsSource(
-            'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-trueColour'),
+            'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-trueColour', 's2-lowtide'),
         's2-infrared': MapViewer.createWmtsSource(
-            'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-nearInfraredFalseColour')
+            'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-nearInfraredFalseColour', 's2-infrared')
     };
 
     // === IMAGE STYLE PRESETS ===
@@ -154,15 +157,28 @@ class MapViewer {
         }
     };
 
+    /** Load per-layer extents from the data file. Call once at app startup. */
+    static loadLayerExtents(): void {
+        fetch('data/layer-extents.json')
+            .then(resp => { if (resp.ok) return resp.json(); throw new Error('not found'); })
+            .then((data: Record<string, [number, number, number, number]>) => {
+                MapViewer._layerExtents = data;
+            })
+            .catch(() => {
+                // File missing or unparseable; fall back to IMAGERY_EXTENT
+            });
+    }
+
+    /** Get the extent for a given base layer key, falling back to IMAGERY_EXTENT. */
+    private static getLayerExtent(baseLayer: string): [number, number, number, number] {
+        return MapViewer._layerExtents[baseLayer] || MapViewer.IMAGERY_EXTENT;
+    }
+
     // === WEBGL STYLE EXPRESSION ===
 
-    private static buildChannelExpr(bandNum: number, blackVar: string, whiteVar: string): any[] {
-        const input = ['*', 255, ['case',
-            ['==', ['var', 'singleBand'], 1], ['band', 1],
-            ['==', ['var', 'singleBand'], 2], ['band', 2],
-            ['==', ['var', 'singleBand'], 3], ['band', 3],
-            ['band', bandNum]
-        ]];
+    /** Enhance a single band with its black/white point and gamma. */
+    private static enhanceBand(bandNum: number, blackVar: string, whiteVar: string): any[] {
+        const input = ['*', 255, ['band', bandNum]];
         return [
             '*', 255,
             ['^',
@@ -175,6 +191,21 @@ class MapViewer {
                 ],
                 ['/', 1, ['var', 'gamma']]
             ]
+        ];
+    }
+
+    /**
+     * Build the output expression for one colour channel.
+     * When singleBand == 0: output the enhanced value for that channel's own band.
+     * When singleBand == 1/2/3: output the enhanced value for the selected band
+     * (using that band's own black/white points) on all three channels (greyscale).
+     */
+    private static buildChannelExpr(bandNum: number, blackVar: string, whiteVar: string): any[] {
+        return ['case',
+            ['==', ['var', 'singleBand'], 1], MapViewer.enhanceBand(1, 'blackR', 'whiteR'),
+            ['==', ['var', 'singleBand'], 2], MapViewer.enhanceBand(2, 'blackG', 'whiteG'),
+            ['==', ['var', 'singleBand'], 3], MapViewer.enhanceBand(3, 'blackB', 'whiteB'),
+            MapViewer.enhanceBand(bandNum, blackVar, whiteVar)
         ];
     }
 
@@ -232,8 +263,7 @@ class MapViewer {
     }
 
     private static bboxStyle = new ol.style.Style({
-        stroke: new ol.style.Stroke({ color: 'rgba(0, 102, 204, 0.8)', width: 2, lineDash: [6, 4] }),
-        fill: new ol.style.Fill({ color: 'rgba(0, 102, 204, 0.04)' })
+        stroke: new ol.style.Stroke({ color: 'rgba(0, 102, 204, 0.8)', width: 2, lineDash: [6, 4] })
     });
 
     // === CONSTRUCTOR ===
@@ -251,7 +281,7 @@ class MapViewer {
 
         this._enhancedLayer = new ol.layer.WebGLTile({
             source: MapViewer.wmtsSources['s2-alltide'],
-            extent: MapViewer.IMAGERY_EXTENT,
+            extent: MapViewer.getLayerExtent('s2-alltide'),
             style: {
                 variables: { ...this._currentVars } as unknown as Record<string, number>,
                 color: MapViewer.colorExpr
@@ -334,6 +364,7 @@ class MapViewer {
         // Restore the target style's stored vars
         this._currentVars = { ...this._perStyleVars[presetKey] };
         this._enhancedLayer.setSource(MapViewer.wmtsSources[preset.baseLayer]);
+        this._enhancedLayer.setExtent(MapViewer.getLayerExtent(preset.baseLayer));
         this._enhancedLayer.updateStyleVariables(this._currentVars as unknown as Record<string, number>);
     }
 
@@ -411,7 +442,13 @@ class MapViewer {
 
     setMapState(state: Partial<MapState>): void {
         if (state.perStyleVars) {
-            this._perStyleVars = JSON.parse(JSON.stringify(state.perStyleVars));
+            // Merge into existing defaults rather than replacing, so presets
+            // not present in the imported state retain their default values.
+            for (const key of Object.keys(state.perStyleVars)) {
+                if (Object.prototype.hasOwnProperty.call(this._perStyleVars, key)) {
+                    this._perStyleVars[key] = { ...state.perStyleVars[key] };
+                }
+            }
         }
         if (state.center) this._view.setCenter(state.center);
         if (state.zoom) this._view.setZoom(state.zoom);
@@ -421,6 +458,29 @@ class MapViewer {
 
     updateSize(): void {
         this._map.updateSize();
+    }
+
+    /** Hide all vector overlays (everything except the raster imagery layer).
+     *  Returns a snapshot of prior visibility states for restoration. */
+    hideAllOverlays(): Record<number, boolean> {
+        const layers = this._map.getLayers().getArray();
+        const saved: Record<number, boolean> = {};
+        for (let i = 1; i < layers.length; i++) {
+            saved[i] = layers[i].getVisible();
+            layers[i].setVisible(false);
+        }
+        return saved;
+    }
+
+    /** Restore overlay visibility from a snapshot produced by hideAllOverlays(). */
+    restoreOverlays(saved: Record<number, boolean>): void {
+        const layers = this._map.getLayers().getArray();
+        for (const key of Object.keys(saved)) {
+            const i = Number(key);
+            if (i < layers.length) {
+                layers[i].setVisible(saved[i]);
+            }
+        }
     }
 
     getMap(): ol.Map {

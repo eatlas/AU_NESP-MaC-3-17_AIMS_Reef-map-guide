@@ -413,6 +413,20 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
     background: #eee;
     color: #0066cc;
 }
+.top-bar .pool-back-btn {
+    background: none;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    line-height: 1;
+    padding: 3px 8px;
+    color: #555;
+}
+.top-bar .pool-back-btn:hover {
+    background: #eee;
+    color: #0066cc;
+}
 .top-bar .mode-label {
     font-weight: 600;
     font-size: 0.85rem;
@@ -647,6 +661,19 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
     overflow-y: auto;
     background: #fafafa;
     border-left: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+}
+.right-panel #question-content {
+    flex: 1;
+}
+.right-panel .question-meta {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #eee;
+    font-size: 0.7rem;
+    color: #999;
+    word-break: break-all;
 }
 .right-panel .question-header {
     display: flex;

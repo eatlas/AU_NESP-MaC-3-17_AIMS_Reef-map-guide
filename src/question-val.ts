@@ -121,6 +121,7 @@ const QuestionVAL: QuestionHandler = (() => {
                 spawnPoints: _spawnPoints,
                 savedPoints: savedPoints || null,
                 readonly,
+                disableLeash: true,
                 onChanged: () => ctx.onAnswerChanged(),
             });
         }

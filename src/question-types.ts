@@ -53,6 +53,12 @@ const QUESTION_TYPE_HELP: Record<string, string> = {
         'The digitised edge should be within the inner and outer plausible edge. If not, the edge accuracy is ' +
         'the distance from the worst digitisation edge and the best estimate for the true edge of the feature. ' +
         'Within 50% of reference = 1, within 100% = 0.5.',
+    'VAL': 'Adjust the image styles to see the feature as clearly as possible. ' +
+        'The black dots help to indicate which feature is being assessed. ' +
+        'If it is not clear, use the \u2018Show Extra Points\u2019 button to better understand the existing reef extent. ' +
+        'Drag the four red dots to align with the best estimate of the feature boundary. ' +
+        'Use any and all additional suitable image sources (Google Earth, Queensland Globe) to improve the classification assessment. ' +
+        'Record notes about features to come back to. Reefs with notes will show up in the navigation to make it easy to find them again.',
 };
 
 /**

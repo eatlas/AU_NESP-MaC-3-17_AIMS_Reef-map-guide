@@ -105,8 +105,10 @@ Four zones arranged as left panel, centre column (map + bottom bar), and right
 panel.
 
 **Top bar.** Spans the full width. Contains: home button (returns to landing
-page), mode and batch label, current question type name and region, overall
-position (e.g. Q 12 of 25), progress dots. Progress dots are grouped by section
+page), pool back button (labelled with the pool name, e.g. "← Tutorial" or
+"← Validation", navigates to `#/pool/{mode}`), mode and batch label, current
+question type name and region, overall position (e.g. Q 12 of 25), progress
+dots. Progress dots are grouped by section
 (one group per question type, derived from the batch's question list).
 Each dot is clickable and navigates directly to that question index. Dots are
 filled (answered), ring (current) or hollow (unanswered). Clicking any dot
@@ -150,6 +152,10 @@ vertically when content exceeds the viewport height. For multi-feature
 question types (L2, L3) all features are displayed simultaneously as
 stacked cards rather than behind a feature switcher, so the user can see
 and answer every feature without navigating away from the current view.
+
+At the bottom of the right panel, a small muted text block displays the
+reference area ID (RA_ID) and primary reef ID (ReefID) for the current
+question. This aids debugging and cross-referencing with the source data.
 
 ### 5.4 Question Type Controls (Right Panel)
 

@@ -11,6 +11,8 @@ const BPPInteraction = (() => {
         spawnPoints: any[];           // [{geometry:{coordinates}, properties:{LeashRad_m}}]
         savedPoints: [number, number][] | null;
         readonly: boolean;
+        /** When true, leash is not enforced; only a small origin marker is shown. */
+        disableLeash?: boolean;
         onChanged: () => void;
     }
 
@@ -24,7 +26,7 @@ const BPPInteraction = (() => {
     }
 
     function create(config: BPPConfig): BPPState {
-        const { map, spawnPoints, savedPoints, readonly, onChanged } = config;
+        const { map, spawnPoints, savedPoints, readonly, disableLeash, onChanged } = config;
 
         const pointSource = new ol.source.Vector();
         const pointFeatures: ol.Feature[] = [];
@@ -80,11 +82,18 @@ const BPPInteraction = (() => {
                 const dist = GeoUtils.haversineDistance(origin, currentCoord);
 
                 leashSource.clear();
-                const circle = QuestionHelpers.createCirclePolygon(origin, leashRad, 64);
-                leashSource.addFeature(new ol.Feature(circle));
+
+                if (disableLeash) {
+                    // Show a small origin marker (15m radius) as visual reference only
+                    const marker = QuestionHelpers.createCirclePolygon(origin, 15, 32);
+                    leashSource.addFeature(new ol.Feature(marker));
+                } else {
+                    const circle = QuestionHelpers.createCirclePolygon(origin, leashRad, 64);
+                    leashSource.addFeature(new ol.Feature(circle));
+                }
                 leashLayer.setVisible(true);
 
-                if (dist > leashRad) {
+                if (!disableLeash && dist > leashRad) {
                     const bearing = Math.atan2(currentCoord[0] - origin[0], currentCoord[1] - origin[1]);
                     const maxDeg = leashRad / 111320;
                     const clampedLon = origin[0] + Math.sin(bearing) * maxDeg;

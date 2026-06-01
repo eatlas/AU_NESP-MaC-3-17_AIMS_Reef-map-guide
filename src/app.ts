@@ -220,8 +220,13 @@ const App = (() => {
             const total = b.questions.length;
             let answered = 0;
             if (block && block.questions) {
+                // Only count answers for questions still in the current batch
+                const batchRAIDs = new Set(b.questions.map(q => q.RA_ID));
                 for (let i = 0; i < block.questions.length; i++) {
-                    if (block.questions[i] && block.questions[i].answered) answered++;
+                    if (block.questions[i] && block.questions[i].answered &&
+                        batchRAIDs.has(block.questions[i].locationId)) {
+                        answered++;
+                    }
                 }
             }
             const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
@@ -263,39 +268,152 @@ const App = (() => {
         let block = AppState.getBlock(key);
 
         const app = document.getElementById('app')!;
+        app.innerHTML = '<div class="loading">Loading...</div>';
 
-        // If block does not exist or has no questions, load batch data to create it
-        if (!block || block.questions.length === 0) {
-            app.innerHTML = '<div class="loading">Loading...</div>';
-            const batchMode = (mode === 'test') ? 'test' : (mode === 'validate') ? 'validate' : 'tutorial';
-            TrainingData.loadBatches(batchMode as 'tutorial' | 'test' | 'validate').then(batches => {
-                const batchData = batches.find(b => b.batchNumber === batch);
-                if (!batchData) {
-                    navigate('#/');
-                    return;
-                }
+        const batchMode = (mode === 'test') ? 'test' : (mode === 'validate') ? 'validate' : 'tutorial';
+        TrainingData.loadBatches(batchMode as 'tutorial' | 'test' | 'validate').then(batches => {
+            const batchData = batches.find(b => b.batchNumber === batch);
+            if (!batchData) {
+                navigate('#/');
+                return;
+            }
+
+            if (!block || block.questions.length === 0) {
+                // Fresh block — create from batch data
                 if (!block) {
                     block = AppState.createBlock(key, mode, batch, batchData.difficulty);
                 }
                 block.questions = batchData.questions.map((q, i) => ({
                     questionIndex: i,
                     locationId: q.RA_ID,
+                    reefId: q.ReefID || '',
                     questionType: q.questionType,
                     userAnswer: null,
                     score: 0,
                     answered: false,
                 }));
-                syncValidationAnswered(block);
-                AppState.saveBlock(block);
-                renderQuestionWithBlock(mode, batch, index, isReview, block);
-            }).catch(() => {
-                navigate('#/');
-            });
-            return;
+            } else {
+                // Existing block — reconcile against current batch data
+                reconcileBlock(block, batchData);
+            }
+
+            syncValidationAnswered(block);
+            AppState.saveBlock(block);
+
+            // Clamp index if it exceeds the reconciled question count
+            if (index >= block.questions.length) {
+                index = Math.max(0, block.questions.length - 1);
+            }
+
+            renderQuestionWithBlock(mode, batch, index, isReview, block);
+        }).catch(() => {
+            navigate('#/');
+        });
+    }
+
+    /** Reconcile a stored block against the current batch JSON.
+     *  Removes questions no longer in the batch and adds new ones. */
+    function reconcileBlock(block: BlockRecord, batchData: Batch): void {
+        const batchQuestions = batchData.questions;
+        const batchRAIDs = new Set(batchQuestions.map(q => q.RA_ID));
+        const existingByRA = new Map<string, QuestionRecord>();
+        for (const q of block.questions) {
+            existingByRA.set(q.locationId, q);
         }
 
-        syncValidationAnswered(block);
-        renderQuestionWithBlock(mode, batch, index, isReview, block);
+        // Identify removed questions
+        const removedCount = block.questions.filter(q => !batchRAIDs.has(q.locationId)).length;
+        if (removedCount > 0) {
+            console.warn(`[Reef Map Guide] Reconciliation: ${removedCount} question(s) removed from batch ${block.batch} (reference areas disabled or changed).`);
+        }
+
+        // Build reconciled question list from batch data order
+        const reconciled: QuestionRecord[] = [];
+        let addedCount = 0;
+        for (let i = 0; i < batchQuestions.length; i++) {
+            const bq = batchQuestions[i];
+            const existing = existingByRA.get(bq.RA_ID);
+            if (existing) {
+                // Preserve existing answer state, update index and reefId
+                reconciled.push({
+                    ...existing,
+                    questionIndex: i,
+                    reefId: bq.ReefID || existing.reefId || '',
+                    questionType: bq.questionType,
+                });
+            } else {
+                // New question
+                addedCount++;
+                reconciled.push({
+                    questionIndex: i,
+                    locationId: bq.RA_ID,
+                    reefId: bq.ReefID || '',
+                    questionType: bq.questionType,
+                    userAnswer: null,
+                    score: 0,
+                    answered: false,
+                });
+            }
+        }
+        if (addedCount > 0) {
+            console.warn(`[Reef Map Guide] Reconciliation: ${addedCount} new question(s) added to batch ${block.batch}.`);
+        }
+        block.questions = reconciled;
+
+        // Reconcile ValidationState if this is a validation batch
+        if (block.mode === 'validate') {
+            reconcileValidationState(block, batchQuestions);
+        }
+    }
+
+    /** Reconcile the ValidationState positional array to match the new batch question order. */
+    function reconcileValidationState(block: BlockRecord, batchQuestions: BatchQuestion[]): void {
+        const valStore = ValidationState.load();
+        const valTab = ValidationState.getActiveTab(valStore);
+        const oldRecords = valTab.batches[block.batch];
+        if (!oldRecords || oldRecords.length === 0) return;
+
+        // Build lookup from ReefID to old record
+        const oldByReefID = new Map<string, any>();
+        for (const rec of oldRecords) {
+            if (rec.ReefID) {
+                oldByReefID.set(rec.ReefID, rec);
+            }
+        }
+
+        // Build new array in batch question order
+        const newRecords: any[] = [];
+        for (let i = 0; i < batchQuestions.length; i++) {
+            const bq = batchQuestions[i];
+            // Match by RA_ID (used as ReefID in ValidationState)
+            const existing = oldByReefID.get(bq.RA_ID);
+            if (existing) {
+                newRecords.push(existing);
+            } else {
+                // Empty record for new question
+                newRecords.push({
+                    ReefID: bq.RA_ID,
+                    answered: false,
+                    boundaryPoints: [],
+                    RB_Type_L3: null,
+                    FeatConf: null,
+                    TypeConf: null,
+                    Attachment: null,
+                    DepthCat: null,
+                    note: null,
+                    timeSeconds: 0,
+                    activePreset: null,
+                    perStyleVars: null,
+                    mapState: null,
+                });
+            }
+        }
+
+        if (oldRecords.length !== newRecords.length || oldRecords.some((r: any, i: number) => r.ReefID !== newRecords[i].ReefID)) {
+            console.warn(`[Reef Map Guide] Reconciliation: ValidationState for batch ${block.batch} realigned (${oldRecords.length} → ${newRecords.length} records).`);
+            valTab.batches[block.batch] = newRecords;
+            ValidationState.save(valStore);
+        }
     }
 
     /** Sync answered state from ValidationState into block questions (validate mode only). */
@@ -344,7 +462,13 @@ const App = (() => {
         // Restore per-question mapState if available
         const qRecord = block.questions[index];
         if (qRecord && qRecord.mapState) {
-            if (qRecord.mapState.activePreset) {
+            // Restore full perStyleVars from block-level state first, then apply preset
+            if (block.enhancementState && block.enhancementState.perStyleVars) {
+                mapViewer.setMapState({
+                    activePreset: qRecord.mapState.activePreset || block.enhancementState.activePreset,
+                    perStyleVars: block.enhancementState.perStyleVars as unknown as Record<string, StyleVars>
+                });
+            } else if (qRecord.mapState.activePreset) {
                 mapViewer.applyPreset(qRecord.mapState.activePreset);
             }
             if (qRecord.mapState.center) {
@@ -435,6 +559,12 @@ const App = (() => {
             navigate('#/');
         });
 
+        // Wire pool back button
+        document.getElementById('nav-pool-back')!.addEventListener('click', () => {
+            saveCurrentState(sessionKey, index, block);
+            navigate('#/pool/' + mode);
+        });
+
         // Wire collapse toggle
         document.getElementById('panel-collapse-toggle')!.addEventListener('click', function () {
             const panel = document.querySelector('.left-panel')!;
@@ -513,6 +643,12 @@ const App = (() => {
                     // Render question controls via Questions module
                     const answerFeatures = features.features || [];
                     Questions.render(mapViewer!, block, index, mode, answerFeatures, isReview);
+
+                    // Display reference area and reef IDs
+                    const metaEl = document.getElementById('question-meta');
+                    if (metaEl) {
+                        metaEl.textContent = `RA: ${q.locationId} | Reef: ${q.reefId || ra.RA_ID}`;
+                    }
 
                     // Start interaction timer for validation mode
                     if (mode === 'validate') {
@@ -782,10 +918,15 @@ const App = (() => {
 
         const modeClass = block.mode === 'validate' ? ' mode-validate' : '';
 
+        // Pool back button label
+        const poolLabel = block.mode === 'validate' ? 'Validation'
+            : block.mode === 'test' ? 'Test' : 'Tutorial';
+
         return '<div class="question-screen' + modeClass + '">' +
             // Top bar
             '<div class="top-bar">' +
             '<button class="home-btn" id="nav-home" title="Back to home">\u2302</button>' +
+            `<button class="pool-back-btn" id="nav-pool-back" title="Back to ${poolLabel}">\u2190 ${poolLabel}</button>` +
             `<span class="mode-label">${modeLabel}</span>` +
             '<span class="question-type">\u2014</span>' +
             `<span class="position">Q ${posInSection}/${sectionCount}</span>` +
@@ -826,6 +967,7 @@ const App = (() => {
             // Right panel — question controls
             '<div class="right-panel">' +
             '<div id="question-content"></div>' +
+            `<div class="question-meta" id="question-meta"></div>` +
             '</div>' +
             '</div>' +
             '</div>';

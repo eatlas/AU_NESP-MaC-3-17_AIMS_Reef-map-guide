@@ -441,6 +441,10 @@ class MapViewer {
     }
 
     setMapState(state: Partial<MapState>): void {
+        if (state.center) this._view.setCenter(state.center);
+        if (state.zoom) this._view.setZoom(state.zoom);
+        // Apply preset first so it doesn't overwrite restored perStyleVars
+        if (state.activePreset) this.applyPreset(state.activePreset);
         if (state.perStyleVars) {
             // Merge into existing defaults rather than replacing, so presets
             // not present in the imported state retain their default values.
@@ -449,10 +453,12 @@ class MapViewer {
                     this._perStyleVars[key] = { ...state.perStyleVars[key] };
                 }
             }
+            // Re-apply the active preset's vars from the restored perStyleVars
+            if (this._perStyleVars[this._activePreset]) {
+                this._currentVars = { ...this._perStyleVars[this._activePreset] };
+                this._enhancedLayer.updateStyleVariables(this._currentVars as unknown as Record<string, number>);
+            }
         }
-        if (state.center) this._view.setCenter(state.center);
-        if (state.zoom) this._view.setZoom(state.zoom);
-        if (state.activePreset) this.applyPreset(state.activePreset);
         if (state.vars) this.updateStyleVariables(state.vars);
     }
 

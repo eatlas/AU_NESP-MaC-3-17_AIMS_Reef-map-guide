@@ -134,8 +134,15 @@ after zooming.
 
 The boundary point placement uses the same mechanism as the BPP training
 question type. Four draggable point markers are placed on the map at
-pre-generated spawn positions. Each point has a leash circle constraining its
-maximum displacement from the spawn position.
+pre-generated spawn positions.
+
+In validation mode the leash constraint is disabled. Points may be dragged
+to any location on the map. This accommodates the larger mapping errors that
+can occur in the GBR where the standard leash radius is too small. During
+drag, a small circle (approximately 15 m radius) is drawn at the original
+spawn position as a visual reference to help the validator recall which
+boundary region each point was assigned to. The constraint is only disabled
+for validation; training and test BPP questions retain the standard leash.
 
 ### 5.2 Spawn Point Generation
 
@@ -198,8 +205,14 @@ with boundary point markers; right panel for classification fields.
 The right panel is scrollable and contains, in order from top:
 
 1. A brief combined instruction (one or two sentences reminding the validator
-   to drag boundary points and assign classifications). Validators are assumed
-   to be familiar with the tool from training.
+   to drag boundary points and assign classifications). A help icon (?) next
+   to the question type label expands an inline help panel with guidance:
+   adjust image styles for clarity, use the black indicator dots and Extra
+   Points button to identify the target feature, drag the four red boundary
+   dots to the best estimate of the feature edge, use external imagery sources
+   (Google Earth, Queensland Globe) to improve assessment, and record notes on
+   uncertain features for later revisit. Validators are assumed to be familiar
+   with the tool from training.
 2. RB_Type_L3 dropdown (single control, full vocabulary).
 3. FeatConf radio buttons (single row: Very Low, Low, Medium, High).
 4. TypeConf radio buttons (single row: Very Low, Low, Medium, High).

@@ -8,6 +8,7 @@
 interface QuestionRecord {
     questionIndex: number;
     locationId: string;
+    reefId: string;
     questionType: string;
     userAnswer: any;
     score: number;

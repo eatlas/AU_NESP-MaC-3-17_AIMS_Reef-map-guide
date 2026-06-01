@@ -806,6 +806,7 @@ const App = (() => {
             (block.mode !== 'validate' ? '<label><input type="checkbox" id="toggle-labels"> Labels</label>' : '') +
             (block.mode !== 'validate' ? '<label><input type="checkbox" id="toggle-notes"> Notes</label>' : '') +
             '</div>' +
+            (block.mode === 'validate' ? '<button class="btn-small" id="val-extra-points-btn" style="margin-top:8px">Show Extra Points</button>' : '') +
             '<div class="panel-section-title" style="margin-top:10px">Enhancement</div>' +
             '<div id="enhancement-container"></div>' +
             '</div>' +

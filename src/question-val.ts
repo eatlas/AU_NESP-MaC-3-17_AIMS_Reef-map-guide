@@ -91,11 +91,6 @@ const QuestionVAL: QuestionHandler = (() => {
         html += '<textarea id="val-note" class="val-note-input" rows="3" placeholder="Flag for review..."></textarea>';
         html += '</div>';
 
-        // Extra indicator points button
-        html += '<div class="val-field">';
-        html += '<button id="val-extra-points-btn" class="btn-small">Show Extra Points</button>';
-        html += '</div>';
-
         html += '</div>';
         return html;
     }

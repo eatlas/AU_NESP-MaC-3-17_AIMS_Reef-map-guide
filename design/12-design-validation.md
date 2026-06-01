@@ -261,8 +261,9 @@ Navigation within a batch follows the same pattern as the test question loop:
 ### 7.2 Completion
 
 When all 25 features in a batch are assessed, the batch is marked complete.
-There is no separate results page per batch. Summary metrics are displayed
-inline in the batch list on the validation landing page.
+The application then opens a validation batch results page showing completion
+summary and key metrics for that batch. Returning to the validation landing
+page shows the same summary metrics inline in the batch list.
 
 ### 7.3 Top Bar
 

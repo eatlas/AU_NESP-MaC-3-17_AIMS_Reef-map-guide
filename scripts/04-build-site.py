@@ -10,8 +10,10 @@ Usage:
 """
 
 import json
+import hashlib
 import math
 import os
+import random
 import shutil
 import warnings
 
@@ -348,12 +350,23 @@ def write_batch_json(areas, l2_failed_ids):
             questions = []
             for qtype in type_order:
                 type_group = group[group['QType'] == qtype] if 'QType' in group.columns else pd.DataFrame()
+                type_questions = []
                 for _, row in type_group.iterrows():
-                    questions.append({
+                    type_questions.append({
                         'RA_ID': row['RA_ID'],
                         'questionType': row['QType'],
                         'ReefID': row.get('ReefID', ''),
                     })
+
+                # Shuffle SAR question order deterministically per pool+batch
+                # so no-reef locations do not always appear in the same position.
+                if qtype == 'SAR' and type_questions:
+                    seed_str = f'{pool_name}-{int(batch_num)}-SAR'
+                    seed_val = int(hashlib.sha256(seed_str.encode('utf-8')).hexdigest()[:16], 16)
+                    rng = random.Random(seed_val)
+                    rng.shuffle(type_questions)
+
+                questions.extend(type_questions)
 
             batches.append({
                 'batchNumber': int(batch_num),

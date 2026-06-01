@@ -77,17 +77,19 @@ exports separate batch JSON files per pool.
 Questions within a batch are ordered by type in the fixed sequence:
 SAR → L2 → L3 → BPP → EAE. Within each type group, questions are ordered
 by their allocation sequence number. For SAR questions, the enabled entries
-(4 reef + 1 no-reef) are shuffled using a deterministic seed from the batch
-number so no-reef questions appear at unpredictable positions.
+(4 reef + 1 no-reef) are shuffled using a deterministic seed from the pool
+and batch number during batch JSON export so no-reef questions appear at
+unpredictable positions.
 
-The order is fixed at allocation time and does not change.
+The order is deterministic for a given allocation, but can change when
+Enabled or QType edits modify which entries are included in a batch.
 
 ## 7. Video Page Insertion
 
 In tutorial mode, one video page is inserted between each question type
 section (4 video pages per batch). Video selection uses the batch number
 as a seed for deterministic selection from the geo-media dataset:
-seed string = `{mode}-{batchNumber}`.
+seed string = `{mode}-{batchNumber}:video:{section}`.
 
 ## 8. Handling Missing Locations
 

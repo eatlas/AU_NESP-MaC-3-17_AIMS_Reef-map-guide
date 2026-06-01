@@ -256,7 +256,7 @@ URL from the geo-media dataset. Browser-native fullscreen button on the iframe.
 **Divider.** A vertical divider bar between map and video with two small arrow
 buttons (up/down or left/right) centred on it. Clicking the arrows steps
 through three split ratios: 25/75 (default, map small, video large), 50/50,
-75/25. The divider is also draggable for fine adjustment.
+75/25.
 
 **Bottom strip.** Location name (RegionName), description (Notes), highlight
 category, author attribution. Continue button proceeds to the next question

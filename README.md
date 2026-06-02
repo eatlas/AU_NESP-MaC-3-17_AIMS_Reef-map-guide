@@ -4,7 +4,7 @@ A web-based training and testing application for reef boundary mapping. Trainees
 learn to identify, classify and delineate tropical reef features using satellite
 imagery with interactive contrast enhancement.
 
-**Live site:** (configure GitHub Pages to deploy from `docs/` on the `main` branch)
+**Live site:** https://eatlas.github.io/AU_NESP-MaC-3-17_AIMS_Reef-map-guide/
 
 ## Overview
 

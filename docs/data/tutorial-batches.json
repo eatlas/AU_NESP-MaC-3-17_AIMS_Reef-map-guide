@@ -1,0 +1,4325 @@
+[
+  {
+    "batchNumber": 1,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-01-035",
+        "questionType": "SAR",
+        "ReefID": "R-9042-055"
+      },
+      {
+        "RA_ID": "RA-U-01-034",
+        "questionType": "SAR",
+        "ReefID": "R-9042-054"
+      },
+      {
+        "RA_ID": "RA-U-01-036",
+        "questionType": "SAR",
+        "ReefID": "PROV-1788-14611"
+      },
+      {
+        "RA_ID": "RA-U-01-033",
+        "questionType": "SAR",
+        "ReefID": "R-8841-164"
+      },
+      {
+        "RA_ID": "RA-U-01-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-01-001",
+        "questionType": "L2",
+        "ReefID": "R-9239-095"
+      },
+      {
+        "RA_ID": "RA-U-01-002",
+        "questionType": "L2",
+        "ReefID": "R-8441-1573"
+      },
+      {
+        "RA_ID": "RA-U-01-003",
+        "questionType": "L2",
+        "ReefID": "R-8339-065"
+      },
+      {
+        "RA_ID": "RA-U-01-004",
+        "questionType": "L2",
+        "ReefID": "R-9140-1312"
+      },
+      {
+        "RA_ID": "RA-U-01-005",
+        "questionType": "L2",
+        "ReefID": "R-8643-722"
+      },
+      {
+        "RA_ID": "RA-U-01-025",
+        "questionType": "L3",
+        "ReefID": "R-9140-814"
+      },
+      {
+        "RA_ID": "RA-U-01-026",
+        "questionType": "L3",
+        "ReefID": "R-8743-699"
+      },
+      {
+        "RA_ID": "RA-U-01-027",
+        "questionType": "L3",
+        "ReefID": "R-9240-163"
+      },
+      {
+        "RA_ID": "RA-U-01-028",
+        "questionType": "L3",
+        "ReefID": "R-8443-003a"
+      },
+      {
+        "RA_ID": "RA-U-01-029",
+        "questionType": "L3",
+        "ReefID": "R-8440-251"
+      },
+      {
+        "RA_ID": "RA-U-01-009",
+        "questionType": "BPP",
+        "ReefID": "R-8441-739"
+      },
+      {
+        "RA_ID": "RA-U-01-010",
+        "questionType": "BPP",
+        "ReefID": "PROV-1170-14389"
+      },
+      {
+        "RA_ID": "RA-U-01-011",
+        "questionType": "BPP",
+        "ReefID": "14-102"
+      },
+      {
+        "RA_ID": "RA-U-01-012",
+        "questionType": "BPP",
+        "ReefID": "R-8440-659"
+      },
+      {
+        "RA_ID": "RA-U-01-013",
+        "questionType": "BPP",
+        "ReefID": "PROV-1951-14941"
+      },
+      {
+        "RA_ID": "RA-U-01-017",
+        "questionType": "EAE",
+        "ReefID": "R-8443-016"
+      },
+      {
+        "RA_ID": "RA-U-01-018",
+        "questionType": "EAE",
+        "ReefID": "R-8742-652"
+      },
+      {
+        "RA_ID": "RA-U-01-019",
+        "questionType": "EAE",
+        "ReefID": "R-8441-1100"
+      },
+      {
+        "RA_ID": "RA-U-01-020",
+        "questionType": "EAE",
+        "ReefID": "20-148"
+      },
+      {
+        "RA_ID": "RA-U-01-021",
+        "questionType": "EAE",
+        "ReefID": "R-8542-237"
+      }
+    ]
+  },
+  {
+    "batchNumber": 2,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-02-036",
+        "questionType": "SAR",
+        "ReefID": "R-8441-1917"
+      },
+      {
+        "RA_ID": "RA-U-02-034",
+        "questionType": "SAR",
+        "ReefID": "R-9140-1038"
+      },
+      {
+        "RA_ID": "RA-U-02-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-02-033",
+        "questionType": "SAR",
+        "ReefID": "PROV-1179-14290"
+      },
+      {
+        "RA_ID": "RA-U-02-035",
+        "questionType": "SAR",
+        "ReefID": "R-8842-034"
+      },
+      {
+        "RA_ID": "RA-U-02-001",
+        "questionType": "L2",
+        "ReefID": "R-8338-022"
+      },
+      {
+        "RA_ID": "RA-U-02-002",
+        "questionType": "L2",
+        "ReefID": "PROV-2366-15211"
+      },
+      {
+        "RA_ID": "RA-U-02-003",
+        "questionType": "L2",
+        "ReefID": "R-9140-384"
+      },
+      {
+        "RA_ID": "RA-U-02-004",
+        "questionType": "L2",
+        "ReefID": "R-8441-2171"
+      },
+      {
+        "RA_ID": "RA-U-02-005",
+        "questionType": "L2",
+        "ReefID": "R-8643-492"
+      },
+      {
+        "RA_ID": "RA-U-02-025",
+        "questionType": "L3",
+        "ReefID": "R-8542-021"
+      },
+      {
+        "RA_ID": "RA-U-02-026",
+        "questionType": "L3",
+        "ReefID": "R-8743-202"
+      },
+      {
+        "RA_ID": "RA-U-02-027",
+        "questionType": "L3",
+        "ReefID": "PROV-2162-14980"
+      },
+      {
+        "RA_ID": "RA-U-02-028",
+        "questionType": "L3",
+        "ReefID": "R-9140-1764"
+      },
+      {
+        "RA_ID": "RA-U-02-029",
+        "questionType": "L3",
+        "ReefID": "R-8340-024"
+      },
+      {
+        "RA_ID": "RA-U-02-009",
+        "questionType": "BPP",
+        "ReefID": "R-9140-958"
+      },
+      {
+        "RA_ID": "RA-U-02-010",
+        "questionType": "BPP",
+        "ReefID": "PROV-1590-14571"
+      },
+      {
+        "RA_ID": "RA-U-02-011",
+        "questionType": "BPP",
+        "ReefID": "R-8441-879"
+      },
+      {
+        "RA_ID": "RA-U-02-012",
+        "questionType": "BPP",
+        "ReefID": "PROV-1988-14977"
+      },
+      {
+        "RA_ID": "RA-U-02-013",
+        "questionType": "BPP",
+        "ReefID": "10-327"
+      },
+      {
+        "RA_ID": "RA-U-02-017",
+        "questionType": "EAE",
+        "ReefID": "13-068"
+      },
+      {
+        "RA_ID": "RA-U-02-018",
+        "questionType": "EAE",
+        "ReefID": "R-9141-198"
+      },
+      {
+        "RA_ID": "RA-U-02-019",
+        "questionType": "EAE",
+        "ReefID": "R-9140-1686"
+      },
+      {
+        "RA_ID": "RA-U-02-020",
+        "questionType": "EAE",
+        "ReefID": "R-9140-702"
+      },
+      {
+        "RA_ID": "RA-U-02-021",
+        "questionType": "EAE",
+        "ReefID": "R-8743-297"
+      }
+    ]
+  },
+  {
+    "batchNumber": 3,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-03-033",
+        "questionType": "SAR",
+        "ReefID": "PROV-2082-15112"
+      },
+      {
+        "RA_ID": "RA-U-03-036",
+        "questionType": "SAR",
+        "ReefID": "R-9141-237"
+      },
+      {
+        "RA_ID": "RA-U-03-034",
+        "questionType": "SAR",
+        "ReefID": "PROV-2319-15096"
+      },
+      {
+        "RA_ID": "RA-U-03-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-03-035",
+        "questionType": "SAR",
+        "ReefID": "R-8643-351"
+      },
+      {
+        "RA_ID": "RA-U-03-001",
+        "questionType": "L2",
+        "ReefID": "R-8741-108"
+      },
+      {
+        "RA_ID": "RA-U-03-002",
+        "questionType": "L2",
+        "ReefID": "R-8542-492"
+      },
+      {
+        "RA_ID": "RA-U-03-003",
+        "questionType": "L2",
+        "ReefID": "PROV-965-14230"
+      },
+      {
+        "RA_ID": "RA-U-03-004",
+        "questionType": "L2",
+        "ReefID": "R-8742-139"
+      },
+      {
+        "RA_ID": "RA-U-03-005",
+        "questionType": "L2",
+        "ReefID": "R-8742-179"
+      },
+      {
+        "RA_ID": "RA-U-03-025",
+        "questionType": "L3",
+        "ReefID": "R-8542-003"
+      },
+      {
+        "RA_ID": "RA-U-03-026",
+        "questionType": "L3",
+        "ReefID": "13-069"
+      },
+      {
+        "RA_ID": "RA-U-03-027",
+        "questionType": "L3",
+        "ReefID": "R-8134-205"
+      },
+      {
+        "RA_ID": "RA-U-03-028",
+        "questionType": "L3",
+        "ReefID": "R-8742-657"
+      },
+      {
+        "RA_ID": "RA-U-03-029",
+        "questionType": "L3",
+        "ReefID": "R-8643-398"
+      },
+      {
+        "RA_ID": "RA-U-03-009",
+        "questionType": "BPP",
+        "ReefID": "PROV-2315-15089"
+      },
+      {
+        "RA_ID": "RA-U-03-010",
+        "questionType": "BPP",
+        "ReefID": "R-8743-546"
+      },
+      {
+        "RA_ID": "RA-U-03-011",
+        "questionType": "BPP",
+        "ReefID": "R-8137-151"
+      },
+      {
+        "RA_ID": "RA-U-03-012",
+        "questionType": "BPP",
+        "ReefID": "R-8137-122"
+      },
+      {
+        "RA_ID": "RA-U-03-013",
+        "questionType": "BPP",
+        "ReefID": "R-9042-035"
+      },
+      {
+        "RA_ID": "RA-U-03-017",
+        "questionType": "EAE",
+        "ReefID": "R-8443-029"
+      },
+      {
+        "RA_ID": "RA-U-03-018",
+        "questionType": "EAE",
+        "ReefID": "R-9140-320"
+      },
+      {
+        "RA_ID": "RA-U-03-019",
+        "questionType": "EAE",
+        "ReefID": "R-8441-378"
+      },
+      {
+        "RA_ID": "RA-U-03-020",
+        "questionType": "EAE",
+        "ReefID": "R-8339-409"
+      },
+      {
+        "RA_ID": "RA-U-03-021",
+        "questionType": "EAE",
+        "ReefID": "R-8442-227"
+      }
+    ]
+  },
+  {
+    "batchNumber": 4,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-04-033",
+        "questionType": "SAR",
+        "ReefID": "R-9239-063"
+      },
+      {
+        "RA_ID": "RA-U-04-036",
+        "questionType": "SAR",
+        "ReefID": "R-8442-235"
+      },
+      {
+        "RA_ID": "RA-U-04-035",
+        "questionType": "SAR",
+        "ReefID": "R-9042-004"
+      },
+      {
+        "RA_ID": "RA-U-04-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-04-034",
+        "questionType": "SAR",
+        "ReefID": "R-8742-659"
+      },
+      {
+        "RA_ID": "RA-U-04-001",
+        "questionType": "L2",
+        "ReefID": "R-8441-172"
+      },
+      {
+        "RA_ID": "RA-U-04-002",
+        "questionType": "L2",
+        "ReefID": "R-9140-359"
+      },
+      {
+        "RA_ID": "RA-U-04-003",
+        "questionType": "L2",
+        "ReefID": "PROV-2141-14931"
+      },
+      {
+        "RA_ID": "RA-U-04-004",
+        "questionType": "L2",
+        "ReefID": "PROV-2099-15115"
+      },
+      {
+        "RA_ID": "RA-U-04-005",
+        "questionType": "L2",
+        "ReefID": "R-9239-072"
+      },
+      {
+        "RA_ID": "RA-U-04-025",
+        "questionType": "L3",
+        "ReefID": "R-8743-156"
+      },
+      {
+        "RA_ID": "RA-U-04-026",
+        "questionType": "L3",
+        "ReefID": "R-9240-277"
+      },
+      {
+        "RA_ID": "RA-U-04-027",
+        "questionType": "L3",
+        "ReefID": "R-8441-1641"
+      },
+      {
+        "RA_ID": "RA-U-04-028",
+        "questionType": "L3",
+        "ReefID": "PROV-1662-14599"
+      },
+      {
+        "RA_ID": "RA-U-04-029",
+        "questionType": "L3",
+        "ReefID": "R-9140-1238"
+      },
+      {
+        "RA_ID": "RA-U-04-009",
+        "questionType": "BPP",
+        "ReefID": "R-8742-409"
+      },
+      {
+        "RA_ID": "RA-U-04-010",
+        "questionType": "BPP",
+        "ReefID": "R-8944-001"
+      },
+      {
+        "RA_ID": "RA-U-04-011",
+        "questionType": "BPP",
+        "ReefID": "R-9140-531"
+      },
+      {
+        "RA_ID": "RA-U-04-012",
+        "questionType": "BPP",
+        "ReefID": "R-8742-272"
+      },
+      {
+        "RA_ID": "RA-U-04-013",
+        "questionType": "BPP",
+        "ReefID": "R-9337-032"
+      },
+      {
+        "RA_ID": "RA-U-04-017",
+        "questionType": "EAE",
+        "ReefID": "R-9140-1502"
+      },
+      {
+        "RA_ID": "RA-U-04-018",
+        "questionType": "EAE",
+        "ReefID": "R-8441-068"
+      },
+      {
+        "RA_ID": "RA-U-04-019",
+        "questionType": "EAE",
+        "ReefID": "PROV-2312-15099"
+      },
+      {
+        "RA_ID": "RA-U-04-020",
+        "questionType": "EAE",
+        "ReefID": "R-9140-279"
+      },
+      {
+        "RA_ID": "RA-U-04-021",
+        "questionType": "EAE",
+        "ReefID": "R-9240-240"
+      }
+    ]
+  },
+  {
+    "batchNumber": 5,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-05-034",
+        "questionType": "SAR",
+        "ReefID": "PROV-2204-15270"
+      },
+      {
+        "RA_ID": "RA-U-05-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-05-035",
+        "questionType": "SAR",
+        "ReefID": "R-8441-1150"
+      },
+      {
+        "RA_ID": "RA-U-05-036",
+        "questionType": "SAR",
+        "ReefID": "R-8339-385"
+      },
+      {
+        "RA_ID": "RA-U-05-033",
+        "questionType": "SAR",
+        "ReefID": "PROV-1070-14259a"
+      },
+      {
+        "RA_ID": "RA-U-05-001",
+        "questionType": "L2",
+        "ReefID": "R-9140-215"
+      },
+      {
+        "RA_ID": "RA-U-05-002",
+        "questionType": "L2",
+        "ReefID": "R-9140-806"
+      },
+      {
+        "RA_ID": "RA-U-05-003",
+        "questionType": "L2",
+        "ReefID": "R-8542-015"
+      },
+      {
+        "RA_ID": "RA-U-05-004",
+        "questionType": "L2",
+        "ReefID": "R-8441-202d"
+      },
+      {
+        "RA_ID": "RA-U-05-005",
+        "questionType": "L2",
+        "ReefID": "R-9040-000"
+      },
+      {
+        "RA_ID": "RA-U-05-025",
+        "questionType": "L3",
+        "ReefID": "R-8643-245"
+      },
+      {
+        "RA_ID": "RA-U-05-026",
+        "questionType": "L3",
+        "ReefID": "R-8743-312"
+      },
+      {
+        "RA_ID": "RA-U-05-027",
+        "questionType": "L3",
+        "ReefID": "R-9140-293"
+      },
+      {
+        "RA_ID": "RA-U-05-028",
+        "questionType": "L3",
+        "ReefID": "R-8441-1439"
+      },
+      {
+        "RA_ID": "RA-U-05-029",
+        "questionType": "L3",
+        "ReefID": "R-9239-001"
+      },
+      {
+        "RA_ID": "RA-U-05-009",
+        "questionType": "BPP",
+        "ReefID": "PROV-944-14192"
+      },
+      {
+        "RA_ID": "RA-U-05-010",
+        "questionType": "BPP",
+        "ReefID": "R-8137-464"
+      },
+      {
+        "RA_ID": "RA-U-05-011",
+        "questionType": "BPP",
+        "ReefID": "R-8542-512"
+      },
+      {
+        "RA_ID": "RA-U-05-012",
+        "questionType": "BPP",
+        "ReefID": "R-9141-289"
+      },
+      {
+        "RA_ID": "RA-U-05-013",
+        "questionType": "BPP",
+        "ReefID": "21-379c"
+      },
+      {
+        "RA_ID": "RA-U-05-017",
+        "questionType": "EAE",
+        "ReefID": "R-8743-281"
+      },
+      {
+        "RA_ID": "RA-U-05-018",
+        "questionType": "EAE",
+        "ReefID": "R-8137-017"
+      },
+      {
+        "RA_ID": "RA-U-05-019",
+        "questionType": "EAE",
+        "ReefID": "14-070"
+      },
+      {
+        "RA_ID": "RA-U-05-020",
+        "questionType": "EAE",
+        "ReefID": "R-8340-206"
+      },
+      {
+        "RA_ID": "RA-U-05-021",
+        "questionType": "EAE",
+        "ReefID": "R-8743-608"
+      }
+    ]
+  },
+  {
+    "batchNumber": 6,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-06-035",
+        "questionType": "SAR",
+        "ReefID": "R-9240-300"
+      },
+      {
+        "RA_ID": "RA-U-06-036",
+        "questionType": "SAR",
+        "ReefID": "R-8643-133"
+      },
+      {
+        "RA_ID": "RA-U-06-033",
+        "questionType": "SAR",
+        "ReefID": "R-8238-057"
+      },
+      {
+        "RA_ID": "RA-U-06-034",
+        "questionType": "SAR",
+        "ReefID": "PROV-1275-14348a"
+      },
+      {
+        "RA_ID": "RA-U-06-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-06-001",
+        "questionType": "L2",
+        "ReefID": "R-8440-068"
+      },
+      {
+        "RA_ID": "RA-U-06-002",
+        "questionType": "L2",
+        "ReefID": "R-8441-006"
+      },
+      {
+        "RA_ID": "RA-U-06-003",
+        "questionType": "L2",
+        "ReefID": "R-9239-086"
+      },
+      {
+        "RA_ID": "RA-U-06-004",
+        "questionType": "L2",
+        "ReefID": "R-8742-302"
+      },
+      {
+        "RA_ID": "RA-U-06-005",
+        "questionType": "L2",
+        "ReefID": "R-8441-1346"
+      },
+      {
+        "RA_ID": "RA-U-06-025",
+        "questionType": "L3",
+        "ReefID": "PROV-1473-14497"
+      },
+      {
+        "RA_ID": "RA-U-06-026",
+        "questionType": "L3",
+        "ReefID": "R-8441-284c"
+      },
+      {
+        "RA_ID": "RA-U-06-027",
+        "questionType": "L3",
+        "ReefID": "PROV-2187-15265"
+      },
+      {
+        "RA_ID": "RA-U-06-028",
+        "questionType": "L3",
+        "ReefID": "PROV-2232-15057"
+      },
+      {
+        "RA_ID": "RA-U-06-029",
+        "questionType": "L3",
+        "ReefID": "PROV-1963-14982"
+      },
+      {
+        "RA_ID": "RA-U-06-009",
+        "questionType": "BPP",
+        "ReefID": "R-8743-353"
+      },
+      {
+        "RA_ID": "RA-U-06-010",
+        "questionType": "BPP",
+        "ReefID": "R-8339-394"
+      },
+      {
+        "RA_ID": "RA-U-06-011",
+        "questionType": "BPP",
+        "ReefID": "R-8440-102"
+      },
+      {
+        "RA_ID": "RA-U-06-012",
+        "questionType": "BPP",
+        "ReefID": "R-9140-834"
+      },
+      {
+        "RA_ID": "RA-U-06-013",
+        "questionType": "BPP",
+        "ReefID": "R-9239-062"
+      },
+      {
+        "RA_ID": "RA-U-06-017",
+        "questionType": "EAE",
+        "ReefID": "R-9140-202"
+      },
+      {
+        "RA_ID": "RA-U-06-018",
+        "questionType": "EAE",
+        "ReefID": "R-9140-223"
+      },
+      {
+        "RA_ID": "RA-U-06-019",
+        "questionType": "EAE",
+        "ReefID": "R-8441-284b"
+      },
+      {
+        "RA_ID": "RA-U-06-020",
+        "questionType": "EAE",
+        "ReefID": "R-8440-028"
+      },
+      {
+        "RA_ID": "RA-U-06-021",
+        "questionType": "EAE",
+        "ReefID": "R-8341-000"
+      }
+    ]
+  },
+  {
+    "batchNumber": 7,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-07-036",
+        "questionType": "SAR",
+        "ReefID": "R-9141-021"
+      },
+      {
+        "RA_ID": "RA-U-07-033",
+        "questionType": "SAR",
+        "ReefID": "R-8440-359b"
+      },
+      {
+        "RA_ID": "RA-U-07-035",
+        "questionType": "SAR",
+        "ReefID": "R-8441-520"
+      },
+      {
+        "RA_ID": "RA-U-07-034",
+        "questionType": "SAR",
+        "ReefID": "R-8441-204b"
+      },
+      {
+        "RA_ID": "RA-U-07-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-07-001",
+        "questionType": "L2",
+        "ReefID": "R-8743-184"
+      },
+      {
+        "RA_ID": "RA-U-07-002",
+        "questionType": "L2",
+        "ReefID": "R-8238-496"
+      },
+      {
+        "RA_ID": "RA-U-07-003",
+        "questionType": "L2",
+        "ReefID": "R-8642-000"
+      },
+      {
+        "RA_ID": "RA-U-07-004",
+        "questionType": "L2",
+        "ReefID": "R-8440-169"
+      },
+      {
+        "RA_ID": "RA-U-07-005",
+        "questionType": "L2",
+        "ReefID": "23-064"
+      },
+      {
+        "RA_ID": "RA-U-07-025",
+        "questionType": "L3",
+        "ReefID": "R-8840-000"
+      },
+      {
+        "RA_ID": "RA-U-07-026",
+        "questionType": "L3",
+        "ReefID": "R-8743-450"
+      },
+      {
+        "RA_ID": "RA-U-07-027",
+        "questionType": "L3",
+        "ReefID": "R-8743-420"
+      },
+      {
+        "RA_ID": "RA-U-07-028",
+        "questionType": "L3",
+        "ReefID": "R-8440-388e"
+      },
+      {
+        "RA_ID": "RA-U-07-029",
+        "questionType": "L3",
+        "ReefID": "20-066"
+      },
+      {
+        "RA_ID": "RA-U-07-009",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1910"
+      },
+      {
+        "RA_ID": "RA-U-07-010",
+        "questionType": "BPP",
+        "ReefID": "R-8339-155"
+      },
+      {
+        "RA_ID": "RA-U-07-011",
+        "questionType": "BPP",
+        "ReefID": "PROV-1166-14389"
+      },
+      {
+        "RA_ID": "RA-U-07-012",
+        "questionType": "BPP",
+        "ReefID": "R-8137-191"
+      },
+      {
+        "RA_ID": "RA-U-07-013",
+        "questionType": "BPP",
+        "ReefID": "R-9140-861"
+      },
+      {
+        "RA_ID": "RA-U-07-017",
+        "questionType": "EAE",
+        "ReefID": "R-8137-034n"
+      },
+      {
+        "RA_ID": "RA-U-07-018",
+        "questionType": "EAE",
+        "ReefID": "R-9141-176"
+      },
+      {
+        "RA_ID": "RA-U-07-019",
+        "questionType": "EAE",
+        "ReefID": "R-8742-269"
+      },
+      {
+        "RA_ID": "RA-U-07-020",
+        "questionType": "EAE",
+        "ReefID": "R-8441-027"
+      },
+      {
+        "RA_ID": "RA-U-07-021",
+        "questionType": "EAE",
+        "ReefID": "PROV-1483-14529"
+      }
+    ]
+  },
+  {
+    "batchNumber": 8,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-08-035",
+        "questionType": "SAR",
+        "ReefID": "R-8238-038"
+      },
+      {
+        "RA_ID": "RA-U-08-033",
+        "questionType": "SAR",
+        "ReefID": "R-8238-636"
+      },
+      {
+        "RA_ID": "RA-U-08-034",
+        "questionType": "SAR",
+        "ReefID": "PROV-1397-14367"
+      },
+      {
+        "RA_ID": "RA-U-08-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-08-036",
+        "questionType": "SAR",
+        "ReefID": "R-8743-358"
+      },
+      {
+        "RA_ID": "RA-U-08-001",
+        "questionType": "L2",
+        "ReefID": "R-8743-401"
+      },
+      {
+        "RA_ID": "RA-U-08-002",
+        "questionType": "L2",
+        "ReefID": "R-8138-012"
+      },
+      {
+        "RA_ID": "RA-U-08-003",
+        "questionType": "L2",
+        "ReefID": "R-8542-433"
+      },
+      {
+        "RA_ID": "RA-U-08-004",
+        "questionType": "L2",
+        "ReefID": "PROV-2037-15084"
+      },
+      {
+        "RA_ID": "RA-U-08-005",
+        "questionType": "L2",
+        "ReefID": "R-8643-496"
+      },
+      {
+        "RA_ID": "RA-U-08-025",
+        "questionType": "L3",
+        "ReefID": "R-9239-067"
+      },
+      {
+        "RA_ID": "RA-U-08-026",
+        "questionType": "L3",
+        "ReefID": "PROV-2161-14947"
+      },
+      {
+        "RA_ID": "RA-U-08-027",
+        "questionType": "L3",
+        "ReefID": "R-8442-014"
+      },
+      {
+        "RA_ID": "RA-U-08-028",
+        "questionType": "L3",
+        "ReefID": "R-8743-350"
+      },
+      {
+        "RA_ID": "RA-U-08-029",
+        "questionType": "L3",
+        "ReefID": "R-8443-053"
+      },
+      {
+        "RA_ID": "RA-U-08-009",
+        "questionType": "BPP",
+        "ReefID": "R-9140-1327"
+      },
+      {
+        "RA_ID": "RA-U-08-010",
+        "questionType": "BPP",
+        "ReefID": "R-8743-403"
+      },
+      {
+        "RA_ID": "RA-U-08-011",
+        "questionType": "BPP",
+        "ReefID": "R-8643-132"
+      },
+      {
+        "RA_ID": "RA-U-08-012",
+        "questionType": "BPP",
+        "ReefID": "R-8840-246"
+      },
+      {
+        "RA_ID": "RA-U-08-013",
+        "questionType": "BPP",
+        "ReefID": "PROV-1200-14359"
+      },
+      {
+        "RA_ID": "RA-U-08-017",
+        "questionType": "EAE",
+        "ReefID": "R-9141-297"
+      },
+      {
+        "RA_ID": "RA-U-08-018",
+        "questionType": "EAE",
+        "ReefID": "R-8842-036"
+      },
+      {
+        "RA_ID": "RA-U-08-019",
+        "questionType": "EAE",
+        "ReefID": "R-8440-849"
+      },
+      {
+        "RA_ID": "RA-U-08-020",
+        "questionType": "EAE",
+        "ReefID": "PROV-1070-14259"
+      },
+      {
+        "RA_ID": "RA-U-08-021",
+        "questionType": "EAE",
+        "ReefID": "R-9140-1407"
+      }
+    ]
+  },
+  {
+    "batchNumber": 9,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-09-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-09-033",
+        "questionType": "SAR",
+        "ReefID": "R-8441-289"
+      },
+      {
+        "RA_ID": "RA-U-09-036",
+        "questionType": "SAR",
+        "ReefID": "R-8742-426"
+      },
+      {
+        "RA_ID": "RA-U-09-035",
+        "questionType": "SAR",
+        "ReefID": "PROV-1890-14634a"
+      },
+      {
+        "RA_ID": "RA-U-09-034",
+        "questionType": "SAR",
+        "ReefID": "R-8743-003"
+      },
+      {
+        "RA_ID": "RA-U-09-001",
+        "questionType": "L2",
+        "ReefID": "R-8339-384"
+      },
+      {
+        "RA_ID": "RA-U-09-002",
+        "questionType": "L2",
+        "ReefID": "R-8741-099"
+      },
+      {
+        "RA_ID": "RA-U-09-003",
+        "questionType": "L2",
+        "ReefID": "R-8137-315"
+      },
+      {
+        "RA_ID": "RA-U-09-004",
+        "questionType": "L2",
+        "ReefID": "R-9237-096"
+      },
+      {
+        "RA_ID": "RA-U-09-005",
+        "questionType": "L2",
+        "ReefID": "R-9140-1690"
+      },
+      {
+        "RA_ID": "RA-U-09-025",
+        "questionType": "L3",
+        "ReefID": "R-8642-065"
+      },
+      {
+        "RA_ID": "RA-U-09-026",
+        "questionType": "L3",
+        "ReefID": "PROV-2426-15263"
+      },
+      {
+        "RA_ID": "RA-U-09-027",
+        "questionType": "L3",
+        "ReefID": "R-8943-003"
+      },
+      {
+        "RA_ID": "RA-U-09-028",
+        "questionType": "L3",
+        "ReefID": "R-8544-009"
+      },
+      {
+        "RA_ID": "RA-U-09-029",
+        "questionType": "L3",
+        "ReefID": "PROV-2092-15147a"
+      },
+      {
+        "RA_ID": "RA-U-09-009",
+        "questionType": "BPP",
+        "ReefID": "R-8542-155"
+      },
+      {
+        "RA_ID": "RA-U-09-010",
+        "questionType": "BPP",
+        "ReefID": "R-8442-033"
+      },
+      {
+        "RA_ID": "RA-U-09-011",
+        "questionType": "BPP",
+        "ReefID": "R-8743-333"
+      },
+      {
+        "RA_ID": "RA-U-09-012",
+        "questionType": "BPP",
+        "ReefID": "PROV-2128-14931"
+      },
+      {
+        "RA_ID": "RA-U-09-013",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1960"
+      },
+      {
+        "RA_ID": "RA-U-09-017",
+        "questionType": "EAE",
+        "ReefID": "R-8544-018"
+      },
+      {
+        "RA_ID": "RA-U-09-018",
+        "questionType": "EAE",
+        "ReefID": "R-8541-036"
+      },
+      {
+        "RA_ID": "RA-U-09-019",
+        "questionType": "EAE",
+        "ReefID": "21-043"
+      },
+      {
+        "RA_ID": "RA-U-09-020",
+        "questionType": "EAE",
+        "ReefID": "PROV-1955-14938"
+      },
+      {
+        "RA_ID": "RA-U-09-021",
+        "questionType": "EAE",
+        "ReefID": "R-8542-264"
+      }
+    ]
+  },
+  {
+    "batchNumber": 10,
+    "difficulty": "Easy",
+    "questions": [
+      {
+        "RA_ID": "RA-U-10-034",
+        "questionType": "SAR",
+        "ReefID": "R-8441-194"
+      },
+      {
+        "RA_ID": "RA-U-10-036",
+        "questionType": "SAR",
+        "ReefID": "R-8440-075"
+      },
+      {
+        "RA_ID": "RA-U-10-035",
+        "questionType": "SAR",
+        "ReefID": "R-8441-1455"
+      },
+      {
+        "RA_ID": "RA-U-10-033",
+        "questionType": "SAR",
+        "ReefID": "PROV-2315-15089a"
+      },
+      {
+        "RA_ID": "RA-U-10-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-10-001",
+        "questionType": "L2",
+        "ReefID": "R-8643-381"
+      },
+      {
+        "RA_ID": "RA-U-10-002",
+        "questionType": "L2",
+        "ReefID": "R-8441-1288"
+      },
+      {
+        "RA_ID": "RA-U-10-003",
+        "questionType": "L2",
+        "ReefID": "PROV-2102-14925"
+      },
+      {
+        "RA_ID": "RA-U-10-004",
+        "questionType": "L2",
+        "ReefID": "PROV-1951-14937"
+      },
+      {
+        "RA_ID": "RA-U-10-005",
+        "questionType": "L2",
+        "ReefID": "R-8743-725"
+      },
+      {
+        "RA_ID": "RA-U-10-025",
+        "questionType": "L3",
+        "ReefID": "R-8542-096"
+      },
+      {
+        "RA_ID": "RA-U-10-026",
+        "questionType": "L3",
+        "ReefID": "R-8440-354"
+      },
+      {
+        "RA_ID": "RA-U-10-027",
+        "questionType": "L3",
+        "ReefID": "R-8238-507"
+      },
+      {
+        "RA_ID": "RA-U-10-028",
+        "questionType": "L3",
+        "ReefID": "R-8137-082"
+      },
+      {
+        "RA_ID": "RA-U-10-029",
+        "questionType": "L3",
+        "ReefID": "R-8134-186"
+      },
+      {
+        "RA_ID": "RA-U-10-009",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1296"
+      },
+      {
+        "RA_ID": "RA-U-10-010",
+        "questionType": "BPP",
+        "ReefID": "R-8440-163f"
+      },
+      {
+        "RA_ID": "RA-U-10-011",
+        "questionType": "BPP",
+        "ReefID": "R-8643-203"
+      },
+      {
+        "RA_ID": "RA-U-10-012",
+        "questionType": "BPP",
+        "ReefID": "PROV-1134-14394"
+      },
+      {
+        "RA_ID": "RA-U-10-013",
+        "questionType": "BPP",
+        "ReefID": "R-8742-646"
+      },
+      {
+        "RA_ID": "RA-U-10-017",
+        "questionType": "EAE",
+        "ReefID": "R-8543-017"
+      },
+      {
+        "RA_ID": "RA-U-10-018",
+        "questionType": "EAE",
+        "ReefID": "PROV-2091-14928"
+      },
+      {
+        "RA_ID": "RA-U-10-019",
+        "questionType": "EAE",
+        "ReefID": "PROV-1367-14356a"
+      },
+      {
+        "RA_ID": "RA-U-10-020",
+        "questionType": "EAE",
+        "ReefID": "R-8238-534"
+      },
+      {
+        "RA_ID": "RA-U-10-021",
+        "questionType": "EAE",
+        "ReefID": "R-8137-034at"
+      }
+    ]
+  },
+  {
+    "batchNumber": 11,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-11-033",
+        "questionType": "SAR",
+        "ReefID": "PROV-2017-14859"
+      },
+      {
+        "RA_ID": "RA-U-11-036",
+        "questionType": "SAR",
+        "ReefID": "R-8542-020"
+      },
+      {
+        "RA_ID": "RA-U-11-035",
+        "questionType": "SAR",
+        "ReefID": "R-8840-052"
+      },
+      {
+        "RA_ID": "RA-U-11-034",
+        "questionType": "SAR",
+        "ReefID": "R-8542-083b"
+      },
+      {
+        "RA_ID": "RA-U-11-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-11-001",
+        "questionType": "L2",
+        "ReefID": "R-8441-123f"
+      },
+      {
+        "RA_ID": "RA-U-11-002",
+        "questionType": "L2",
+        "ReefID": "R-9042-064"
+      },
+      {
+        "RA_ID": "RA-U-11-003",
+        "questionType": "L2",
+        "ReefID": "PROV-2229-14988"
+      },
+      {
+        "RA_ID": "RA-U-11-004",
+        "questionType": "L2",
+        "ReefID": "R-8440-179"
+      },
+      {
+        "RA_ID": "RA-U-11-005",
+        "questionType": "L2",
+        "ReefID": "R-8339-087"
+      },
+      {
+        "RA_ID": "RA-U-11-025",
+        "questionType": "L3",
+        "ReefID": "R-8441-460"
+      },
+      {
+        "RA_ID": "RA-U-11-026",
+        "questionType": "L3",
+        "ReefID": "R-8441-278h"
+      },
+      {
+        "RA_ID": "RA-U-11-027",
+        "questionType": "L3",
+        "ReefID": "R-9237-035"
+      },
+      {
+        "RA_ID": "RA-U-11-028",
+        "questionType": "L3",
+        "ReefID": "R-8441-1546"
+      },
+      {
+        "RA_ID": "RA-U-11-029",
+        "questionType": "L3",
+        "ReefID": "R-8440-038"
+      },
+      {
+        "RA_ID": "RA-U-11-009",
+        "questionType": "BPP",
+        "ReefID": "R-9239-157"
+      },
+      {
+        "RA_ID": "RA-U-11-010",
+        "questionType": "BPP",
+        "ReefID": "R-8440-497a"
+      },
+      {
+        "RA_ID": "RA-U-11-011",
+        "questionType": "BPP",
+        "ReefID": "R-9240-032"
+      },
+      {
+        "RA_ID": "RA-U-11-012",
+        "questionType": "BPP",
+        "ReefID": "R-9140-629"
+      },
+      {
+        "RA_ID": "RA-U-11-013",
+        "questionType": "BPP",
+        "ReefID": "R-8442-237c"
+      },
+      {
+        "RA_ID": "RA-U-11-017",
+        "questionType": "EAE",
+        "ReefID": "R-8742-180"
+      },
+      {
+        "RA_ID": "RA-U-11-018",
+        "questionType": "EAE",
+        "ReefID": "R-8843-042"
+      },
+      {
+        "RA_ID": "RA-U-11-019",
+        "questionType": "EAE",
+        "ReefID": "R-8440-829"
+      },
+      {
+        "RA_ID": "RA-U-11-020",
+        "questionType": "EAE",
+        "ReefID": "R-8441-097b"
+      },
+      {
+        "RA_ID": "RA-U-11-021",
+        "questionType": "EAE",
+        "ReefID": "R-8441-908c"
+      }
+    ]
+  },
+  {
+    "batchNumber": 12,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-12-036",
+        "questionType": "SAR",
+        "ReefID": "R-8542-524"
+      },
+      {
+        "RA_ID": "RA-U-12-034",
+        "questionType": "SAR",
+        "ReefID": "R-8443-017"
+      },
+      {
+        "RA_ID": "RA-U-12-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-12-035",
+        "questionType": "SAR",
+        "ReefID": "R-9140-1591"
+      },
+      {
+        "RA_ID": "RA-U-12-033",
+        "questionType": "SAR",
+        "ReefID": "R-8741-084"
+      },
+      {
+        "RA_ID": "RA-U-12-001",
+        "questionType": "L2",
+        "ReefID": "R-8741-057"
+      },
+      {
+        "RA_ID": "RA-U-12-002",
+        "questionType": "L2",
+        "ReefID": "R-9240-266"
+      },
+      {
+        "RA_ID": "RA-U-12-003",
+        "questionType": "L2",
+        "ReefID": "R-9237-019"
+      },
+      {
+        "RA_ID": "RA-U-12-004",
+        "questionType": "L2",
+        "ReefID": "R-8542-476"
+      },
+      {
+        "RA_ID": "RA-U-12-005",
+        "questionType": "L2",
+        "ReefID": "R-9141-138"
+      },
+      {
+        "RA_ID": "RA-U-12-025",
+        "questionType": "L3",
+        "ReefID": "R-8441-660d"
+      },
+      {
+        "RA_ID": "RA-U-12-026",
+        "questionType": "L3",
+        "ReefID": "R-8441-087"
+      },
+      {
+        "RA_ID": "RA-U-12-027",
+        "questionType": "L3",
+        "ReefID": "R-8440-511"
+      },
+      {
+        "RA_ID": "RA-U-12-028",
+        "questionType": "L3",
+        "ReefID": "R-8238-711"
+      },
+      {
+        "RA_ID": "RA-U-12-029",
+        "questionType": "L3",
+        "ReefID": "R-8441-228"
+      },
+      {
+        "RA_ID": "RA-U-12-009",
+        "questionType": "BPP",
+        "ReefID": "R-9240-392"
+      },
+      {
+        "RA_ID": "RA-U-12-010",
+        "questionType": "BPP",
+        "ReefID": "R-8742-027"
+      },
+      {
+        "RA_ID": "RA-U-12-011",
+        "questionType": "BPP",
+        "ReefID": "R-9239-113"
+      },
+      {
+        "RA_ID": "RA-U-12-012",
+        "questionType": "BPP",
+        "ReefID": "R-9140-1509"
+      },
+      {
+        "RA_ID": "RA-U-12-013",
+        "questionType": "BPP",
+        "ReefID": "R-8843-043"
+      },
+      {
+        "RA_ID": "RA-U-12-017",
+        "questionType": "EAE",
+        "ReefID": "R-8440-163d"
+      },
+      {
+        "RA_ID": "RA-U-12-018",
+        "questionType": "EAE",
+        "ReefID": "R-8443-106"
+      },
+      {
+        "RA_ID": "RA-U-12-019",
+        "questionType": "EAE",
+        "ReefID": "R-8742-488"
+      },
+      {
+        "RA_ID": "RA-U-12-020",
+        "questionType": "EAE",
+        "ReefID": "R-8742-096"
+      },
+      {
+        "RA_ID": "RA-U-12-021",
+        "questionType": "EAE",
+        "ReefID": "R-8441-450"
+      }
+    ]
+  },
+  {
+    "batchNumber": 13,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-13-035",
+        "questionType": "SAR",
+        "ReefID": "R-8542-103"
+      },
+      {
+        "RA_ID": "RA-U-13-033",
+        "questionType": "SAR",
+        "ReefID": "R-8441-1325"
+      },
+      {
+        "RA_ID": "RA-U-13-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-13-034",
+        "questionType": "SAR",
+        "ReefID": "R-9140-1397"
+      },
+      {
+        "RA_ID": "RA-U-13-036",
+        "questionType": "SAR",
+        "ReefID": "R-8441-1675"
+      },
+      {
+        "RA_ID": "RA-U-13-001",
+        "questionType": "L2",
+        "ReefID": "R-9140-105"
+      },
+      {
+        "RA_ID": "RA-U-13-002",
+        "questionType": "L2",
+        "ReefID": "R-8742-279"
+      },
+      {
+        "RA_ID": "RA-U-13-003",
+        "questionType": "L2",
+        "ReefID": "R-8441-1250"
+      },
+      {
+        "RA_ID": "RA-U-13-004",
+        "questionType": "L2",
+        "ReefID": "R-8339-346"
+      },
+      {
+        "RA_ID": "RA-U-13-005",
+        "questionType": "L2",
+        "ReefID": "PROV-1651-14614"
+      },
+      {
+        "RA_ID": "RA-U-13-025",
+        "questionType": "L3",
+        "ReefID": "R-8743-481"
+      },
+      {
+        "RA_ID": "RA-U-13-026",
+        "questionType": "L3",
+        "ReefID": "R-8441-434a"
+      },
+      {
+        "RA_ID": "RA-U-13-027",
+        "questionType": "L3",
+        "ReefID": "R-8441-1011"
+      },
+      {
+        "RA_ID": "RA-U-13-028",
+        "questionType": "L3",
+        "ReefID": "R-8541-001"
+      },
+      {
+        "RA_ID": "RA-U-13-029",
+        "questionType": "L3",
+        "ReefID": "R-8842-045"
+      },
+      {
+        "RA_ID": "RA-U-13-009",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1713"
+      },
+      {
+        "RA_ID": "RA-U-13-010",
+        "questionType": "BPP",
+        "ReefID": "R-8238-725"
+      },
+      {
+        "RA_ID": "RA-U-13-011",
+        "questionType": "BPP",
+        "ReefID": "R-9140-1165"
+      },
+      {
+        "RA_ID": "RA-U-13-012",
+        "questionType": "BPP",
+        "ReefID": "R-8441-931"
+      },
+      {
+        "RA_ID": "RA-U-13-013",
+        "questionType": "BPP",
+        "ReefID": "R-9140-605"
+      },
+      {
+        "RA_ID": "RA-U-13-017",
+        "questionType": "EAE",
+        "ReefID": "R-8442-080"
+      },
+      {
+        "RA_ID": "RA-U-13-018",
+        "questionType": "EAE",
+        "ReefID": "R-8339-316"
+      },
+      {
+        "RA_ID": "RA-U-13-019",
+        "questionType": "EAE",
+        "ReefID": "R-8339-025"
+      },
+      {
+        "RA_ID": "RA-U-13-020",
+        "questionType": "EAE",
+        "ReefID": "R-9141-168"
+      },
+      {
+        "RA_ID": "RA-U-13-021",
+        "questionType": "EAE",
+        "ReefID": "R-9140-1192"
+      }
+    ]
+  },
+  {
+    "batchNumber": 14,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-14-036",
+        "questionType": "SAR",
+        "ReefID": "R-8643-536"
+      },
+      {
+        "RA_ID": "RA-U-14-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-14-034",
+        "questionType": "SAR",
+        "ReefID": "PROV-2371-15205"
+      },
+      {
+        "RA_ID": "RA-U-14-035",
+        "questionType": "SAR",
+        "ReefID": "R-8338-039"
+      },
+      {
+        "RA_ID": "RA-U-14-033",
+        "questionType": "SAR",
+        "ReefID": "R-8441-1782"
+      },
+      {
+        "RA_ID": "RA-U-14-001",
+        "questionType": "L2",
+        "ReefID": "R-8441-370"
+      },
+      {
+        "RA_ID": "RA-U-14-002",
+        "questionType": "L2",
+        "ReefID": "R-9141-300"
+      },
+      {
+        "RA_ID": "RA-U-14-003",
+        "questionType": "L2",
+        "ReefID": "R-9140-1111"
+      },
+      {
+        "RA_ID": "RA-U-14-004",
+        "questionType": "L2",
+        "ReefID": "R-8137-350"
+      },
+      {
+        "RA_ID": "RA-U-14-005",
+        "questionType": "L2",
+        "ReefID": "R-8440-364c"
+      },
+      {
+        "RA_ID": "RA-U-14-025",
+        "questionType": "L3",
+        "ReefID": "R-9140-1267"
+      },
+      {
+        "RA_ID": "RA-U-14-026",
+        "questionType": "L3",
+        "ReefID": "R-8440-596"
+      },
+      {
+        "RA_ID": "RA-U-14-027",
+        "questionType": "L3",
+        "ReefID": "R-9140-804"
+      },
+      {
+        "RA_ID": "RA-U-14-028",
+        "questionType": "L3",
+        "ReefID": "PROV-2021-15079"
+      },
+      {
+        "RA_ID": "RA-U-14-029",
+        "questionType": "L3",
+        "ReefID": "R-9140-1078"
+      },
+      {
+        "RA_ID": "RA-U-14-009",
+        "questionType": "BPP",
+        "ReefID": "R-8440-536"
+      },
+      {
+        "RA_ID": "RA-U-14-010",
+        "questionType": "BPP",
+        "ReefID": "22-025"
+      },
+      {
+        "RA_ID": "RA-U-14-011",
+        "questionType": "BPP",
+        "ReefID": "PROV-1075-14379"
+      },
+      {
+        "RA_ID": "RA-U-14-012",
+        "questionType": "BPP",
+        "ReefID": "R-8441-351b"
+      },
+      {
+        "RA_ID": "RA-U-14-013",
+        "questionType": "BPP",
+        "ReefID": "R-8238-384"
+      },
+      {
+        "RA_ID": "RA-U-14-017",
+        "questionType": "EAE",
+        "ReefID": "R-8441-1292"
+      },
+      {
+        "RA_ID": "RA-U-14-018",
+        "questionType": "EAE",
+        "ReefID": "R-9140-044"
+      },
+      {
+        "RA_ID": "RA-U-14-019",
+        "questionType": "EAE",
+        "ReefID": "R-9140-558"
+      },
+      {
+        "RA_ID": "RA-U-14-020",
+        "questionType": "EAE",
+        "ReefID": "R-8441-608"
+      },
+      {
+        "RA_ID": "RA-U-14-021",
+        "questionType": "EAE",
+        "ReefID": "R-8441-338"
+      }
+    ]
+  },
+  {
+    "batchNumber": 15,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-15-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-15-036",
+        "questionType": "SAR",
+        "ReefID": "R-9140-1020"
+      },
+      {
+        "RA_ID": "RA-U-15-033",
+        "questionType": "SAR",
+        "ReefID": "R-8544-045"
+      },
+      {
+        "RA_ID": "RA-U-15-035",
+        "questionType": "SAR",
+        "ReefID": "R-8340-127"
+      },
+      {
+        "RA_ID": "RA-U-15-034",
+        "questionType": "SAR",
+        "ReefID": "R-8841-074"
+      },
+      {
+        "RA_ID": "RA-U-15-001",
+        "questionType": "L2",
+        "ReefID": "PROV-1548-14556"
+      },
+      {
+        "RA_ID": "RA-U-15-002",
+        "questionType": "L2",
+        "ReefID": "R-8742-467"
+      },
+      {
+        "RA_ID": "RA-U-15-003",
+        "questionType": "L2",
+        "ReefID": "R-9337-015"
+      },
+      {
+        "RA_ID": "RA-U-15-004",
+        "questionType": "L2",
+        "ReefID": "R-8841-216"
+      },
+      {
+        "RA_ID": "RA-U-15-005",
+        "questionType": "L2",
+        "ReefID": "R-9237-056"
+      },
+      {
+        "RA_ID": "RA-U-15-025",
+        "questionType": "L3",
+        "ReefID": "R-8542-128f"
+      },
+      {
+        "RA_ID": "RA-U-15-026",
+        "questionType": "L3",
+        "ReefID": "PROV-2214-15284"
+      },
+      {
+        "RA_ID": "RA-U-15-027",
+        "questionType": "L3",
+        "ReefID": "R-9141-215"
+      },
+      {
+        "RA_ID": "RA-U-15-028",
+        "questionType": "L3",
+        "ReefID": "R-8441-876"
+      },
+      {
+        "RA_ID": "RA-U-15-029",
+        "questionType": "L3",
+        "ReefID": "PROV-2173-15235"
+      },
+      {
+        "RA_ID": "RA-U-15-009",
+        "questionType": "BPP",
+        "ReefID": "R-8340-060"
+      },
+      {
+        "RA_ID": "RA-U-15-010",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1231"
+      },
+      {
+        "RA_ID": "RA-U-15-011",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1769"
+      },
+      {
+        "RA_ID": "RA-U-15-012",
+        "questionType": "BPP",
+        "ReefID": "R-9140-630"
+      },
+      {
+        "RA_ID": "RA-U-15-013",
+        "questionType": "BPP",
+        "ReefID": "R-8441-064"
+      },
+      {
+        "RA_ID": "RA-U-15-017",
+        "questionType": "EAE",
+        "ReefID": "R-9140-1843"
+      },
+      {
+        "RA_ID": "RA-U-15-018",
+        "questionType": "EAE",
+        "ReefID": "R-8742-450"
+      },
+      {
+        "RA_ID": "RA-U-15-019",
+        "questionType": "EAE",
+        "ReefID": "R-8840-365"
+      },
+      {
+        "RA_ID": "RA-U-15-020",
+        "questionType": "EAE",
+        "ReefID": "R-9240-435"
+      },
+      {
+        "RA_ID": "RA-U-15-021",
+        "questionType": "EAE",
+        "ReefID": "R-8544-074"
+      }
+    ]
+  },
+  {
+    "batchNumber": 16,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-16-034",
+        "questionType": "SAR",
+        "ReefID": "R-9140-059"
+      },
+      {
+        "RA_ID": "RA-U-16-035",
+        "questionType": "SAR",
+        "ReefID": "R-9240-425"
+      },
+      {
+        "RA_ID": "RA-U-16-036",
+        "questionType": "SAR",
+        "ReefID": "R-8441-1229b"
+      },
+      {
+        "RA_ID": "RA-U-16-033",
+        "questionType": "SAR",
+        "ReefID": "R-9140-665"
+      },
+      {
+        "RA_ID": "RA-U-16-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-16-001",
+        "questionType": "L2",
+        "ReefID": "R-8238-020"
+      },
+      {
+        "RA_ID": "RA-U-16-002",
+        "questionType": "L2",
+        "ReefID": "PROV-2079-15004"
+      },
+      {
+        "RA_ID": "RA-U-16-003",
+        "questionType": "L2",
+        "ReefID": "R-8543-012"
+      },
+      {
+        "RA_ID": "RA-U-16-004",
+        "questionType": "L2",
+        "ReefID": "R-8442-253"
+      },
+      {
+        "RA_ID": "RA-U-16-005",
+        "questionType": "L2",
+        "ReefID": "R-8742-706"
+      },
+      {
+        "RA_ID": "RA-U-16-025",
+        "questionType": "L3",
+        "ReefID": "R-8841-137"
+      },
+      {
+        "RA_ID": "RA-U-16-026",
+        "questionType": "L3",
+        "ReefID": "PROV-2047-15098"
+      },
+      {
+        "RA_ID": "RA-U-16-027",
+        "questionType": "L3",
+        "ReefID": "R-9140-1164"
+      },
+      {
+        "RA_ID": "RA-U-16-028",
+        "questionType": "L3",
+        "ReefID": "PROV-1184-14291"
+      },
+      {
+        "RA_ID": "RA-U-16-029",
+        "questionType": "L3",
+        "ReefID": "PROV-1949-14956"
+      },
+      {
+        "RA_ID": "RA-U-16-009",
+        "questionType": "BPP",
+        "ReefID": "R-8441-656"
+      },
+      {
+        "RA_ID": "RA-U-16-010",
+        "questionType": "BPP",
+        "ReefID": "R-9140-478"
+      },
+      {
+        "RA_ID": "RA-U-16-011",
+        "questionType": "BPP",
+        "ReefID": "R-8743-669"
+      },
+      {
+        "RA_ID": "RA-U-16-012",
+        "questionType": "BPP",
+        "ReefID": "R-8238-269"
+      },
+      {
+        "RA_ID": "RA-U-16-013",
+        "questionType": "BPP",
+        "ReefID": "R-8840-171"
+      },
+      {
+        "RA_ID": "RA-U-16-017",
+        "questionType": "EAE",
+        "ReefID": "R-8743-590"
+      },
+      {
+        "RA_ID": "RA-U-16-018",
+        "questionType": "EAE",
+        "ReefID": "R-8440-660"
+      },
+      {
+        "RA_ID": "RA-U-16-019",
+        "questionType": "EAE",
+        "ReefID": "R-8137-078"
+      },
+      {
+        "RA_ID": "RA-U-16-020",
+        "questionType": "EAE",
+        "ReefID": "R-8440-525a"
+      },
+      {
+        "RA_ID": "RA-U-16-021",
+        "questionType": "EAE",
+        "ReefID": "R-9240-311"
+      }
+    ]
+  },
+  {
+    "batchNumber": 17,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-17-033",
+        "questionType": "SAR",
+        "ReefID": "R-8743-214"
+      },
+      {
+        "RA_ID": "RA-U-17-035",
+        "questionType": "SAR",
+        "ReefID": "R-8440-533"
+      },
+      {
+        "RA_ID": "RA-U-17-036",
+        "questionType": "SAR",
+        "ReefID": "R-8440-127"
+      },
+      {
+        "RA_ID": "RA-U-17-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-17-034",
+        "questionType": "SAR",
+        "ReefID": "R-8442-103"
+      },
+      {
+        "RA_ID": "RA-U-17-001",
+        "questionType": "L2",
+        "ReefID": "R-8544-046"
+      },
+      {
+        "RA_ID": "RA-U-17-002",
+        "questionType": "L2",
+        "ReefID": "R-9140-505"
+      },
+      {
+        "RA_ID": "RA-U-17-003",
+        "questionType": "L2",
+        "ReefID": "R-9240-210"
+      },
+      {
+        "RA_ID": "RA-U-17-004",
+        "questionType": "L2",
+        "ReefID": "R-9140-1663"
+      },
+      {
+        "RA_ID": "RA-U-17-005",
+        "questionType": "L2",
+        "ReefID": "R-8238-364"
+      },
+      {
+        "RA_ID": "RA-U-17-025",
+        "questionType": "L3",
+        "ReefID": "R-9141-258"
+      },
+      {
+        "RA_ID": "RA-U-17-026",
+        "questionType": "L3",
+        "ReefID": "R-9140-706"
+      },
+      {
+        "RA_ID": "RA-U-17-027",
+        "questionType": "L3",
+        "ReefID": "R-9337-048"
+      },
+      {
+        "RA_ID": "RA-U-17-028",
+        "questionType": "L3",
+        "ReefID": "R-8137-304"
+      },
+      {
+        "RA_ID": "RA-U-17-029",
+        "questionType": "L3",
+        "ReefID": "R-8441-1399a"
+      },
+      {
+        "RA_ID": "RA-U-17-009",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1807"
+      },
+      {
+        "RA_ID": "RA-U-17-010",
+        "questionType": "BPP",
+        "ReefID": "R-8440-539b"
+      },
+      {
+        "RA_ID": "RA-U-17-011",
+        "questionType": "BPP",
+        "ReefID": "R-9140-042"
+      },
+      {
+        "RA_ID": "RA-U-17-012",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1381"
+      },
+      {
+        "RA_ID": "RA-U-17-013",
+        "questionType": "BPP",
+        "ReefID": "R-8238-616"
+      },
+      {
+        "RA_ID": "RA-U-17-017",
+        "questionType": "EAE",
+        "ReefID": "R-9237-023"
+      },
+      {
+        "RA_ID": "RA-U-17-018",
+        "questionType": "EAE",
+        "ReefID": "R-8441-1013c"
+      },
+      {
+        "RA_ID": "RA-U-17-019",
+        "questionType": "EAE",
+        "ReefID": "R-8441-095c"
+      },
+      {
+        "RA_ID": "RA-U-17-020",
+        "questionType": "EAE",
+        "ReefID": "R-9140-211"
+      },
+      {
+        "RA_ID": "RA-U-17-021",
+        "questionType": "EAE",
+        "ReefID": "R-9141-155"
+      }
+    ]
+  },
+  {
+    "batchNumber": 18,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-18-033",
+        "questionType": "SAR",
+        "ReefID": "R-8441-502"
+      },
+      {
+        "RA_ID": "RA-U-18-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-18-034",
+        "questionType": "SAR",
+        "ReefID": "R-8542-510"
+      },
+      {
+        "RA_ID": "RA-U-18-035",
+        "questionType": "SAR",
+        "ReefID": "R-9140-074"
+      },
+      {
+        "RA_ID": "RA-U-18-036",
+        "questionType": "SAR",
+        "ReefID": "R-8440-525d"
+      },
+      {
+        "RA_ID": "RA-U-18-001",
+        "questionType": "L2",
+        "ReefID": "R-8138-103"
+      },
+      {
+        "RA_ID": "RA-U-18-002",
+        "questionType": "L2",
+        "ReefID": "R-9140-165"
+      },
+      {
+        "RA_ID": "RA-U-18-003",
+        "questionType": "L2",
+        "ReefID": "R-9140-965"
+      },
+      {
+        "RA_ID": "RA-U-18-004",
+        "questionType": "L2",
+        "ReefID": "R-8441-1282b"
+      },
+      {
+        "RA_ID": "RA-U-18-005",
+        "questionType": "L2",
+        "ReefID": "R-8441-953"
+      },
+      {
+        "RA_ID": "RA-U-18-025",
+        "questionType": "L3",
+        "ReefID": "R-8544-035"
+      },
+      {
+        "RA_ID": "RA-U-18-026",
+        "questionType": "L3",
+        "ReefID": "R-8238-287"
+      },
+      {
+        "RA_ID": "RA-U-18-027",
+        "questionType": "L3",
+        "ReefID": "R-8743-684"
+      },
+      {
+        "RA_ID": "RA-U-18-028",
+        "questionType": "L3",
+        "ReefID": "R-8238-051"
+      },
+      {
+        "RA_ID": "RA-U-18-029",
+        "questionType": "L3",
+        "ReefID": "R-9140-1264"
+      },
+      {
+        "RA_ID": "RA-U-18-009",
+        "questionType": "BPP",
+        "ReefID": "R-9141-204"
+      },
+      {
+        "RA_ID": "RA-U-18-010",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1076"
+      },
+      {
+        "RA_ID": "RA-U-18-011",
+        "questionType": "BPP",
+        "ReefID": "R-8441-625"
+      },
+      {
+        "RA_ID": "RA-U-18-012",
+        "questionType": "BPP",
+        "ReefID": "R-8238-037"
+      },
+      {
+        "RA_ID": "RA-U-18-013",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1696"
+      },
+      {
+        "RA_ID": "RA-U-18-017",
+        "questionType": "EAE",
+        "ReefID": "R-8442-027"
+      },
+      {
+        "RA_ID": "RA-U-18-018",
+        "questionType": "EAE",
+        "ReefID": "R-8542-213"
+      },
+      {
+        "RA_ID": "RA-U-18-019",
+        "questionType": "EAE",
+        "ReefID": "R-9240-258"
+      },
+      {
+        "RA_ID": "RA-U-18-020",
+        "questionType": "EAE",
+        "ReefID": "R-9140-1743"
+      },
+      {
+        "RA_ID": "RA-U-18-021",
+        "questionType": "EAE",
+        "ReefID": "R-8441-1301"
+      }
+    ]
+  },
+  {
+    "batchNumber": 19,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-19-035",
+        "questionType": "SAR",
+        "ReefID": "23-087"
+      },
+      {
+        "RA_ID": "RA-U-19-036",
+        "questionType": "SAR",
+        "ReefID": "R-9140-1106"
+      },
+      {
+        "RA_ID": "RA-U-19-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-19-033",
+        "questionType": "SAR",
+        "ReefID": "R-8441-1533"
+      },
+      {
+        "RA_ID": "RA-U-19-034",
+        "questionType": "SAR",
+        "ReefID": "R-9140-823"
+      },
+      {
+        "RA_ID": "RA-U-19-001",
+        "questionType": "L2",
+        "ReefID": "R-8441-1300"
+      },
+      {
+        "RA_ID": "RA-U-19-002",
+        "questionType": "L2",
+        "ReefID": "R-8238-841"
+      },
+      {
+        "RA_ID": "RA-U-19-003",
+        "questionType": "L2",
+        "ReefID": "R-9140-1518"
+      },
+      {
+        "RA_ID": "RA-U-19-004",
+        "questionType": "L2",
+        "ReefID": "R-8643-402"
+      },
+      {
+        "RA_ID": "RA-U-19-005",
+        "questionType": "L2",
+        "ReefID": "R-8542-146"
+      },
+      {
+        "RA_ID": "RA-U-19-025",
+        "questionType": "L3",
+        "ReefID": "R-8440-140"
+      },
+      {
+        "RA_ID": "RA-U-19-026",
+        "questionType": "L3",
+        "ReefID": "R-8841-119"
+      },
+      {
+        "RA_ID": "RA-U-19-027",
+        "questionType": "L3",
+        "ReefID": "R-8544-047"
+      },
+      {
+        "RA_ID": "RA-U-19-028",
+        "questionType": "L3",
+        "ReefID": "R-8441-944"
+      },
+      {
+        "RA_ID": "RA-U-19-029",
+        "questionType": "L3",
+        "ReefID": "R-9140-637"
+      },
+      {
+        "RA_ID": "RA-U-19-009",
+        "questionType": "BPP",
+        "ReefID": "R-8441-827"
+      },
+      {
+        "RA_ID": "RA-U-19-010",
+        "questionType": "BPP",
+        "ReefID": "R-9140-034"
+      },
+      {
+        "RA_ID": "RA-U-19-011",
+        "questionType": "BPP",
+        "ReefID": "R-8440-388g"
+      },
+      {
+        "RA_ID": "RA-U-19-012",
+        "questionType": "BPP",
+        "ReefID": "R-8440-287"
+      },
+      {
+        "RA_ID": "RA-U-19-013",
+        "questionType": "BPP",
+        "ReefID": "R-8339-390"
+      },
+      {
+        "RA_ID": "RA-U-19-017",
+        "questionType": "EAE",
+        "ReefID": "R-9140-657"
+      },
+      {
+        "RA_ID": "RA-U-19-018",
+        "questionType": "EAE",
+        "ReefID": "R-8441-1768"
+      },
+      {
+        "RA_ID": "RA-U-19-019",
+        "questionType": "EAE",
+        "ReefID": "R-8643-199"
+      },
+      {
+        "RA_ID": "RA-U-19-020",
+        "questionType": "EAE",
+        "ReefID": "R-8340-071"
+      },
+      {
+        "RA_ID": "RA-U-19-021",
+        "questionType": "EAE",
+        "ReefID": "R-8441-696"
+      }
+    ]
+  },
+  {
+    "batchNumber": 20,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-20-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-20-034",
+        "questionType": "SAR",
+        "ReefID": "R-8137-105"
+      },
+      {
+        "RA_ID": "RA-U-20-036",
+        "questionType": "SAR",
+        "ReefID": "PROV-2220-15252"
+      },
+      {
+        "RA_ID": "RA-U-20-033",
+        "questionType": "SAR",
+        "ReefID": "R-9240-132"
+      },
+      {
+        "RA_ID": "RA-U-20-035",
+        "questionType": "SAR",
+        "ReefID": "R-9140-802"
+      },
+      {
+        "RA_ID": "RA-U-20-001",
+        "questionType": "L2",
+        "ReefID": "R-8742-088"
+      },
+      {
+        "RA_ID": "RA-U-20-002",
+        "questionType": "L2",
+        "ReefID": "R-8137-370"
+      },
+      {
+        "RA_ID": "RA-U-20-003",
+        "questionType": "L2",
+        "ReefID": "R-9140-960"
+      },
+      {
+        "RA_ID": "RA-U-20-004",
+        "questionType": "L2",
+        "ReefID": "R-8842-008"
+      },
+      {
+        "RA_ID": "RA-U-20-005",
+        "questionType": "L2",
+        "ReefID": "R-9141-218"
+      },
+      {
+        "RA_ID": "RA-U-20-025",
+        "questionType": "L3",
+        "ReefID": "R-8441-1151"
+      },
+      {
+        "RA_ID": "RA-U-20-026",
+        "questionType": "L3",
+        "ReefID": "R-8643-052a"
+      },
+      {
+        "RA_ID": "RA-U-20-027",
+        "questionType": "L3",
+        "ReefID": "R-9140-949"
+      },
+      {
+        "RA_ID": "RA-U-20-028",
+        "questionType": "L3",
+        "ReefID": "R-9140-837"
+      },
+      {
+        "RA_ID": "RA-U-20-029",
+        "questionType": "L3",
+        "ReefID": "R-8238-007"
+      },
+      {
+        "RA_ID": "RA-U-20-009",
+        "questionType": "BPP",
+        "ReefID": "R-9141-257"
+      },
+      {
+        "RA_ID": "RA-U-20-010",
+        "questionType": "BPP",
+        "ReefID": "R-8441-301"
+      },
+      {
+        "RA_ID": "RA-U-20-011",
+        "questionType": "BPP",
+        "ReefID": "R-8134-154"
+      },
+      {
+        "RA_ID": "RA-U-20-012",
+        "questionType": "BPP",
+        "ReefID": "R-8440-569"
+      },
+      {
+        "RA_ID": "RA-U-20-013",
+        "questionType": "BPP",
+        "ReefID": "R-8843-017"
+      },
+      {
+        "RA_ID": "RA-U-20-017",
+        "questionType": "EAE",
+        "ReefID": "R-8138-064"
+      },
+      {
+        "RA_ID": "RA-U-20-018",
+        "questionType": "EAE",
+        "ReefID": "22-159"
+      },
+      {
+        "RA_ID": "RA-U-20-019",
+        "questionType": "EAE",
+        "ReefID": "R-8441-048"
+      },
+      {
+        "RA_ID": "RA-U-20-020",
+        "questionType": "EAE",
+        "ReefID": "R-8841-071"
+      },
+      {
+        "RA_ID": "RA-U-20-021",
+        "questionType": "EAE",
+        "ReefID": "R-8743-691"
+      }
+    ]
+  },
+  {
+    "batchNumber": 21,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-21-033",
+        "questionType": "SAR",
+        "ReefID": "R-8441-045"
+      },
+      {
+        "RA_ID": "RA-U-21-035",
+        "questionType": "SAR",
+        "ReefID": "R-8741-088"
+      },
+      {
+        "RA_ID": "RA-U-21-036",
+        "questionType": "SAR",
+        "ReefID": "R-8340-037"
+      },
+      {
+        "RA_ID": "RA-U-21-034",
+        "questionType": "SAR",
+        "ReefID": "R-8841-110"
+      },
+      {
+        "RA_ID": "RA-U-21-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-21-001",
+        "questionType": "L2",
+        "ReefID": "R-8541-030"
+      },
+      {
+        "RA_ID": "RA-U-21-002",
+        "questionType": "L2",
+        "ReefID": "R-8339-338"
+      },
+      {
+        "RA_ID": "RA-U-21-003",
+        "questionType": "L2",
+        "ReefID": "R-9141-052"
+      },
+      {
+        "RA_ID": "RA-U-21-004",
+        "questionType": "L2",
+        "ReefID": "R-9140-064"
+      },
+      {
+        "RA_ID": "RA-U-21-005",
+        "questionType": "L2",
+        "ReefID": "R-9140-950"
+      },
+      {
+        "RA_ID": "RA-U-21-025",
+        "questionType": "L3",
+        "ReefID": "PROV-2207-15241"
+      },
+      {
+        "RA_ID": "RA-U-21-026",
+        "questionType": "L3",
+        "ReefID": "R-8339-400"
+      },
+      {
+        "RA_ID": "RA-U-21-027",
+        "questionType": "L3",
+        "ReefID": "R-8440-409"
+      },
+      {
+        "RA_ID": "RA-U-21-028",
+        "questionType": "L3",
+        "ReefID": "R-8842-058"
+      },
+      {
+        "RA_ID": "RA-U-21-029",
+        "questionType": "L3",
+        "ReefID": "R-8440-163c"
+      },
+      {
+        "RA_ID": "RA-U-21-009",
+        "questionType": "BPP",
+        "ReefID": "R-8441-2075"
+      },
+      {
+        "RA_ID": "RA-U-21-010",
+        "questionType": "BPP",
+        "ReefID": "PROV-1073-14260"
+      },
+      {
+        "RA_ID": "RA-U-21-011",
+        "questionType": "BPP",
+        "ReefID": "R-8441-969f"
+      },
+      {
+        "RA_ID": "RA-U-21-012",
+        "questionType": "BPP",
+        "ReefID": "R-8440-860"
+      },
+      {
+        "RA_ID": "RA-U-21-013",
+        "questionType": "BPP",
+        "ReefID": "R-8741-107a"
+      },
+      {
+        "RA_ID": "RA-U-21-017",
+        "questionType": "EAE",
+        "ReefID": "R-8742-684"
+      },
+      {
+        "RA_ID": "RA-U-21-018",
+        "questionType": "EAE",
+        "ReefID": "R-8441-020e"
+      },
+      {
+        "RA_ID": "RA-U-21-019",
+        "questionType": "EAE",
+        "ReefID": "R-8137-490"
+      },
+      {
+        "RA_ID": "RA-U-21-020",
+        "questionType": "EAE",
+        "ReefID": "R-8441-738"
+      },
+      {
+        "RA_ID": "RA-U-21-021",
+        "questionType": "EAE",
+        "ReefID": "R-8135-025"
+      }
+    ]
+  },
+  {
+    "batchNumber": 22,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-22-033",
+        "questionType": "SAR",
+        "ReefID": "R-8542-198"
+      },
+      {
+        "RA_ID": "RA-U-22-036",
+        "questionType": "SAR",
+        "ReefID": "R-8440-676"
+      },
+      {
+        "RA_ID": "RA-U-22-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-22-034",
+        "questionType": "SAR",
+        "ReefID": "R-8440-719"
+      },
+      {
+        "RA_ID": "RA-U-22-035",
+        "questionType": "SAR",
+        "ReefID": "R-8841-184"
+      },
+      {
+        "RA_ID": "RA-U-22-001",
+        "questionType": "L2",
+        "ReefID": "R-8339-190"
+      },
+      {
+        "RA_ID": "RA-U-22-002",
+        "questionType": "L2",
+        "ReefID": "PROV-1333-14359"
+      },
+      {
+        "RA_ID": "RA-U-22-003",
+        "questionType": "L2",
+        "ReefID": "R-8339-076"
+      },
+      {
+        "RA_ID": "RA-U-22-004",
+        "questionType": "L2",
+        "ReefID": "PROV-1948-14958"
+      },
+      {
+        "RA_ID": "RA-U-22-005",
+        "questionType": "L2",
+        "ReefID": "R-8238-244"
+      },
+      {
+        "RA_ID": "RA-U-22-025",
+        "questionType": "L3",
+        "ReefID": "PROV-2101-14917"
+      },
+      {
+        "RA_ID": "RA-U-22-026",
+        "questionType": "L3",
+        "ReefID": "R-8743-694"
+      },
+      {
+        "RA_ID": "RA-U-22-027",
+        "questionType": "L3",
+        "ReefID": "R-8542-431b"
+      },
+      {
+        "RA_ID": "RA-U-22-028",
+        "questionType": "L3",
+        "ReefID": "R-8841-078"
+      },
+      {
+        "RA_ID": "RA-U-22-029",
+        "questionType": "L3",
+        "ReefID": "R-8643-065"
+      },
+      {
+        "RA_ID": "RA-U-22-009",
+        "questionType": "BPP",
+        "ReefID": "R-8137-236"
+      },
+      {
+        "RA_ID": "RA-U-22-010",
+        "questionType": "BPP",
+        "ReefID": "R-8743-598"
+      },
+      {
+        "RA_ID": "RA-U-22-011",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1238"
+      },
+      {
+        "RA_ID": "RA-U-22-012",
+        "questionType": "BPP",
+        "ReefID": "R-8440-634"
+      },
+      {
+        "RA_ID": "RA-U-22-013",
+        "questionType": "BPP",
+        "ReefID": "R-8441-065"
+      },
+      {
+        "RA_ID": "RA-U-22-017",
+        "questionType": "EAE",
+        "ReefID": "R-8441-2116"
+      },
+      {
+        "RA_ID": "RA-U-22-018",
+        "questionType": "EAE",
+        "ReefID": "R-8440-377d"
+      },
+      {
+        "RA_ID": "RA-U-22-019",
+        "questionType": "EAE",
+        "ReefID": "R-8440-601"
+      },
+      {
+        "RA_ID": "RA-U-22-020",
+        "questionType": "EAE",
+        "ReefID": "R-8440-273"
+      },
+      {
+        "RA_ID": "RA-U-22-021",
+        "questionType": "EAE",
+        "ReefID": "R-8441-336"
+      }
+    ]
+  },
+  {
+    "batchNumber": 23,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-23-035",
+        "questionType": "SAR",
+        "ReefID": "R-8841-153"
+      },
+      {
+        "RA_ID": "RA-U-23-033",
+        "questionType": "SAR",
+        "ReefID": "PROV-2099-15243"
+      },
+      {
+        "RA_ID": "RA-U-23-036",
+        "questionType": "SAR",
+        "ReefID": "12-019"
+      },
+      {
+        "RA_ID": "RA-U-23-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-23-034",
+        "questionType": "SAR",
+        "ReefID": "R-8544-072"
+      },
+      {
+        "RA_ID": "RA-U-23-001",
+        "questionType": "L2",
+        "ReefID": "R-8643-540"
+      },
+      {
+        "RA_ID": "RA-U-23-002",
+        "questionType": "L2",
+        "ReefID": "R-8441-1646"
+      },
+      {
+        "RA_ID": "RA-U-23-003",
+        "questionType": "L2",
+        "ReefID": "R-8943-022"
+      },
+      {
+        "RA_ID": "RA-U-23-004",
+        "questionType": "L2",
+        "ReefID": "R-8338-026"
+      },
+      {
+        "RA_ID": "RA-U-23-005",
+        "questionType": "L2",
+        "ReefID": "R-8238-360"
+      },
+      {
+        "RA_ID": "RA-U-23-025",
+        "questionType": "L3",
+        "ReefID": "R-8138-074"
+      },
+      {
+        "RA_ID": "RA-U-23-026",
+        "questionType": "L3",
+        "ReefID": "R-8440-037"
+      },
+      {
+        "RA_ID": "RA-U-23-027",
+        "questionType": "L3",
+        "ReefID": "PROV-1985-15019"
+      },
+      {
+        "RA_ID": "RA-U-23-028",
+        "questionType": "L3",
+        "ReefID": "R-8338-042"
+      },
+      {
+        "RA_ID": "RA-U-23-029",
+        "questionType": "L3",
+        "ReefID": "PROV-1074-14259a"
+      },
+      {
+        "RA_ID": "RA-U-23-009",
+        "questionType": "BPP",
+        "ReefID": "R-8440-576"
+      },
+      {
+        "RA_ID": "RA-U-23-010",
+        "questionType": "BPP",
+        "ReefID": "R-8440-546"
+      },
+      {
+        "RA_ID": "RA-U-23-011",
+        "questionType": "BPP",
+        "ReefID": "R-8441-602"
+      },
+      {
+        "RA_ID": "RA-U-23-012",
+        "questionType": "BPP",
+        "ReefID": "R-8441-826"
+      },
+      {
+        "RA_ID": "RA-U-23-013",
+        "questionType": "BPP",
+        "ReefID": "R-8441-1904"
+      },
+      {
+        "RA_ID": "RA-U-23-017",
+        "questionType": "EAE",
+        "ReefID": "R-8741-106"
+      },
+      {
+        "RA_ID": "RA-U-23-018",
+        "questionType": "EAE",
+        "ReefID": "R-8238-923"
+      },
+      {
+        "RA_ID": "RA-U-23-019",
+        "questionType": "EAE",
+        "ReefID": "R-8841-129"
+      },
+      {
+        "RA_ID": "RA-U-23-020",
+        "questionType": "EAE",
+        "ReefID": "R-8842-070"
+      },
+      {
+        "RA_ID": "RA-U-23-021",
+        "questionType": "EAE",
+        "ReefID": "R-8542-140b"
+      }
+    ]
+  },
+  {
+    "batchNumber": 24,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-24-034",
+        "questionType": "SAR",
+        "ReefID": "R-8741-123"
+      },
+      {
+        "RA_ID": "RA-U-24-036",
+        "questionType": "SAR",
+        "ReefID": "R-8643-215c"
+      },
+      {
+        "RA_ID": "RA-U-24-035",
+        "questionType": "SAR",
+        "ReefID": "R-8238-186"
+      },
+      {
+        "RA_ID": "RA-U-24-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-24-033",
+        "questionType": "SAR",
+        "ReefID": "PROV-1799-14690"
+      },
+      {
+        "RA_ID": "RA-U-24-001",
+        "questionType": "L2",
+        "ReefID": "R-8138-035"
+      },
+      {
+        "RA_ID": "RA-U-24-002",
+        "questionType": "L2",
+        "ReefID": "20-080"
+      },
+      {
+        "RA_ID": "RA-U-24-003",
+        "questionType": "L2",
+        "ReefID": "R-8742-065"
+      },
+      {
+        "RA_ID": "RA-U-24-004",
+        "questionType": "L2",
+        "ReefID": "PROV-2162-14982"
+      },
+      {
+        "RA_ID": "RA-U-24-005",
+        "questionType": "L2",
+        "ReefID": "PROV-1333-14360"
+      },
+      {
+        "RA_ID": "RA-U-24-025",
+        "questionType": "L3",
+        "ReefID": "R-8541-034"
+      },
+      {
+        "RA_ID": "RA-U-24-026",
+        "questionType": "L3",
+        "ReefID": "R-8741-125"
+      },
+      {
+        "RA_ID": "RA-U-24-027",
+        "questionType": "L3",
+        "ReefID": "R-8840-012"
+      },
+      {
+        "RA_ID": "RA-U-24-028",
+        "questionType": "L3",
+        "ReefID": "R-8643-204"
+      },
+      {
+        "RA_ID": "RA-U-24-029",
+        "questionType": "L3",
+        "ReefID": "R-8238-448"
+      },
+      {
+        "RA_ID": "RA-U-24-009",
+        "questionType": "BPP",
+        "ReefID": "R-8842-081"
+      },
+      {
+        "RA_ID": "RA-U-24-010",
+        "questionType": "BPP",
+        "ReefID": "R-8133-002"
+      },
+      {
+        "RA_ID": "RA-U-24-011",
+        "questionType": "BPP",
+        "ReefID": "R-8133-000"
+      },
+      {
+        "RA_ID": "RA-U-24-012",
+        "questionType": "BPP",
+        "ReefID": "R-8137-333"
+      },
+      {
+        "RA_ID": "RA-U-24-013",
+        "questionType": "BPP",
+        "ReefID": "R-8134-002"
+      },
+      {
+        "RA_ID": "RA-U-24-017",
+        "questionType": "EAE",
+        "ReefID": "R-8441-167a"
+      },
+      {
+        "RA_ID": "RA-U-24-018",
+        "questionType": "EAE",
+        "ReefID": "R-8743-604"
+      },
+      {
+        "RA_ID": "RA-U-24-019",
+        "questionType": "EAE",
+        "ReefID": "R-8842-083"
+      },
+      {
+        "RA_ID": "RA-U-24-020",
+        "questionType": "EAE",
+        "ReefID": "R-8642-064"
+      },
+      {
+        "RA_ID": "RA-U-24-021",
+        "questionType": "EAE",
+        "ReefID": "R-8643-673"
+      }
+    ]
+  },
+  {
+    "batchNumber": 25,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-25-035",
+        "questionType": "SAR",
+        "ReefID": "R-8137-352"
+      },
+      {
+        "RA_ID": "RA-U-25-036",
+        "questionType": "SAR",
+        "ReefID": "R-8138-000"
+      },
+      {
+        "RA_ID": "RA-U-25-033",
+        "questionType": "SAR",
+        "ReefID": "R-8643-335"
+      },
+      {
+        "RA_ID": "RA-U-25-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-25-034",
+        "questionType": "SAR",
+        "ReefID": "R-8137-310"
+      },
+      {
+        "RA_ID": "RA-U-25-001",
+        "questionType": "L2",
+        "ReefID": "R-8742-167"
+      },
+      {
+        "RA_ID": "RA-U-25-002",
+        "questionType": "L2",
+        "ReefID": "PROV-1471-14522"
+      },
+      {
+        "RA_ID": "RA-U-25-003",
+        "questionType": "L2",
+        "ReefID": "R-8134-084"
+      },
+      {
+        "RA_ID": "RA-U-25-004",
+        "questionType": "L2",
+        "ReefID": "R-8544-034"
+      },
+      {
+        "RA_ID": "RA-U-25-005",
+        "questionType": "L2",
+        "ReefID": "R-8544-077"
+      },
+      {
+        "RA_ID": "RA-U-25-025",
+        "questionType": "L3",
+        "ReefID": "PROV-2091-15050"
+      },
+      {
+        "RA_ID": "RA-U-25-026",
+        "questionType": "L3",
+        "ReefID": "20-225"
+      },
+      {
+        "RA_ID": "RA-U-25-027",
+        "questionType": "L3",
+        "ReefID": "PROV-2129-14930a"
+      },
+      {
+        "RA_ID": "RA-U-25-028",
+        "questionType": "L3",
+        "ReefID": "R-8543-028"
+      },
+      {
+        "RA_ID": "RA-U-25-029",
+        "questionType": "L3",
+        "ReefID": "PROV-1180-14286"
+      },
+      {
+        "RA_ID": "RA-U-25-009",
+        "questionType": "BPP",
+        "ReefID": "R-8743-195"
+      },
+      {
+        "RA_ID": "RA-U-25-010",
+        "questionType": "BPP",
+        "ReefID": "R-8238-165"
+      },
+      {
+        "RA_ID": "RA-U-25-011",
+        "questionType": "BPP",
+        "ReefID": "R-8138-055"
+      },
+      {
+        "RA_ID": "RA-U-25-012",
+        "questionType": "BPP",
+        "ReefID": "R-8743-581"
+      },
+      {
+        "RA_ID": "RA-U-25-013",
+        "questionType": "BPP",
+        "ReefID": "R-8238-452"
+      },
+      {
+        "RA_ID": "RA-U-25-017",
+        "questionType": "EAE",
+        "ReefID": "R-8841-162"
+      },
+      {
+        "RA_ID": "RA-U-25-018",
+        "questionType": "EAE",
+        "ReefID": "PROV-1134-14400"
+      },
+      {
+        "RA_ID": "RA-U-25-019",
+        "questionType": "EAE",
+        "ReefID": "R-8238-369"
+      },
+      {
+        "RA_ID": "RA-U-25-020",
+        "questionType": "EAE",
+        "ReefID": "PROV-2217-15257"
+      },
+      {
+        "RA_ID": "RA-U-25-021",
+        "questionType": "EAE",
+        "ReefID": "PROV-2165-15266"
+      }
+    ]
+  },
+  {
+    "batchNumber": 26,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-26-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-26-035",
+        "questionType": "SAR",
+        "ReefID": "R-8542-430"
+      },
+      {
+        "RA_ID": "RA-U-26-033",
+        "questionType": "SAR",
+        "ReefID": "R-8135-093"
+      },
+      {
+        "RA_ID": "RA-U-26-036",
+        "questionType": "SAR",
+        "ReefID": "R-8339-163"
+      },
+      {
+        "RA_ID": "RA-U-26-034",
+        "questionType": "SAR",
+        "ReefID": "R-8743-326"
+      },
+      {
+        "RA_ID": "RA-U-26-001",
+        "questionType": "L2",
+        "ReefID": "R-8238-701"
+      },
+      {
+        "RA_ID": "RA-U-26-002",
+        "questionType": "L2",
+        "ReefID": "PROV-1768-14666"
+      },
+      {
+        "RA_ID": "RA-U-26-003",
+        "questionType": "L2",
+        "ReefID": "R-8841-008"
+      },
+      {
+        "RA_ID": "RA-U-26-004",
+        "questionType": "L2",
+        "ReefID": "14-010"
+      },
+      {
+        "RA_ID": "RA-U-26-005",
+        "questionType": "L2",
+        "ReefID": "PROV-2225-15015"
+      },
+      {
+        "RA_ID": "RA-U-26-025",
+        "questionType": "L3",
+        "ReefID": "R-8543-013"
+      },
+      {
+        "RA_ID": "RA-U-26-026",
+        "questionType": "L3",
+        "ReefID": "R-8137-311"
+      },
+      {
+        "RA_ID": "RA-U-26-027",
+        "questionType": "L3",
+        "ReefID": "R-8238-367bf"
+      },
+      {
+        "RA_ID": "RA-U-26-028",
+        "questionType": "L3",
+        "ReefID": "R-8238-850"
+      },
+      {
+        "RA_ID": "RA-U-26-029",
+        "questionType": "L3",
+        "ReefID": "R-8238-729"
+      },
+      {
+        "RA_ID": "RA-U-26-009",
+        "questionType": "BPP",
+        "ReefID": "R-8743-296"
+      },
+      {
+        "RA_ID": "RA-U-26-010",
+        "questionType": "BPP",
+        "ReefID": "R-8238-684"
+      },
+      {
+        "RA_ID": "RA-U-26-011",
+        "questionType": "BPP",
+        "ReefID": "R-8339-109"
+      },
+      {
+        "RA_ID": "RA-U-26-012",
+        "questionType": "BPP",
+        "ReefID": "R-8743-772"
+      },
+      {
+        "RA_ID": "RA-U-26-013",
+        "questionType": "BPP",
+        "ReefID": "PROV-2225-15014"
+      },
+      {
+        "RA_ID": "RA-U-26-017",
+        "questionType": "EAE",
+        "ReefID": "R-8742-504"
+      },
+      {
+        "RA_ID": "RA-U-26-018",
+        "questionType": "EAE",
+        "ReefID": "R-8643-380"
+      },
+      {
+        "RA_ID": "RA-U-26-019",
+        "questionType": "EAE",
+        "ReefID": "R-8743-773"
+      },
+      {
+        "RA_ID": "RA-U-26-020",
+        "questionType": "EAE",
+        "ReefID": "R-8842-054"
+      },
+      {
+        "RA_ID": "RA-U-26-021",
+        "questionType": "EAE",
+        "ReefID": "R-8843-030"
+      }
+    ]
+  },
+  {
+    "batchNumber": 27,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-27-033",
+        "questionType": "SAR",
+        "ReefID": "R-8643-239"
+      },
+      {
+        "RA_ID": "RA-U-27-035",
+        "questionType": "SAR",
+        "ReefID": "PROV-1078-14260b"
+      },
+      {
+        "RA_ID": "RA-U-27-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-27-034",
+        "questionType": "SAR",
+        "ReefID": "PROV-1938-14936"
+      },
+      {
+        "RA_ID": "RA-U-27-036",
+        "questionType": "SAR",
+        "ReefID": "R-8842-077"
+      },
+      {
+        "RA_ID": "RA-U-27-001",
+        "questionType": "L2",
+        "ReefID": "PROV-2083-15134"
+      },
+      {
+        "RA_ID": "RA-U-27-002",
+        "questionType": "L2",
+        "ReefID": "PROV-1111-14279"
+      },
+      {
+        "RA_ID": "RA-U-27-003",
+        "questionType": "L2",
+        "ReefID": "R-8643-433"
+      },
+      {
+        "RA_ID": "RA-U-27-004",
+        "questionType": "L2",
+        "ReefID": "R-8137-266"
+      },
+      {
+        "RA_ID": "RA-U-27-005",
+        "questionType": "L2",
+        "ReefID": "R-8642-050"
+      },
+      {
+        "RA_ID": "RA-U-27-025",
+        "questionType": "L3",
+        "ReefID": "R-8643-052b"
+      },
+      {
+        "RA_ID": "RA-U-27-026",
+        "questionType": "L3",
+        "ReefID": "R-8238-367aa"
+      },
+      {
+        "RA_ID": "RA-U-27-027",
+        "questionType": "L3",
+        "ReefID": "R-8238-936"
+      },
+      {
+        "RA_ID": "RA-U-27-028",
+        "questionType": "L3",
+        "ReefID": "R-8137-397"
+      },
+      {
+        "RA_ID": "RA-U-27-029",
+        "questionType": "L3",
+        "ReefID": "R-8543-030"
+      },
+      {
+        "RA_ID": "RA-U-27-009",
+        "questionType": "BPP",
+        "ReefID": "R-8542-429b"
+      },
+      {
+        "RA_ID": "RA-U-27-010",
+        "questionType": "BPP",
+        "ReefID": "R-8238-243"
+      },
+      {
+        "RA_ID": "RA-U-27-011",
+        "questionType": "BPP",
+        "ReefID": "R-8643-707"
+      },
+      {
+        "RA_ID": "RA-U-27-012",
+        "questionType": "BPP",
+        "ReefID": "R-8138-090"
+      },
+      {
+        "RA_ID": "RA-U-27-013",
+        "questionType": "BPP",
+        "ReefID": "R-8841-179"
+      },
+      {
+        "RA_ID": "RA-U-27-017",
+        "questionType": "EAE",
+        "ReefID": "R-8742-700"
+      },
+      {
+        "RA_ID": "RA-U-27-018",
+        "questionType": "EAE",
+        "ReefID": "R-8743-740"
+      },
+      {
+        "RA_ID": "RA-U-27-019",
+        "questionType": "EAE",
+        "ReefID": "R-8643-135"
+      },
+      {
+        "RA_ID": "RA-U-27-020",
+        "questionType": "EAE",
+        "ReefID": "R-8742-015"
+      },
+      {
+        "RA_ID": "RA-U-27-021",
+        "questionType": "EAE",
+        "ReefID": "R-8742-010"
+      }
+    ]
+  },
+  {
+    "batchNumber": 28,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-28-033",
+        "questionType": "SAR",
+        "ReefID": "R-8238-846"
+      },
+      {
+        "RA_ID": "RA-U-28-035",
+        "questionType": "SAR",
+        "ReefID": "PROV-1623-14597"
+      },
+      {
+        "RA_ID": "RA-U-28-034",
+        "questionType": "SAR",
+        "ReefID": "PROV-2119-14922"
+      },
+      {
+        "RA_ID": "RA-U-28-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-28-036",
+        "questionType": "SAR",
+        "ReefID": "R-8743-206"
+      },
+      {
+        "RA_ID": "RA-U-28-001",
+        "questionType": "L2",
+        "ReefID": "R-8137-363"
+      },
+      {
+        "RA_ID": "RA-U-28-002",
+        "questionType": "L2",
+        "ReefID": "R-8743-736"
+      },
+      {
+        "RA_ID": "RA-U-28-003",
+        "questionType": "L2",
+        "ReefID": "R-8444-014"
+      },
+      {
+        "RA_ID": "RA-U-28-004",
+        "questionType": "L2",
+        "ReefID": "R-8643-578"
+      },
+      {
+        "RA_ID": "RA-U-28-005",
+        "questionType": "L2",
+        "ReefID": "R-8743-639"
+      },
+      {
+        "RA_ID": "RA-U-28-025",
+        "questionType": "L3",
+        "ReefID": "R-8544-040"
+      },
+      {
+        "RA_ID": "RA-U-28-026",
+        "questionType": "L3",
+        "ReefID": "R-8742-267"
+      },
+      {
+        "RA_ID": "RA-U-28-027",
+        "questionType": "L3",
+        "ReefID": "R-8238-773"
+      },
+      {
+        "RA_ID": "RA-U-28-028",
+        "questionType": "L3",
+        "ReefID": "PROV-2085-14891a"
+      },
+      {
+        "RA_ID": "RA-U-28-029",
+        "questionType": "L3",
+        "ReefID": "R-8238-367bd"
+      },
+      {
+        "RA_ID": "RA-U-28-009",
+        "questionType": "BPP",
+        "ReefID": "12-030"
+      },
+      {
+        "RA_ID": "RA-U-28-010",
+        "questionType": "BPP",
+        "ReefID": "R-8238-367bk"
+      },
+      {
+        "RA_ID": "RA-U-28-011",
+        "questionType": "BPP",
+        "ReefID": "R-8238-726"
+      },
+      {
+        "RA_ID": "RA-U-28-012",
+        "questionType": "BPP",
+        "ReefID": "R-8841-155"
+      },
+      {
+        "RA_ID": "RA-U-28-013",
+        "questionType": "BPP",
+        "ReefID": "R-8238-367cg"
+      },
+      {
+        "RA_ID": "RA-U-28-017",
+        "questionType": "EAE",
+        "ReefID": "R-8743-004"
+      },
+      {
+        "RA_ID": "RA-U-28-018",
+        "questionType": "EAE",
+        "ReefID": "PROV-1398-14387"
+      },
+      {
+        "RA_ID": "RA-U-28-019",
+        "questionType": "EAE",
+        "ReefID": "R-8643-715"
+      },
+      {
+        "RA_ID": "RA-U-28-020",
+        "questionType": "EAE",
+        "ReefID": "R-8238-442"
+      },
+      {
+        "RA_ID": "RA-U-28-021",
+        "questionType": "EAE",
+        "ReefID": "R-8840-072"
+      }
+    ]
+  },
+  {
+    "batchNumber": 29,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-29-036",
+        "questionType": "SAR",
+        "ReefID": "R-8942-017"
+      },
+      {
+        "RA_ID": "RA-U-29-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-29-035",
+        "questionType": "SAR",
+        "ReefID": "PROV-2128-14930"
+      },
+      {
+        "RA_ID": "RA-U-29-033",
+        "questionType": "SAR",
+        "ReefID": "R-8643-094"
+      },
+      {
+        "RA_ID": "RA-U-29-034",
+        "questionType": "SAR",
+        "ReefID": "R-8743-280"
+      },
+      {
+        "RA_ID": "RA-U-29-001",
+        "questionType": "L2",
+        "ReefID": "R-8238-382"
+      },
+      {
+        "RA_ID": "RA-U-29-002",
+        "questionType": "L2",
+        "ReefID": "R-8841-167"
+      },
+      {
+        "RA_ID": "RA-U-29-003",
+        "questionType": "L2",
+        "ReefID": "R-8743-018"
+      },
+      {
+        "RA_ID": "RA-U-29-004",
+        "questionType": "L2",
+        "ReefID": "R-8544-042"
+      },
+      {
+        "RA_ID": "RA-U-29-005",
+        "questionType": "L2",
+        "ReefID": "R-8542-366"
+      },
+      {
+        "RA_ID": "RA-U-29-025",
+        "questionType": "L3",
+        "ReefID": "R-8133-003"
+      },
+      {
+        "RA_ID": "RA-U-29-026",
+        "questionType": "L3",
+        "ReefID": "R-8643-648"
+      },
+      {
+        "RA_ID": "RA-U-29-027",
+        "questionType": "L3",
+        "ReefID": "R-8743-302"
+      },
+      {
+        "RA_ID": "RA-U-29-028",
+        "questionType": "L3",
+        "ReefID": "PROV-2024-14891"
+      },
+      {
+        "RA_ID": "RA-U-29-029",
+        "questionType": "L3",
+        "ReefID": "R-8134-224"
+      },
+      {
+        "RA_ID": "RA-U-29-009",
+        "questionType": "BPP",
+        "ReefID": "R-8339-180"
+      },
+      {
+        "RA_ID": "RA-U-29-010",
+        "questionType": "BPP",
+        "ReefID": "R-8342-000e"
+      },
+      {
+        "RA_ID": "RA-U-29-011",
+        "questionType": "BPP",
+        "ReefID": "R-8743-774"
+      },
+      {
+        "RA_ID": "RA-U-29-012",
+        "questionType": "BPP",
+        "ReefID": "21-375"
+      },
+      {
+        "RA_ID": "RA-U-29-013",
+        "questionType": "BPP",
+        "ReefID": "PROV-2319-15097a"
+      },
+      {
+        "RA_ID": "RA-U-29-017",
+        "questionType": "EAE",
+        "ReefID": "R-8743-094"
+      },
+      {
+        "RA_ID": "RA-U-29-018",
+        "questionType": "EAE",
+        "ReefID": "R-8134-216"
+      },
+      {
+        "RA_ID": "RA-U-29-019",
+        "questionType": "EAE",
+        "ReefID": "PROV-2330-15092"
+      },
+      {
+        "RA_ID": "RA-U-29-020",
+        "questionType": "EAE",
+        "ReefID": "R-8643-668"
+      },
+      {
+        "RA_ID": "RA-U-29-021",
+        "questionType": "EAE",
+        "ReefID": "R-8339-148"
+      }
+    ]
+  },
+  {
+    "batchNumber": 30,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-30-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-30-034",
+        "questionType": "SAR",
+        "ReefID": "R-8643-341c"
+      },
+      {
+        "RA_ID": "RA-U-30-036",
+        "questionType": "SAR",
+        "ReefID": "R-8134-177"
+      },
+      {
+        "RA_ID": "RA-U-30-033",
+        "questionType": "SAR",
+        "ReefID": "R-8339-280"
+      },
+      {
+        "RA_ID": "RA-U-30-035",
+        "questionType": "SAR",
+        "ReefID": "21-379d"
+      },
+      {
+        "RA_ID": "RA-U-30-001",
+        "questionType": "L2",
+        "ReefID": "R-8443-108"
+      },
+      {
+        "RA_ID": "RA-U-30-002",
+        "questionType": "L2",
+        "ReefID": "R-8840-066b"
+      },
+      {
+        "RA_ID": "RA-U-30-003",
+        "questionType": "L2",
+        "ReefID": "PROV-1372-14415"
+      },
+      {
+        "RA_ID": "RA-U-30-004",
+        "questionType": "L2",
+        "ReefID": "R-8544-033"
+      },
+      {
+        "RA_ID": "RA-U-30-005",
+        "questionType": "L2",
+        "ReefID": "R-8743-346"
+      },
+      {
+        "RA_ID": "RA-U-30-025",
+        "questionType": "L3",
+        "ReefID": "R-8137-034w"
+      },
+      {
+        "RA_ID": "RA-U-30-026",
+        "questionType": "L3",
+        "ReefID": "R-8743-597"
+      },
+      {
+        "RA_ID": "RA-U-30-027",
+        "questionType": "L3",
+        "ReefID": "R-8642-086"
+      },
+      {
+        "RA_ID": "RA-U-30-028",
+        "questionType": "L3",
+        "ReefID": "R-8743-623"
+      },
+      {
+        "RA_ID": "RA-U-30-029",
+        "questionType": "L3",
+        "ReefID": "R-8743-512"
+      },
+      {
+        "RA_ID": "RA-U-30-009",
+        "questionType": "BPP",
+        "ReefID": "R-8743-155"
+      },
+      {
+        "RA_ID": "RA-U-30-010",
+        "questionType": "BPP",
+        "ReefID": "R-8643-068"
+      },
+      {
+        "RA_ID": "RA-U-30-011",
+        "questionType": "BPP",
+        "ReefID": "PROV-1280-14348"
+      },
+      {
+        "RA_ID": "RA-U-30-012",
+        "questionType": "BPP",
+        "ReefID": "R-8542-440a"
+      },
+      {
+        "RA_ID": "RA-U-30-013",
+        "questionType": "BPP",
+        "ReefID": "R-8238-709"
+      },
+      {
+        "RA_ID": "RA-U-30-017",
+        "questionType": "EAE",
+        "ReefID": "R-8643-593"
+      },
+      {
+        "RA_ID": "RA-U-30-018",
+        "questionType": "EAE",
+        "ReefID": "R-8840-213"
+      },
+      {
+        "RA_ID": "RA-U-30-019",
+        "questionType": "EAE",
+        "ReefID": "R-8743-441"
+      },
+      {
+        "RA_ID": "RA-U-30-020",
+        "questionType": "EAE",
+        "ReefID": "PROV-1324-14352"
+      },
+      {
+        "RA_ID": "RA-U-30-021",
+        "questionType": "EAE",
+        "ReefID": "R-8743-586"
+      }
+    ]
+  },
+  {
+    "batchNumber": 31,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-31-035",
+        "questionType": "SAR",
+        "ReefID": "R-8338-046"
+      },
+      {
+        "RA_ID": "RA-U-31-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-31-034",
+        "questionType": "SAR",
+        "ReefID": "R-8941-003"
+      },
+      {
+        "RA_ID": "RA-U-31-036",
+        "questionType": "SAR",
+        "ReefID": "R-8339-239"
+      },
+      {
+        "RA_ID": "RA-U-31-033",
+        "questionType": "SAR",
+        "ReefID": "PROV-2097-14936"
+      },
+      {
+        "RA_ID": "RA-U-31-001",
+        "questionType": "L2",
+        "ReefID": "R-8238-626c"
+      },
+      {
+        "RA_ID": "RA-U-31-002",
+        "questionType": "L2",
+        "ReefID": "R-8137-036"
+      },
+      {
+        "RA_ID": "RA-U-31-003",
+        "questionType": "L2",
+        "ReefID": "R-8643-711"
+      },
+      {
+        "RA_ID": "RA-U-31-004",
+        "questionType": "L2",
+        "ReefID": "R-8643-013"
+      },
+      {
+        "RA_ID": "RA-U-31-005",
+        "questionType": "L2",
+        "ReefID": "R-8942-003"
+      },
+      {
+        "RA_ID": "RA-U-31-025",
+        "questionType": "L3",
+        "ReefID": "R-8642-053"
+      },
+      {
+        "RA_ID": "RA-U-31-026",
+        "questionType": "L3",
+        "ReefID": "PROV-1474-14498"
+      },
+      {
+        "RA_ID": "RA-U-31-027",
+        "questionType": "L3",
+        "ReefID": "PROV-2048-14912"
+      },
+      {
+        "RA_ID": "RA-U-31-028",
+        "questionType": "L3",
+        "ReefID": "R-8134-156"
+      },
+      {
+        "RA_ID": "RA-U-31-029",
+        "questionType": "L3",
+        "ReefID": "R-8942-000"
+      },
+      {
+        "RA_ID": "RA-U-31-009",
+        "questionType": "BPP",
+        "ReefID": "R-8238-895a"
+      },
+      {
+        "RA_ID": "RA-U-31-010",
+        "questionType": "BPP",
+        "ReefID": "R-8743-433"
+      },
+      {
+        "RA_ID": "RA-U-31-011",
+        "questionType": "BPP",
+        "ReefID": "R-8339-072"
+      },
+      {
+        "RA_ID": "RA-U-31-012",
+        "questionType": "BPP",
+        "ReefID": "R-8134-180"
+      },
+      {
+        "RA_ID": "RA-U-31-013",
+        "questionType": "BPP",
+        "ReefID": "R-8339-059"
+      },
+      {
+        "RA_ID": "RA-U-31-017",
+        "questionType": "EAE",
+        "ReefID": "20-213"
+      },
+      {
+        "RA_ID": "RA-U-31-018",
+        "questionType": "EAE",
+        "ReefID": "R-8238-869"
+      },
+      {
+        "RA_ID": "RA-U-31-019",
+        "questionType": "EAE",
+        "ReefID": "R-8135-092"
+      },
+      {
+        "RA_ID": "RA-U-31-020",
+        "questionType": "EAE",
+        "ReefID": "R-8238-744"
+      },
+      {
+        "RA_ID": "RA-U-31-021",
+        "questionType": "EAE",
+        "ReefID": "R-8841-201"
+      }
+    ]
+  },
+  {
+    "batchNumber": 32,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-32-035",
+        "questionType": "SAR",
+        "ReefID": "R-8541-005"
+      },
+      {
+        "RA_ID": "RA-U-32-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-32-034",
+        "questionType": "SAR",
+        "ReefID": "R-8840-063"
+      },
+      {
+        "RA_ID": "RA-U-32-036",
+        "questionType": "SAR",
+        "ReefID": "PROV-1896-14667"
+      },
+      {
+        "RA_ID": "RA-U-32-033",
+        "questionType": "SAR",
+        "ReefID": "R-8134-135"
+      },
+      {
+        "RA_ID": "RA-U-32-001",
+        "questionType": "L2",
+        "ReefID": "R-8134-131"
+      },
+      {
+        "RA_ID": "RA-U-32-002",
+        "questionType": "L2",
+        "ReefID": "R-8643-192"
+      },
+      {
+        "RA_ID": "RA-U-32-003",
+        "questionType": "L2",
+        "ReefID": "PROV-1199-14353"
+      },
+      {
+        "RA_ID": "RA-U-32-004",
+        "questionType": "L2",
+        "ReefID": "R-8643-014"
+      },
+      {
+        "RA_ID": "RA-U-32-005",
+        "questionType": "L2",
+        "ReefID": "R-8338-011"
+      },
+      {
+        "RA_ID": "RA-U-32-025",
+        "questionType": "L3",
+        "ReefID": "R-8338-066"
+      },
+      {
+        "RA_ID": "RA-U-32-026",
+        "questionType": "L3",
+        "ReefID": "12-091"
+      },
+      {
+        "RA_ID": "RA-U-32-027",
+        "questionType": "L3",
+        "ReefID": "R-8134-112"
+      },
+      {
+        "RA_ID": "RA-U-32-028",
+        "questionType": "L3",
+        "ReefID": "R-8342-000aa"
+      },
+      {
+        "RA_ID": "RA-U-32-029",
+        "questionType": "L3",
+        "ReefID": "R-8134-168"
+      },
+      {
+        "RA_ID": "RA-U-32-009",
+        "questionType": "BPP",
+        "ReefID": "13-057a"
+      },
+      {
+        "RA_ID": "RA-U-32-010",
+        "questionType": "BPP",
+        "ReefID": "R-8338-041"
+      },
+      {
+        "RA_ID": "RA-U-32-011",
+        "questionType": "BPP",
+        "ReefID": "R-8840-177"
+      },
+      {
+        "RA_ID": "RA-U-32-012",
+        "questionType": "BPP",
+        "ReefID": "R-8544-062"
+      },
+      {
+        "RA_ID": "RA-U-32-013",
+        "questionType": "BPP",
+        "ReefID": "R-8135-069"
+      },
+      {
+        "RA_ID": "RA-U-32-017",
+        "questionType": "EAE",
+        "ReefID": "R-8443-123"
+      },
+      {
+        "RA_ID": "RA-U-32-018",
+        "questionType": "EAE",
+        "ReefID": "R-8135-026"
+      },
+      {
+        "RA_ID": "RA-U-32-019",
+        "questionType": "EAE",
+        "ReefID": "11-186"
+      },
+      {
+        "RA_ID": "RA-U-32-020",
+        "questionType": "EAE",
+        "ReefID": "R-8238-840"
+      },
+      {
+        "RA_ID": "RA-U-32-021",
+        "questionType": "EAE",
+        "ReefID": "R-8238-628"
+      }
+    ]
+  },
+  {
+    "batchNumber": 33,
+    "difficulty": "Mixed",
+    "questions": [
+      {
+        "RA_ID": "RA-U-33-041",
+        "questionType": "SAR",
+        "ReefID": ""
+      },
+      {
+        "RA_ID": "RA-U-33-036",
+        "questionType": "SAR",
+        "ReefID": "R-8942-022"
+      },
+      {
+        "RA_ID": "RA-U-33-033",
+        "questionType": "SAR",
+        "ReefID": "R-8443-117"
+      },
+      {
+        "RA_ID": "RA-U-33-035",
+        "questionType": "SAR",
+        "ReefID": "R-8543-041"
+      },
+      {
+        "RA_ID": "RA-U-33-034",
+        "questionType": "SAR",
+        "ReefID": "R-8941-004"
+      },
+      {
+        "RA_ID": "RA-U-33-001",
+        "questionType": "L2",
+        "ReefID": "PROV-1074-14259"
+      },
+      {
+        "RA_ID": "RA-U-33-002",
+        "questionType": "L2",
+        "ReefID": "R-8542-381"
+      },
+      {
+        "RA_ID": "RA-U-33-003",
+        "questionType": "L2",
+        "ReefID": "R-8840-203"
+      },
+      {
+        "RA_ID": "RA-U-33-004",
+        "questionType": "L2",
+        "ReefID": "R-8134-134"
+      },
+      {
+        "RA_ID": "RA-U-33-005",
+        "questionType": "L2",
+        "ReefID": "R-8840-180"
+      },
+      {
+        "RA_ID": "RA-U-33-025",
+        "questionType": "L3",
+        "ReefID": "R-8134-161"
+      },
+      {
+        "RA_ID": "RA-U-33-026",
+        "questionType": "L3",
+        "ReefID": "R-8134-069"
+      },
+      {
+        "RA_ID": "RA-U-33-027",
+        "questionType": "L3",
+        "ReefID": "R-8135-027"
+      },
+      {
+        "RA_ID": "RA-U-33-028",
+        "questionType": "L3",
+        "ReefID": "R-8544-082"
+      },
+      {
+        "RA_ID": "RA-U-33-029",
+        "questionType": "L3",
+        "ReefID": "R-8542-468"
+      },
+      {
+        "RA_ID": "RA-U-33-009",
+        "questionType": "BPP",
+        "ReefID": "19-118e"
+      },
+      {
+        "RA_ID": "RA-U-33-010",
+        "questionType": "BPP",
+        "ReefID": "R-8542-501"
+      },
+      {
+        "RA_ID": "RA-U-33-011",
+        "questionType": "BPP",
+        "ReefID": "R-8543-011"
+      },
+      {
+        "RA_ID": "RA-U-33-012",
+        "questionType": "BPP",
+        "ReefID": "R-8135-058"
+      },
+      {
+        "RA_ID": "RA-U-33-013",
+        "questionType": "BPP",
+        "ReefID": "R-8543-043"
+      },
+      {
+        "RA_ID": "RA-U-33-017",
+        "questionType": "EAE",
+        "ReefID": "R-8543-039"
+      },
+      {
+        "RA_ID": "RA-U-33-018",
+        "questionType": "EAE",
+        "ReefID": "R-8135-070"
+      },
+      {
+        "RA_ID": "RA-U-33-019",
+        "questionType": "EAE",
+        "ReefID": "R-8543-037"
+      },
+      {
+        "RA_ID": "RA-U-33-020",
+        "questionType": "EAE",
+        "ReefID": "R-8134-132"
+      },
+      {
+        "RA_ID": "RA-U-33-021",
+        "questionType": "EAE",
+        "ReefID": "18-041"
+      }
+    ]
+  }
+]

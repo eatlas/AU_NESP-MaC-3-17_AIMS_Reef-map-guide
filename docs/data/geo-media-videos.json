@@ -1,0 +1,3715 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "16",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Five Fingers Reef",
+        "URL": "https://youtu.be/s_HcwUbrHbE?si=s4GHe8GZaASfGiBO&t=782",
+        "Notes": "Snokelling over shallow coral reef. Includes drone footage of the region. Shows that the dark back reef of Ningaloo is covered in coral fragments. Also shows old beach rock coastline jutting out into the water.",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.7669196,
+              -23.1804875
+            ],
+            [
+              113.7674223,
+              -23.1824523
+            ],
+            [
+              113.7670567,
+              -23.1841657
+            ],
+            [
+              113.7642467,
+              -23.1856964
+            ],
+            [
+              113.7617564,
+              -23.1842343
+            ],
+            [
+              113.7600201,
+              -23.1821781
+            ],
+            [
+              113.7603628,
+              -23.1788883
+            ],
+            [
+              113.7623961,
+              -23.1768778
+            ],
+            [
+              113.7644294,
+              -23.1766722
+            ],
+            [
+              113.765983,
+              -23.1784999
+            ],
+            [
+              113.7669196,
+              -23.1804875
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "17",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Coral Bay",
+        "URL": "https://youtu.be/s_HcwUbrHbE?si=96rFaURWLwjlm06m&t=1339",
+        "Notes": "Drone footage of coral bleaching and snorkelling footage showing recently dead coral foliose skeletons",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.7675822,
+              -23.1427
+            ],
+            [
+              113.7674223,
+              -23.1436253
+            ],
+            [
+              113.7668054,
+              -23.1445049
+            ],
+            [
+              113.7658573,
+              -23.1448361
+            ],
+            [
+              113.7649891,
+              -23.1447219
+            ],
+            [
+              113.7645779,
+              -23.144265
+            ],
+            [
+              113.7646465,
+              -23.1431455
+            ],
+            [
+              113.7649663,
+              -23.1422317
+            ],
+            [
+              113.7656517,
+              -23.1415006
+            ],
+            [
+              113.7663828,
+              -23.1416377
+            ],
+            [
+              113.7669425,
+              -23.1419347
+            ],
+            [
+              113.767468,
+              -23.1423231
+            ],
+            [
+              113.7675822,
+              -23.1427
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "18",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Five Fingers reef",
+        "URL": "https://youtu.be/s_HcwUbrHbE?si=1Vg5_qJuGv_RKPGC&t=1462",
+        "Notes": "Drone footage and underwater snorkelling showing shallow coral reef. Water depth ~2m.",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.767468,
+              -23.1813214
+            ],
+            [
+              113.7670567,
+              -23.1823723
+            ],
+            [
+              113.7655946,
+              -23.1838344
+            ],
+            [
+              113.7614518,
+              -23.18618
+            ],
+            [
+              113.7570958,
+              -23.1861495
+            ],
+            [
+              113.7562124,
+              -23.1845655
+            ],
+            [
+              113.7553595,
+              -23.18024
+            ],
+            [
+              113.7556641,
+              -23.1765846
+            ],
+            [
+              113.7591063,
+              -23.1755185
+            ],
+            [
+              113.7653813,
+              -23.173112
+            ],
+            [
+              113.7667521,
+              -23.1737822
+            ],
+            [
+              113.7670567,
+              -23.1762495
+            ],
+            [
+              113.7681533,
+              -23.1779554
+            ],
+            [
+              113.767468,
+              -23.1813214
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "21",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Cape Bruguieres",
+        "URL": "https://www.youtube.com/watch?v=Uu9V7waH5f0",
+        "Notes": "Drone footage and underwater study of aboriginal artefacts. Some shots under the water.",
+        "Highlight": null,
+        "Author": "Flinders University Maritime Archaeology Program"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              116.8175614,
+              -20.4146235
+            ],
+            [
+              116.8219606,
+              -20.4145829
+            ],
+            [
+              116.8233819,
+              -20.4169382
+            ],
+            [
+              116.8227051,
+              -20.4188468
+            ],
+            [
+              116.8198354,
+              -20.4190769
+            ],
+            [
+              116.8175343,
+              -20.4169924
+            ],
+            [
+              116.8175614,
+              -20.4146235
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "24",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Fraser Island",
+        "URL": "https://youtu.be/Qmc2C2uf_H0?si=zlzLRCFgeWK3KWx-&t=289",
+        "Notes": "Drone view, close up reef walking, snorkelling in blue hole. Lots of coral",
+        "Highlight": "High tide reef structure",
+        "Author": "Hooked on Wild Ventures"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              123.3713061,
+              -16.056227
+            ],
+            [
+              123.3793364,
+              -16.057833
+            ],
+            [
+              123.3784832,
+              -16.0632535
+            ],
+            [
+              123.375773,
+              -16.0669675
+            ],
+            [
+              123.3707206,
+              -16.0657128
+            ],
+            [
+              123.3677594,
+              -16.0647424
+            ],
+            [
+              123.3674917,
+              -16.0622664
+            ],
+            [
+              123.3684621,
+              -16.0586026
+            ],
+            [
+              123.3713061,
+              -16.056227
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "25",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Montgomery Reef",
+        "URL": "https://youtu.be/tIVKadM0vBo?si=0JR1YUYvLMYbaDAp&t=705",
+        "Notes": "Drone shot of region. Reef walking and snorkelling in blue hole. Shows lots of corals.",
+        "Highlight": "High tidal range reefs. Close ups of reef flats on outgoing tide",
+        "Author": "Hooked on Wild Ventures"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              124.0918263,
+              -15.9524017
+            ],
+            [
+              124.0920773,
+              -15.9525648
+            ],
+            [
+              124.0921275,
+              -15.9529412
+            ],
+            [
+              124.092002,
+              -15.953167
+            ],
+            [
+              124.0916381,
+              -15.9532172
+            ],
+            [
+              124.091337,
+              -15.953029
+            ],
+            [
+              124.0913621,
+              -15.9526651
+            ],
+            [
+              124.0915377,
+              -15.952364
+            ],
+            [
+              124.0918263,
+              -15.9524017
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "26",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Montgomery Reef",
+        "URL": "https://youtu.be/tIVKadM0vBo?si=cPiKOCtYpDFZZaBX&t=680",
+        "Notes": "Drone shot of region in clear water conditions. This video extends to show blue hole snorkelling",
+        "Highlight": "High tidal range reefs",
+        "Author": "\nHooked on Wild Ventures"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              124.100346,
+              -15.9496914
+            ],
+            [
+              124.1047376,
+              -15.9548609
+            ],
+            [
+              124.1021277,
+              -15.9576966
+            ],
+            [
+              124.0922906,
+              -15.9567681
+            ],
+            [
+              124.0911111,
+              -15.9525271
+            ],
+            [
+              124.0923157,
+              -15.9501431
+            ],
+            [
+              124.100346,
+              -15.9496914
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "69",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Blue hole",
+        "URL": "https://youtu.be/zmZQbxk_WT0?si=gF-WQwzCB70tizVF&t=400",
+        "Notes": "High coral cover on sides of baren top shallow reefs in high tide conditions.",
+        "Highlight": "High tidal range fringing reef",
+        "Author": "\nKeep Top End Coasts Healthy"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              131.1128051,
+              -12.0062984
+            ],
+            [
+              131.1153542,
+              -12.0071858
+            ],
+            [
+              131.1168519,
+              -12.0089184
+            ],
+            [
+              131.1164487,
+              -12.0109468
+            ],
+            [
+              131.1140148,
+              -12.0112145
+            ],
+            [
+              131.1108897,
+              -12.0103552
+            ],
+            [
+              131.1098816,
+              -12.0081719
+            ],
+            [
+              131.1109617,
+              -12.0068055
+            ],
+            [
+              131.1128051,
+              -12.0062984
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "70",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Eighty mile beach",
+        "URL": "https://youtu.be/nqUyiqm3fGw?si=rPsvROBdmOpg6JeF&t=863",
+        "Notes": "Aerial shot, brief underwater shot",
+        "Highlight": null,
+        "Author": "OTT Adventures"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              121.6347458,
+              -18.6969229
+            ],
+            [
+              121.6409081,
+              -18.7008174
+            ],
+            [
+              121.6420419,
+              -18.7117616
+            ],
+            [
+              121.6389362,
+              -18.7233959
+            ],
+            [
+              121.6292738,
+              -18.7245791
+            ],
+            [
+              121.6192663,
+              -18.7183675
+            ],
+            [
+              121.6159633,
+              -18.7031837
+            ],
+            [
+              121.6255764,
+              -18.694951
+            ],
+            [
+              121.6347458,
+              -18.6969229
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "71",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Port Hedland",
+        "URL": "https://youtu.be/ktcnes-ijp0?si=9k1vIdYxaHXO7-X2&t=34",
+        "Notes": "Low relief rocky reef with some coral, seen during spearfishing, water depth approx 10m",
+        "Highlight": null,
+        "Author": "Christoph Matzen"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              118.6950765,
+              -20.1254431
+            ],
+            [
+              118.7550247,
+              -20.1546861
+            ],
+            [
+              118.7886542,
+              -20.2058614
+            ],
+            [
+              118.7374789,
+              -20.3067498
+            ],
+            [
+              118.6336662,
+              -20.3228334
+            ],
+            [
+              118.5430128,
+              -20.3228334
+            ],
+            [
+              118.4289651,
+              -20.3593872
+            ],
+            [
+              118.3617061,
+              -20.328682
+            ],
+            [
+              118.341236,
+              -20.2468016
+            ],
+            [
+              118.3646304,
+              -20.1883155
+            ],
+            [
+              118.4245786,
+              -20.1517618
+            ],
+            [
+              118.5854152,
+              -20.1269052
+            ],
+            [
+              118.6950765,
+              -20.1254431
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "72",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Delambre Island",
+        "URL": "https://youtu.be/qoYlze6XtRA?t=190",
+        "Notes": "Spearfishing footage of coral rock, depth 5 m",
+        "Highlight": null,
+        "Author": "Outback Brats"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              117.0828724,
+              -20.4131213
+            ],
+            [
+              117.1026114,
+              -20.4176905
+            ],
+            [
+              117.1128464,
+              -20.4341397
+            ],
+            [
+              117.1130292,
+              -20.4494923
+            ],
+            [
+              117.1064495,
+              -20.4622861
+            ],
+            [
+              117.0909142,
+              -20.480563
+            ],
+            [
+              117.0793997,
+              -20.4929912
+            ],
+            [
+              117.0596607,
+              -20.4959155
+            ],
+            [
+              117.0408355,
+              -20.4864116
+            ],
+            [
+              117.0397389,
+              -20.4692313
+            ],
+            [
+              117.0441254,
+              -20.4357846
+            ],
+            [
+              117.049974,
+              -20.4231735
+            ],
+            [
+              117.0603918,
+              -20.4147662
+            ],
+            [
+              117.0828724,
+              -20.4131213
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "73",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Fraser island",
+        "URL": "https://youtu.be/Un9Cuhe3vfg?si=kIAt2V5HHZklSVe_&t=312",
+        "Notes": "Shows coral growing (some bleached) growing along the edge of the fringing reef. The reef flats are devoid of coral.",
+        "Highlight": "High tidal range fringing reef",
+        "Author": "Wade Hunter"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              123.3650838,
+              -16.0493546
+            ],
+            [
+              123.3670029,
+              -16.0537411
+            ],
+            [
+              123.3647183,
+              -16.0576706
+            ],
+            [
+              123.3605146,
+              -16.0597725
+            ],
+            [
+              123.3543918,
+              -16.0617829
+            ],
+            [
+              123.3479035,
+              -16.0619657
+            ],
+            [
+              123.3405014,
+              -16.0608691
+            ],
+            [
+              123.3377599,
+              -16.0580362
+            ],
+            [
+              123.3374857,
+              -16.0547463
+            ],
+            [
+              123.3394048,
+              -16.0526445
+            ],
+            [
+              123.3464414,
+              -16.0508168
+            ],
+            [
+              123.3528383,
+              -16.0498116
+            ],
+            [
+              123.3574075,
+              -16.0465217
+            ],
+            [
+              123.3607887,
+              -16.0465217
+            ],
+            [
+              123.3650838,
+              -16.0493546
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "74",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Gregories Campground - Sharkbay",
+        "URL": "https://youtu.be/mg0EZmtc_U0?si=1D4POUbpeNgJjmGr&t=826",
+        "Notes": "Drone view of the area and snorkelling showing the rubbly quite shallow coastline",
+        "Highlight": "Ancient coastline. Rocky substrate",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.4753291,
+              -25.5579563
+            ],
+            [
+              113.4751577,
+              -25.5584818
+            ],
+            [
+              113.4745066,
+              -25.558893
+            ],
+            [
+              113.4736956,
+              -25.5589273
+            ],
+            [
+              113.4728388,
+              -25.5587445
+            ],
+            [
+              113.4724276,
+              -25.558379
+            ],
+            [
+              113.4722563,
+              -25.5579449
+            ],
+            [
+              113.4723476,
+              -25.5575108
+            ],
+            [
+              113.4726446,
+              -25.5570653
+            ],
+            [
+              113.4730216,
+              -25.5565513
+            ],
+            [
+              113.4735585,
+              -25.5563685
+            ],
+            [
+              113.4744837,
+              -25.5564713
+            ],
+            [
+              113.4750777,
+              -25.5570882
+            ],
+            [
+              113.4753291,
+              -25.5579563
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "75",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Big Lagoon campground - Sharkbay",
+        "URL": "https://www.youtube.com/watch?v=mg0EZmtc_U0",
+        "Notes": "Drone footage of seagrass meadows",
+        "Highlight": "Seagrass",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.4760658,
+              -25.7740919
+            ],
+            [
+              113.4764428,
+              -25.7752799
+            ],
+            [
+              113.4766484,
+              -25.7770848
+            ],
+            [
+              113.4762943,
+              -25.7777016
+            ],
+            [
+              113.4757688,
+              -25.7779529
+            ],
+            [
+              113.4748093,
+              -25.7779872
+            ],
+            [
+              113.4740897,
+              -25.7777016
+            ],
+            [
+              113.4736213,
+              -25.7766279
+            ],
+            [
+              113.4733472,
+              -25.7752799
+            ],
+            [
+              113.4735985,
+              -25.7742633
+            ],
+            [
+              113.4743295,
+              -25.7737949
+            ],
+            [
+              113.4751406,
+              -25.7737835
+            ],
+            [
+              113.4760658,
+              -25.7740919
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "76",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Kurrajong Campground",
+        "URL": "https://youtu.be/275wV9slEKw?si=V23XTMGu0Qb-TZMw&t=788",
+        "Notes": "Shows beachrock along the coast. Drone footage of sharks, whales. Paddle boarding and snorkelling showing shallow patches of branching corals. Depth < 2m.",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.8599642,
+              -22.1772806
+            ],
+            [
+              113.8602688,
+              -22.1798089
+            ],
+            [
+              113.858167,
+              -22.1815452
+            ],
+            [
+              113.8554255,
+              -22.1813624
+            ],
+            [
+              113.8535064,
+              -22.1808446
+            ],
+            [
+              113.8523489,
+              -22.1795348
+            ],
+            [
+              113.8525621,
+              -22.177768
+            ],
+            [
+              113.8535064,
+              -22.1758489
+            ],
+            [
+              113.8546944,
+              -22.1746914
+            ],
+            [
+              113.8554864,
+              -22.1747218
+            ],
+            [
+              113.8578319,
+              -22.1756661
+            ],
+            [
+              113.8599642,
+              -22.1772806
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "78",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Oyster Stacks Snorkelling Area",
+        "URL": "https://youtu.be/275wV9slEKw?si=sqWbUZWoMeKx_Bib&t=1468",
+        "Notes": "Snorkelling shows rubble areas are covered in coral. The coastline appears to be broken up thick beachrock.",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.8775633,
+              -22.1315503
+            ],
+            [
+              113.8770455,
+              -22.1330125
+            ],
+            [
+              113.8766723,
+              -22.1332562
+            ],
+            [
+              113.8756824,
+              -22.1331724
+            ],
+            [
+              113.8751417,
+              -22.1331343
+            ],
+            [
+              113.8746086,
+              -22.1329287
+            ],
+            [
+              113.8746695,
+              -22.1320986
+            ],
+            [
+              113.8749132,
+              -22.1314742
+            ],
+            [
+              113.875294,
+              -22.1311162
+            ],
+            [
+              113.8759565,
+              -22.1310401
+            ],
+            [
+              113.8770836,
+              -22.1313219
+            ],
+            [
+              113.8775633,
+              -22.1315503
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "80",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Wille Creek",
+        "URL": "https://youtu.be/ZA9oLVftv0s?si=sGUM54DWv6KhccvC&t=593",
+        "Notes": "Shows the low tide flats. Shows mangroves growing along the edge of coastal beach rock. It looks a bit like reef in satellite images.",
+        "Highlight": "Rocky shoreline features",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              122.2116333,
+              -17.7590032
+            ],
+            [
+              122.2126385,
+              -17.7601455
+            ],
+            [
+              122.2126385,
+              -17.7617142
+            ],
+            [
+              122.2123948,
+              -17.763283
+            ],
+            [
+              122.2107956,
+              -17.7641359
+            ],
+            [
+              122.2098818,
+              -17.7641055
+            ],
+            [
+              122.2084501,
+              -17.7630698
+            ],
+            [
+              122.2072316,
+              -17.7612573
+            ],
+            [
+              122.2071707,
+              -17.759125
+            ],
+            [
+              122.207719,
+              -17.7581655
+            ],
+            [
+              122.2089375,
+              -17.7578456
+            ],
+            [
+              122.2106281,
+              -17.7584244
+            ],
+            [
+              122.2116333,
+              -17.7590032
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "82",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "South Lefroy Bay",
+        "URL": "https://youtu.be/aMTZvwyqoJk?si=8B32Cyzy53Be_VYd&t=183",
+        "Notes": "Drone shot of the area showing the dark patches in the satellite imagery are coral. Shows snorkelling with soft corals. Depth ~1m.",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.6662445,
+              -22.5500606
+            ],
+            [
+              113.6643254,
+              -22.5524975
+            ],
+            [
+              113.6622083,
+              -22.5563813
+            ],
+            [
+              113.6598932,
+              -22.5562899
+            ],
+            [
+              113.6578523,
+              -22.5554979
+            ],
+            [
+              113.6580046,
+              -22.5534418
+            ],
+            [
+              113.6589337,
+              -22.5498473
+            ],
+            [
+              113.6598171,
+              -22.5478521
+            ],
+            [
+              113.6629394,
+              -22.5463899
+            ],
+            [
+              113.6660922,
+              -22.5459635
+            ],
+            [
+              113.6676152,
+              -22.5472733
+            ],
+            [
+              113.6678742,
+              -22.5487203
+            ],
+            [
+              113.6662445,
+              -22.5500606
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "83",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Winderabandi Point",
+        "URL": "https://youtu.be/aMTZvwyqoJk?si=fhDXEfVG0FBy7U5k&t=1374",
+        "Notes": "Snorkelling on the reef area, confirms dark area on satellite imagery is coral",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.7045422,
+              -22.4921761
+            ],
+            [
+              113.704664,
+              -22.4933413
+            ],
+            [
+              113.7041462,
+              -22.4954888
+            ],
+            [
+              113.7027754,
+              -22.4956411
+            ],
+            [
+              113.7020139,
+              -22.4953213
+            ],
+            [
+              113.7017092,
+              -22.4940952
+            ],
+            [
+              113.7018996,
+              -22.4928767
+            ],
+            [
+              113.7025393,
+              -22.4918487
+            ],
+            [
+              113.7037349,
+              -22.4918791
+            ],
+            [
+              113.7045422,
+              -22.4921761
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "84",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Osprey Bay campground",
+        "URL": "https://youtu.be/8bMcvS8NQ8I?si=Wj-sutUuUlM0ZAZd&t=668",
+        "Notes": "Drone footage of region. Snorkelling in shallow waters (1m) showing macroalgae",
+        "Highlight": "Macroalgae",
+        "Author": "Our Australia Trip"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.8353708,
+              -22.2366887
+            ],
+            [
+              113.8395309,
+              -22.2384318
+            ],
+            [
+              113.8377749,
+              -22.2402222
+            ],
+            [
+              113.8360495,
+              -22.2401285
+            ],
+            [
+              113.8348304,
+              -22.2394908
+            ],
+            [
+              113.8348679,
+              -22.2375591
+            ],
+            [
+              113.8353708,
+              -22.2366887
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "95",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Nightcliff Island Darwin",
+        "URL": "https://www.youtube.com/watch?v=OXsBKTHGb_Y",
+        "Notes": "Underwater dive showing coral reef, massive corals, sponges. Exact location is unsure.",
+        "Highlight": "NT Fringing coral reef",
+        "Author": "DiveCareDare"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              130.8436358,
+              -12.3743248
+            ],
+            [
+              130.8425259,
+              -12.3777088
+            ],
+            [
+              130.8381672,
+              -12.3810387
+            ],
+            [
+              130.8381943,
+              -12.3851807
+            ],
+            [
+              130.8353517,
+              -12.3872924
+            ],
+            [
+              130.8324008,
+              -12.3865344
+            ],
+            [
+              130.8317511,
+              -12.3844227
+            ],
+            [
+              130.8325904,
+              -12.3809033
+            ],
+            [
+              130.8338627,
+              -12.377411
+            ],
+            [
+              130.8389794,
+              -12.3745413
+            ],
+            [
+              130.8436358,
+              -12.3743248
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "97",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Wildcat Reefs",
+        "URL": "https://www.youtube.com/watch?v=r84G5ATzB-E&list=PLED06C72E46F53CA4&index=2",
+        "Notes": "Shows that mostly rocky and rubble reef flat, with some live coral.",
+        "Highlight": null,
+        "Author": "Western Australian Museum"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              124.1637637,
+              -15.264569
+            ],
+            [
+              124.1667858,
+              -15.2688093
+            ],
+            [
+              124.1546842,
+              -15.2742586
+            ],
+            [
+              124.142134,
+              -15.2811301
+            ],
+            [
+              124.129747,
+              -15.2819405
+            ],
+            [
+              124.1042782,
+              -15.2807828
+            ],
+            [
+              124.0877235,
+              -15.2797409
+            ],
+            [
+              124.079504,
+              -15.278236
+            ],
+            [
+              124.0795134,
+              -15.2675585
+            ],
+            [
+              124.0823403,
+              -15.2623759
+            ],
+            [
+              124.0955378,
+              -15.2660804
+            ],
+            [
+              124.1219327,
+              -15.2683957
+            ],
+            [
+              124.1242899,
+              -15.2687209
+            ],
+            [
+              124.1247111,
+              -15.2686273
+            ],
+            [
+              124.1344355,
+              -15.2674696
+            ],
+            [
+              124.147633,
+              -15.2639966
+            ],
+            [
+              124.1596728,
+              -15.2642281
+            ],
+            [
+              124.1637637,
+              -15.264569
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "98",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Wildcat Reefs",
+        "URL": "https://www.youtube.com/watch?v=fr4otZjP04U&list=PLED06C72E46F53CA4&index=4",
+        "Notes": "Can see some marcoalgea and seaweed in the background",
+        "Highlight": null,
+        "Author": "Western Australian Museum"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              124.0793231,
+              -15.289732
+            ],
+            [
+              124.1191543,
+              -15.293633
+            ],
+            [
+              124.1460122,
+              -15.2924753
+            ],
+            [
+              124.1669082,
+              -15.285182
+            ],
+            [
+              124.1738124,
+              -15.2710672
+            ],
+            [
+              124.1807446,
+              -15.27555
+            ],
+            [
+              124.1802793,
+              -15.2804355
+            ],
+            [
+              124.1682395,
+              -15.3012736
+            ],
+            [
+              124.1451496,
+              -15.3055014
+            ],
+            [
+              124.1337409,
+              -15.3091458
+            ],
+            [
+              124.1287398,
+              -15.3077566
+            ],
+            [
+              124.0976216,
+              -15.3077566
+            ],
+            [
+              124.0792437,
+              -15.2989853
+            ],
+            [
+              124.0793231,
+              -15.289732
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "99",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Wildcat Reef",
+        "URL": "https://www.youtube.com/watch?v=sdIY-vx3Qb8&list=PLED06C72E46F53CA4&index=6",
+        "Notes": "Shows coral on the mixed reef flat",
+        "Highlight": null,
+        "Author": "Western Australian Museum"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              124.0791567,
+              -15.2774256
+            ],
+            [
+              124.0881866,
+              -15.280204
+            ],
+            [
+              124.1425971,
+              -15.2810144
+            ],
+            [
+              124.1663294,
+              -15.2686273
+            ],
+            [
+              124.1733912,
+              -15.2714057
+            ],
+            [
+              124.1677186,
+              -15.2841401
+            ],
+            [
+              124.1463017,
+              -15.292128
+            ],
+            [
+              124.116318,
+              -15.2929384
+            ],
+            [
+              124.0796198,
+              -15.2898127
+            ],
+            [
+              124.0791567,
+              -15.2774256
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "100",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "White Island",
+        "URL": "https://www.youtube.com/watch?v=aUPndMM7Qmw&list=PLED06C72E46F53CA4&index=7",
+        "Notes": "Rocky outta edge, Acropora reef flat and algae",
+        "Highlight": "Shows Acropora reef flat",
+        "Author": "Western Australian Museum"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              124.3230598,
+              -15.0684597
+            ],
+            [
+              124.3205602,
+              -15.067395
+            ],
+            [
+              124.3187079,
+              -15.0645008
+            ],
+            [
+              124.3184764,
+              -15.056976
+            ],
+            [
+              124.3170872,
+              -15.0501457
+            ],
+            [
+              124.3177239,
+              -15.0448783
+            ],
+            [
+              124.32166,
+              -15.0423314
+            ],
+            [
+              124.3250172,
+              -15.0427945
+            ],
+            [
+              124.3273904,
+              -15.0493932
+            ],
+            [
+              124.3286682,
+              -15.057863
+            ],
+            [
+              124.3300531,
+              -15.0638641
+            ],
+            [
+              124.3287796,
+              -15.0672793
+            ],
+            [
+              124.3253066,
+              -15.0687842
+            ],
+            [
+              124.3237138,
+              -15.0685542
+            ],
+            [
+              124.3230598,
+              -15.0684597
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "101",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Beagle Reef",
+        "URL": "https://youtu.be/uT5g2uYuX_0?si=tOEpznszZ3UvelAU",
+        "Notes": "Show low profile reef flat, mostly dominated by seagrass",
+        "Highlight": "Seagrass dominated reef flat",
+        "Author": "Western Australian Museum"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              123.5313687,
+              -15.2940794
+            ],
+            [
+              123.5415562,
+              -15.3028777
+            ],
+            [
+              123.5545222,
+              -15.3278834
+            ],
+            [
+              123.5461869,
+              -15.3505738
+            ],
+            [
+              123.5350733,
+              -15.3575198
+            ],
+            [
+              123.5202551,
+              -15.3528891
+            ],
+            [
+              123.5059,
+              -15.3320511
+            ],
+            [
+              123.4957124,
+              -15.3065823
+            ],
+            [
+              123.5054369,
+              -15.2936164
+            ],
+            [
+              123.5313687,
+              -15.2940794
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "102",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Brue Reef",
+        "URL": "https://youtu.be/WyPgc0naHpw?si=1Maa7-zAE6_xtSIp",
+        "Notes": "Underwater footage of deeper water reef, likely around edges of the reef platform",
+        "Highlight": "soft and hard corals present",
+        "Author": "Western Australian Museum"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              123.0432944,
+              -15.915286
+            ],
+            [
+              123.0520927,
+              -15.9273258
+            ],
+            [
+              123.0557973,
+              -15.935661
+            ],
+            [
+              123.0618171,
+              -15.9537207
+            ],
+            [
+              123.046999,
+              -15.9500161
+            ],
+            [
+              123.0298654,
+              -15.9361241
+            ],
+            [
+              123.0178256,
+              -15.922232
+            ],
+            [
+              123.0344961,
+              -15.9129706
+            ],
+            [
+              123.0432944,
+              -15.915286
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "104",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Norfolk Island",
+        "URL": "https://youtu.be/0BkS5TjM6KI?si=2uakdVOPGxD1WCXL",
+        "Notes": "Shows the rocky and coral reef coastline",
+        "Highlight": "Show inshore corals",
+        "Author": "Aaron Charlton"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              167.9593373,
+              -28.9980454
+            ],
+            [
+              167.9783231,
+              -29.0040653
+            ],
+            [
+              168.004718,
+              -29.015642
+            ],
+            [
+              168.0065703,
+              -29.0364801
+            ],
+            [
+              167.998235,
+              -29.0661165
+            ],
+            [
+              167.9672094,
+              -29.0864915
+            ],
+            [
+              167.9269225,
+              -29.0730625
+            ],
+            [
+              167.9107151,
+              -29.0568551
+            ],
+            [
+              167.903306,
+              -29.0026761
+            ],
+            [
+              167.9199764,
+              -28.9855426
+            ],
+            [
+              167.9593373,
+              -28.9980454
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "106",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Vernon Island (blue hole)",
+        "URL": "https://youtu.be/MbHPVXvn9KQ?si=OfB2xs3mFQbSirWs&t=69",
+        "Notes": "Shows reef flat. Drone imagery through out the video of the blue hole and some surrounding coastline",
+        "Highlight": "Coral present on, sediment or rubble reef flat.",
+        "Author": "Saltwater Souls"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              131.0649693,
+              -12.0291267
+            ],
+            [
+              131.0650101,
+              -12.029857
+            ],
+            [
+              131.0648336,
+              -12.0302553
+            ],
+            [
+              131.0645756,
+              -12.0303881
+            ],
+            [
+              131.0632723,
+              -12.0303084
+            ],
+            [
+              131.0618875,
+              -12.0297375
+            ],
+            [
+              131.0587378,
+              -12.0289275
+            ],
+            [
+              131.0579775,
+              -12.027998
+            ],
+            [
+              131.0585748,
+              -12.0268693
+            ],
+            [
+              131.0615345,
+              -12.0264311
+            ],
+            [
+              131.0628786,
+              -12.0268162
+            ],
+            [
+              131.0649693,
+              -12.0291267
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "107",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Vernon Island (blue holes)",
+        "URL": "https://youtu.be/YG5lXJigUXQ?si=ZRYclpx3AE9xxsFs&t=41",
+        "Notes": "Coral Reef flat, sediment and rubble, Unsure of inner reef material",
+        "Highlight": "Horizontal coral reef growth, with other materials on reef flat",
+        "Author": "Saltwater Souls"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              131.0623506,
+              -12.0445796
+            ],
+            [
+              131.068199,
+              -12.0406182
+            ],
+            [
+              131.0703522,
+              -12.0455779
+            ],
+            [
+              131.0687436,
+              -12.0458502
+            ],
+            [
+              131.0670058,
+              -12.0467531
+            ],
+            [
+              131.0653223,
+              -12.0472842
+            ],
+            [
+              131.0635302,
+              -12.0479215
+            ],
+            [
+              131.0630045,
+              -12.0482954
+            ],
+            [
+              131.0623506,
+              -12.0445796
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "108",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Vernon Island (blue hole)",
+        "URL": "https://youtu.be/t5pUkF8Fevc?si=-z9DmSKFGs5R0FRD",
+        "Notes": "Hard to pin point the excat location of this video. Shows Reef flat and mangrove coastline",
+        "Highlight": "Reef flat and Coastline",
+        "Author": "Saltwater Souls"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              131.0621166,
+              -12.0442685
+            ],
+            [
+              131.0606232,
+              -12.0394354
+            ],
+            [
+              131.0611391,
+              -12.0363284
+            ],
+            [
+              131.0631756,
+              -12.0350803
+            ],
+            [
+              131.0656736,
+              -12.034974
+            ],
+            [
+              131.0683075,
+              -12.0353193
+            ],
+            [
+              131.070534,
+              -12.0375765
+            ],
+            [
+              131.0695565,
+              -12.0395151
+            ],
+            [
+              131.0690949,
+              -12.0407101
+            ],
+            [
+              131.068226,
+              -12.0407632
+            ],
+            [
+              131.0621166,
+              -12.0442685
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "109",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Vernon Islands",
+        "URL": "https://youtu.be/_ko7Fag4ewQ?si=nurnX0NDgU9C-Rrz&t=184",
+        "Notes": "Shows tidal reef flat and coral",
+        "Highlight": null,
+        "Author": "michaelsmart61"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              131.130827,
+              -11.9832909
+            ],
+            [
+              131.1495083,
+              -11.989453
+            ],
+            [
+              131.1621072,
+              -12.0578644
+            ],
+            [
+              131.1217037,
+              -12.1001348
+            ],
+            [
+              131.0847757,
+              -12.1273203
+            ],
+            [
+              131.0584917,
+              -12.1334791
+            ],
+            [
+              131.0215637,
+              -12.132842
+            ],
+            [
+              130.9885458,
+              -12.1266832
+            ],
+            [
+              130.9709507,
+              -12.0415068
+            ],
+            [
+              131.130827,
+              -11.9832909
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "110",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Vernon Islands",
+        "URL": "https://youtu.be/YW1xtO_Ykeg?si=XPLFqqa2jqJZPz9u",
+        "Notes": "Coral Reef Flat",
+        "Highlight": null,
+        "Author": "\nbilbobaker1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              131.0592791,
+              -12.0238734
+            ],
+            [
+              131.0664475,
+              -12.0252543
+            ],
+            [
+              131.0762225,
+              -12.0293707
+            ],
+            [
+              131.0635693,
+              -12.0345226
+            ],
+            [
+              131.0541472,
+              -12.0324512
+            ],
+            [
+              131.0592791,
+              -12.0238734
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "111",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Vernon Islands",
+        "URL": "https://youtu.be/sRhXQFDFVQ0?si=hRJa1aXco1Y1NFH9&t=94",
+        "Notes": "Shows reef matrix",
+        "Highlight": "Seaweeds, aglae, dead coral, live corals all present on reef flat",
+        "Author": "Reece Steinohrt"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              130.9890617,
+              -12.0449058
+            ],
+            [
+              131.1293879,
+              -11.9913654
+            ],
+            [
+              131.1441591,
+              -12.0168622
+            ],
+            [
+              131.1376424,
+              -12.0686982
+            ],
+            [
+              131.0755166,
+              -12.1141527
+            ],
+            [
+              131.0190385,
+              -12.093338
+            ],
+            [
+              130.9990539,
+              -12.093338
+            ],
+            [
+              130.9890617,
+              -12.0449058
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "113",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Montgomery Reef (Yawajaba island)",
+        "URL": "https://youtu.be/QnMQQneEaKE?si=jmqj6IwJRJF5XoiO&t=854",
+        "Notes": "Old footage, health of reef may not reflect it's current state",
+        "Highlight": "Coral reef flat",
+        "Author": "Advartis Videos"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              124.1254563,
+              -15.9332898
+            ],
+            [
+              124.1332763,
+              -15.9199211
+            ],
+            [
+              124.1454408,
+              -15.9115653
+            ],
+            [
+              124.1517403,
+              -15.9027913
+            ],
+            [
+              124.190406,
+              -15.8875403
+            ],
+            [
+              124.2664342,
+              -15.8614229
+            ],
+            [
+              124.3140061,
+              -15.8656019
+            ],
+            [
+              124.339204,
+              -15.8833617
+            ],
+            [
+              124.3470241,
+              -15.9107297
+            ],
+            [
+              124.3257362,
+              -15.9334986
+            ],
+            [
+              124.3064033,
+              -15.9811171
+            ],
+            [
+              124.2994522,
+              -16.0130653
+            ],
+            [
+              124.2894599,
+              -16.028098
+            ],
+            [
+              124.2434085,
+              -16.0239223
+            ],
+            [
+              124.2164728,
+              -16.0139005
+            ],
+            [
+              124.1908405,
+              -16.0126477
+            ],
+            [
+              124.1586914,
+              -16.0222521
+            ],
+            [
+              124.1473958,
+              -16.0226696
+            ],
+            [
+              124.1282802,
+              -16.0147356
+            ],
+            [
+              124.0991723,
+              -16.0022077
+            ],
+            [
+              124.0878766,
+              -16.0042957
+            ],
+            [
+              124.0696299,
+              -15.9988667
+            ],
+            [
+              124.0583343,
+              -15.9867554
+            ],
+            [
+              124.0574654,
+              -15.9696313
+            ],
+            [
+              124.0683265,
+              -15.9441511
+            ],
+            [
+              124.0848355,
+              -15.9341253
+            ],
+            [
+              124.1254563,
+              -15.9332898
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "114",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Kimberely Coast",
+        "URL": "https://youtu.be/snopewKoxyw?si=AElTAcTu33D51Jun",
+        "Notes": "Specific location is unknwon, but shows coral reefs in the kimberely region",
+        "Highlight": null,
+        "Author": "Kimberley Like Nowhere Else"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              123.930607,
+              -16.5464409
+            ],
+            [
+              123.9966428,
+              -16.5780889
+            ],
+            [
+              123.9810028,
+              -16.6430344
+            ],
+            [
+              123.8958512,
+              -16.6080665
+            ],
+            [
+              123.930607,
+              -16.5464409
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "116",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Cape Range National Park - Lakeside",
+        "URL": "https://youtu.be/r20BPW7QUrk?si=oBqV6Zuw_XvzwpOy",
+        "Notes": "Some shots of fringing reef",
+        "Highlight": null,
+        "Author": "Travel with Lei"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.9110322,
+              -22.0328394
+            ],
+            [
+              113.9174033,
+              -22.035058
+            ],
+            [
+              113.9151675,
+              -22.0389115
+            ],
+            [
+              113.9086304,
+              -22.036684
+            ],
+            [
+              113.9110322,
+              -22.0328394
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "119",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Ningaloo region",
+        "URL": "https://youtu.be/rINT3z4M4jo?si=2_XHM-sdKxoySqmv",
+        "Notes": "Underwater footage of coral",
+        "Highlight": null,
+        "Author": "CSIRO"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.9903743,
+              -21.8518195
+            ],
+            [
+              113.9955876,
+              -21.8542389
+            ],
+            [
+              113.9903743,
+              -21.868754
+            ],
+            [
+              113.9121739,
+              -21.9691096
+            ],
+            [
+              113.8913204,
+              -22.0548998
+            ],
+            [
+              113.8496135,
+              -22.1515024
+            ],
+            [
+              113.8118167,
+              -22.2432135
+            ],
+            [
+              113.7896599,
+              -22.2299432
+            ],
+            [
+              113.8039966,
+              -22.2082255
+            ],
+            [
+              113.8639503,
+              -22.0548998
+            ],
+            [
+              113.8991405,
+              -21.9691096
+            ],
+            [
+              113.9630041,
+              -21.8699635
+            ],
+            [
+              113.9903743,
+              -21.8518195
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "120",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Osprey Bay",
+        "URL": "https://youtu.be/WKgnblmMeeo?si=uJoAMCgVvP-Dnhj7&t=48",
+        "Notes": "some underwater footage of inshore reef. only relavent upto 1:30",
+        "Highlight": "Macroalgae / seagrass",
+        "Author": "CJ Explores"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.840144,
+              -22.2370523
+            ],
+            [
+              113.8392683,
+              -22.2380702
+            ],
+            [
+              113.8365801,
+              -22.2370335
+            ],
+            [
+              113.837578,
+              -22.235959
+            ],
+            [
+              113.8391868,
+              -22.2368638
+            ],
+            [
+              113.840144,
+              -22.2370523
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "121",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Oyster Stacks Snorkelling Area",
+        "URL": "https://youtu.be/WKgnblmMeeo?si=7zkcl3C9NKTtJ666&t=212",
+        "Notes": "underwater footage of inshore reef containing coral, rock and rubble",
+        "Highlight": "Coral, rock and rubble reef",
+        "Author": "CJ Explores"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.8778543,
+              -22.1309145
+            ],
+            [
+              113.8776608,
+              -22.1314144
+            ],
+            [
+              113.8751865,
+              -22.130839
+            ],
+            [
+              113.8754614,
+              -22.1298675
+            ],
+            [
+              113.8778543,
+              -22.1309145
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "122",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Turquoise Bay",
+        "URL": "https://youtu.be/WKgnblmMeeo?si=m_w4izUyrR3U_J36&t=354",
+        "Notes": "Underwater footage of inshore reef, healthy coral life present",
+        "Highlight": null,
+        "Author": "CJ Explores"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.8783407,
+              -22.0968465
+            ],
+            [
+              113.8793002,
+              -22.0946337
+            ],
+            [
+              113.8899509,
+              -22.0969688
+            ],
+            [
+              113.8897131,
+              -22.0988259
+            ],
+            [
+              113.8783838,
+              -22.0968556
+            ],
+            [
+              113.8783407,
+              -22.0968465
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "123",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Turquiose Bay",
+        "URL": "https://youtu.be/9_WrCgXbJbk?si=YBOwzhIMIpsz-fIc&t=75",
+        "Notes": "Underwater footage of inshore reef",
+        "Highlight": null,
+        "Author": "Next Stop Touring"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.8800944,
+              -22.0929685
+            ],
+            [
+              113.8911728,
+              -22.0949687
+            ],
+            [
+              113.8899916,
+              -22.0966669
+            ],
+            [
+              113.8795242,
+              -22.0944781
+            ],
+            [
+              113.8800944,
+              -22.0929685
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "124",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Oyster Stacks Snorkelling Area",
+        "URL": "https://youtu.be/9_WrCgXbJbk?si=UL4Z8aDopvX9gxZT&t=263",
+        "Notes": "Underwater footage of inshore reef",
+        "Highlight": null,
+        "Author": "Next Stop Touring"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.8783532,
+              -22.131122
+            ],
+            [
+              113.8792085,
+              -22.1314804
+            ],
+            [
+              113.8784347,
+              -22.13348
+            ],
+            [
+              113.8774572,
+              -22.1331027
+            ],
+            [
+              113.8783532,
+              -22.131122
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "125",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Coral Bay",
+        "URL": "https://youtu.be/bqZ598-HlWs?si=TQ70sJfmUP1RQsR1",
+        "Notes": "Drone footage of coral bay. Shows beach rock ancient coastline sticking above water.",
+        "Highlight": "Ancient coastline",
+        "Author": "Yannik Drolet"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.7640858,
+              -23.1203786
+            ],
+            [
+              113.7751613,
+              -23.1324431
+            ],
+            [
+              113.7644814,
+              -23.136992
+            ],
+            [
+              113.7591414,
+              -23.1234112
+            ],
+            [
+              113.7640858,
+              -23.1203786
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "126",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Turquiose Bay",
+        "URL": "https://youtu.be/RWifrn1FW1k?si=ddKJp_7SnISOxUTE",
+        "Notes": "Underwater footage of inshore reef",
+        "Highlight": "Live coral footage",
+        "Author": "outdoortravelchannel.tv"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.8782208,
+              -22.096931
+            ],
+            [
+              113.8894621,
+              -22.0990821
+            ],
+            [
+              113.889177,
+              -22.1010067
+            ],
+            [
+              113.8779357,
+              -22.099233
+            ],
+            [
+              113.8782208,
+              -22.096931
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "127",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Lakeside Snorkelling Area",
+        "URL": "https://youtu.be/EzOwnvFSdDM?si=JBYrWVoUZAVhYakr&t=586",
+        "Notes": "some underwater footage of inshore reef",
+        "Highlight": "inshore coral reef",
+        "Author": "Caravan Adventure Aus"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.9110691,
+              -22.0326679
+            ],
+            [
+              113.912067,
+              -22.0305536
+            ],
+            [
+              113.9186855,
+              -22.0329699
+            ],
+            [
+              113.9175654,
+              -22.0348388
+            ],
+            [
+              113.9110691,
+              -22.0326679
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "129",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Cape Range National Park (multiple locations)",
+        "URL": "https://youtu.be/93oCgNdU_w4?si=kA1-zXUcehHwdAZ3",
+        "Notes": "coral, rubble and seagrass present",
+        "Highlight": null,
+        "Author": "\nThe Lifestyle Pioneers - Off Grid Adventures"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.8623975,
+              -22.1912627
+            ],
+            [
+              113.867285,
+              -22.1945814
+            ],
+            [
+              113.8617458,
+              -22.2190163
+            ],
+            [
+              113.8522966,
+              -22.2169048
+            ],
+            [
+              113.8623975,
+              -22.1912627
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "133",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Port Headland",
+        "URL": "https://youtu.be/tiOjQr39lZQ?si=1YcDUEbppuMKZOSc&t=108",
+        "Notes": "Shows coral present in the area. Poor visiblity",
+        "Highlight": null,
+        "Author": "Captain Miik"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              118.437976,
+              -20.2677125
+            ],
+            [
+              118.6647572,
+              -20.2414235
+            ],
+            [
+              118.7032057,
+              -20.3599946
+            ],
+            [
+              118.4770762,
+              -20.3731296
+            ],
+            [
+              118.437976,
+              -20.2677125
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "135",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Regnard Island",
+        "URL": "https://youtu.be/zLQevprRKuM?si=5f0PWQpGndoyTeFE&t=70",
+        "Notes": "Underwater footage of coral reef",
+        "Highlight": "Healthy coral reef",
+        "Author": "Webbys Weekend Adventures"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              116.3080334,
+              -20.7693994
+            ],
+            [
+              116.3135726,
+              -20.7707323
+            ],
+            [
+              116.3191118,
+              -20.7820423
+            ],
+            [
+              116.3115769,
+              -20.786231
+            ],
+            [
+              116.3027793,
+              -20.7721413
+            ],
+            [
+              116.3080334,
+              -20.7693994
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "138",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Serrurier Island",
+        "URL": "https://youtu.be/WdYZ4Qv5JMg?si=fOe3cF0Df65J8upL&t=266",
+        "Notes": "Drone footage of the island, snorkelling footage of coral reef",
+        "Highlight": null,
+        "Author": "Sailing Ocean Life"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.670356,
+              -21.6178177
+            ],
+            [
+              114.6680754,
+              -21.6154988
+            ],
+            [
+              114.6587891,
+              -21.6077741
+            ],
+            [
+              114.6508061,
+              -21.5944442
+            ],
+            [
+              114.6517836,
+              -21.5818706
+            ],
+            [
+              114.6721483,
+              -21.5732351
+            ],
+            [
+              114.6829009,
+              -21.5808101
+            ],
+            [
+              114.6980937,
+              -21.6099531
+            ],
+            [
+              114.6915355,
+              -21.610349
+            ],
+            [
+              114.670356,
+              -21.6178177
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "182",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Dundee",
+        "URL": "https://www.youtube.com/watch?v=KbepDkJQGNM",
+        "Notes": "Turbid waters. Flight over area shows rocky coastline",
+        "Highlight": "Flight over area shows rocky coastline",
+        "Author": "\nDoubleChook"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              130.3495155,
+              -12.7368096
+            ],
+            [
+              130.3414964,
+              -12.7133431
+            ],
+            [
+              130.3420083,
+              -12.6800536
+            ],
+            [
+              130.3338186,
+              -12.6624085
+            ],
+            [
+              130.3452501,
+              -12.6544178
+            ],
+            [
+              130.3771931,
+              -12.6549485
+            ],
+            [
+              130.3782169,
+              -12.675424
+            ],
+            [
+              130.3579132,
+              -12.6747582
+            ],
+            [
+              130.3577426,
+              -12.7135408
+            ],
+            [
+              130.3686622,
+              -12.7142065
+            ],
+            [
+              130.3780462,
+              -12.726356
+            ],
+            [
+              130.3665774,
+              -12.7419686
+            ],
+            [
+              130.3495155,
+              -12.7368096
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "185",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Crab Claw Resort Area",
+        "URL": "https://youtu.be/uICr952gl2k?si=w7lfovs2I2wARm18&t=198",
+        "Notes": "Helicopter footage showing sediment dominated coastline some rocky features present",
+        "Highlight": null,
+        "Author": "\nIntents Adventures"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              130.6161025,
+              -12.7025141
+            ],
+            [
+              130.6242922,
+              -12.7141649
+            ],
+            [
+              130.6183205,
+              -12.7194907
+            ],
+            [
+              130.6090218,
+              -12.7080067
+            ],
+            [
+              130.6161025,
+              -12.7025141
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "189",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Nhulunbuy",
+        "URL": "https://youtu.be/RjxgKSdgwGk?si=iM46CpZ-m5oSn3IR",
+        "Notes": "In addtion to the adjacent playlist. Underwater footage showing coral reefs in the Nhulunbuy region",
+        "Highlight": "Coral reef footage",
+        "Author": "Bivouac Boyz Adventures"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              136.9229127,
+              -12.2205046
+            ],
+            [
+              136.9601077,
+              -12.1988258
+            ],
+            [
+              137.0174357,
+              -12.2485176
+            ],
+            [
+              136.9785345,
+              -12.2841965
+            ],
+            [
+              136.9229127,
+              -12.2205046
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "240",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Careening Bay",
+        "URL": "https://youtu.be/84kyhIgpg5o?si=Z1qpbvuLqO_SvOEI&t=724",
+        "Notes": "Tidal flat and surrounding dark rocky intertidal area",
+        "Highlight": "Fringing tidal flats",
+        "Author": "ABC News"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              125.0092807,
+              -15.1036324
+            ],
+            [
+              125.0103929,
+              -15.1042348
+            ],
+            [
+              125.0085393,
+              -15.1063664
+            ],
+            [
+              125.00562,
+              -15.1066444
+            ],
+            [
+              125.00562,
+              -15.105625
+            ],
+            [
+              125.0069638,
+              -15.1046518
+            ],
+            [
+              125.0092807,
+              -15.1036324
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "245",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Gunn Reef",
+        "URL": "https://www.youtube.com/watch?v=ctFr4yyNW40",
+        "Notes": "Drone footage of reef at low tide. Some massive corals. Rubbly, very flat. Similar to Paulma Shoals (QLD)",
+        "Highlight": "Fringing reefs",
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              130.984994,
+              -12.1490885
+            ],
+            [
+              130.9977836,
+              -12.1518574
+            ],
+            [
+              130.9955421,
+              -12.1600322
+            ],
+            [
+              130.980511,
+              -12.1700529
+            ],
+            [
+              130.976951,
+              -12.1613507
+            ],
+            [
+              130.979588,
+              -12.1481656
+            ],
+            [
+              130.984994,
+              -12.1490885
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "246",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Haul Round Island",
+        "URL": "https://www.youtube.com/watch?v=eNvc-JYUFWg",
+        "Notes": "Drone footage of reef at low tide. Low profile, folded, rocky ridges. Light house on island",
+        "Highlight": "Rocky reef",
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              134.2071836,
+              -11.8807705
+            ],
+            [
+              134.2153584,
+              -11.8828142
+            ],
+            [
+              134.219248,
+              -11.8907253
+            ],
+            [
+              134.2146992,
+              -11.8944171
+            ],
+            [
+              134.2089636,
+              -11.8910549
+            ],
+            [
+              134.2050081,
+              -11.8850557
+            ],
+            [
+              134.2071836,
+              -11.8807705
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "247",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Rimbija Island",
+        "URL": "https://www.youtube.com/watch?v=hq98srcXvec",
+        "Notes": "Drone footage showing macroalgae growing on the inshore sedimentry rocky reef, the outer potentially coral reef is not visible",
+        "Highlight": "Macroalgae",
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              136.7546062,
+              -11.0002325
+            ],
+            [
+              136.7576388,
+              -11.0006939
+            ],
+            [
+              136.7573091,
+              -11.0062976
+            ],
+            [
+              136.7540129,
+              -11.0070228
+            ],
+            [
+              136.7538151,
+              -11.0035288
+            ],
+            [
+              136.7546062,
+              -11.0002325
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "248",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Wigram Island",
+        "URL": "https://www.youtube.com/watch?v=g9yHEt_2wjE",
+        "Notes": "Drone footage showing the low relief sedimentary rocky shoreline. Beach rock alone shoreline. Possibly seagrass. Possible microatoll.",
+        "Highlight": "Fringing reefs",
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              136.5869898,
+              -11.7440733
+            ],
+            [
+              136.5895609,
+              -11.7454578
+            ],
+            [
+              136.5899894,
+              -11.7472378
+            ],
+            [
+              136.5888357,
+              -11.7490178
+            ],
+            [
+              136.5874843,
+              -11.7517866
+            ],
+            [
+              136.5855724,
+              -11.7535337
+            ],
+            [
+              136.5825069,
+              -11.7539952
+            ],
+            [
+              136.5803643,
+              -11.7539952
+            ],
+            [
+              136.578848,
+              -11.7549181
+            ],
+            [
+              136.578815,
+              -11.7558081
+            ],
+            [
+              136.5780569,
+              -11.7561048
+            ],
+            [
+              136.5777602,
+              -11.7546544
+            ],
+            [
+              136.5792435,
+              -11.7534018
+            ],
+            [
+              136.5826058,
+              -11.7526107
+            ],
+            [
+              136.5849132,
+              -11.7521163
+            ],
+            [
+              136.5864624,
+              -11.7506989
+            ],
+            [
+              136.5872535,
+              -11.7483255
+            ],
+            [
+              136.5875502,
+              -11.7466115
+            ],
+            [
+              136.5864954,
+              -11.745227
+            ],
+            [
+              136.5869898,
+              -11.7440733
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "250",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Gugari Rip",
+        "URL": "https://www.youtube.com/watch?v=Dr3Ge7h50Z8",
+        "Notes": "Drone footage - Showing sedimentary rocky reef around the island.",
+        "Highlight": null,
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              136.3655121,
+              -11.5503833
+            ],
+            [
+              136.3668965,
+              -11.5530863
+            ],
+            [
+              136.3651165,
+              -11.5545366
+            ],
+            [
+              136.3604358,
+              -11.5534159
+            ],
+            [
+              136.3614906,
+              -11.5495922
+            ],
+            [
+              136.3655121,
+              -11.5503833
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "251",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Hopeful Bay, Wessel Marchinbar Island",
+        "URL": "https://www.youtube.com/watch?v=l6wx5hghmII",
+        "Notes": "Drone footage - Showing sedimentary rocky reef around the island and a likely fringing coral reef",
+        "Highlight": "Fringing reefs",
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              136.4800582,
+              -11.4160924
+            ],
+            [
+              136.4832885,
+              -11.4134884
+            ],
+            [
+              136.4910678,
+              -11.4118732
+            ],
+            [
+              136.4955178,
+              -11.4118073
+            ],
+            [
+              136.5005281,
+              -11.4131917
+            ],
+            [
+              136.5024729,
+              -11.4241024
+            ],
+            [
+              136.4995722,
+              -11.4272339
+            ],
+            [
+              136.4942652,
+              -11.4275965
+            ],
+            [
+              136.4800582,
+              -11.4160924
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "252",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Sandy Island No 2",
+        "URL": "https://www.youtube.com/watch?v=_fArBDV3t1o",
+        "Notes": "Drone footage - Coral cay with a hollow core. Sandy areas over beach rock perimeter?",
+        "Highlight": "Coral Cay",
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              132.2915775,
+              -11.0988245
+            ],
+            [
+              132.2930938,
+              -11.0994178
+            ],
+            [
+              132.2912808,
+              -11.1054006
+            ],
+            [
+              132.2882482,
+              -11.1058291
+            ],
+            [
+              132.2877538,
+              -11.1026482
+            ],
+            [
+              132.2892206,
+              -11.1000771
+            ],
+            [
+              132.289781,
+              -11.0989893
+            ],
+            [
+              132.2915775,
+              -11.0988245
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "255",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Seven Spirit Bay",
+        "URL": "https://www.youtube.com/watch?v=w18BJxhTPXI",
+        "Notes": "Drone footage - Shows dark fringing areas are low relief fringing rocky reef with oysters.",
+        "Highlight": "Oyster reef",
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              132.0526129,
+              -11.1953729
+            ],
+            [
+              132.0539479,
+              -11.1969221
+            ],
+            [
+              132.0524316,
+              -11.2002349
+            ],
+            [
+              132.0514922,
+              -11.2011084
+            ],
+            [
+              132.0504374,
+              -11.200103
+            ],
+            [
+              132.0506846,
+              -11.1961969
+            ],
+            [
+              132.0526129,
+              -11.1953729
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "256",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "North West Veron Island",
+        "URL": "https://www.youtube.com/watch?v=wVCZcvzvbXo",
+        "Notes": "Drone footage - Close up of terraced algal ridges on the edge of the reef at low tide. Low profile porities microatoll",
+        "Highlight": "High tidal range coral reefs",
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              131.0807182,
+              -12.0411845
+            ],
+            [
+              131.0807512,
+              -12.0436896
+            ],
+            [
+              131.0733675,
+              -12.0431952
+            ],
+            [
+              131.0736642,
+              -12.0409867
+            ],
+            [
+              131.0807182,
+              -12.0411845
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "257",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "North West Vernon Island",
+        "URL": "https://www.youtube.com/watch?v=104WKcu7SwQ",
+        "Notes": "Drone footage - High view of region. Shows the extent of the water streaming of the reef flat over the algal ridges.",
+        "Highlight": "High tidal range coral reefs",
+        "Author": "Ocean Outlaw"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              131.081806,
+              -12.0358445
+            ],
+            [
+              131.0961778,
+              -12.0365696
+            ],
+            [
+              131.1003971,
+              -12.0422393
+            ],
+            [
+              131.0984193,
+              -12.0564792
+            ],
+            [
+              131.087146,
+              -12.0579955
+            ],
+            [
+              131.0754112,
+              -12.0516667
+            ],
+            [
+              131.0767956,
+              -12.0403933
+            ],
+            [
+              131.081806,
+              -12.0358445
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "259",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Coral Bay",
+        "URL": "https://youtu.be/R7ipRUoGvOo?si=MDXTTUevNDTajIMG&t=44",
+        "Notes": "Drone footage of small boat over the reef, pole in the water, dolphins. Dark regions don't appear to be coral.",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Yannik Drolet"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.7504392,
+              -23.1181372
+            ],
+            [
+              113.7483295,
+              -23.1190601
+            ],
+            [
+              113.7471429,
+              -23.116555
+            ],
+            [
+              113.7493184,
+              -23.1156979
+            ],
+            [
+              113.7504392,
+              -23.1181372
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "260",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Five Fingers Reef",
+        "URL": "https://youtu.be/ojOJetGHIXY?si=bn2TuasBkvtbq7Se&t=87",
+        "Notes": "Drone footage of region. Shows submerged beach rock coming out from beach at right angles.",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Yannik Drolet"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.7706454,
+              -23.1835685
+            ],
+            [
+              113.7688654,
+              -23.185843
+            ],
+            [
+              113.7624706,
+              -23.1803382
+            ],
+            [
+              113.7621739,
+              -23.1767452
+            ],
+            [
+              113.7634925,
+              -23.1752619
+            ],
+            [
+              113.7654043,
+              -23.1752619
+            ],
+            [
+              113.7706454,
+              -23.1835685
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "261",
+      "type": "Feature",
+      "properties": {
+        "RegionName": "Shark Sanctuary",
+        "URL": "https://youtu.be/ojOJetGHIXY?si=woVILiKEESEHSlJM&t=15",
+        "Notes": "Drone footage of coral and sand. Close footage of dark area shows coral plus macroalgae?. Georeferenced precisely against 2020-06-13 Google Earth.",
+        "Highlight": "Ningaloo backreef coral",
+        "Author": "Yannik Drolet"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.7687995,
+              -23.1320475
+            ],
+            [
+              113.7700438,
+              -23.1311905
+            ],
+            [
+              113.7706701,
+              -23.132476
+            ],
+            [
+              113.7692939,
+              -23.1331435
+            ],
+            [
+              113.7687995,
+              -23.1320475
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

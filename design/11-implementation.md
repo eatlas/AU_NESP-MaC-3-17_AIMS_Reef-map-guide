@@ -2,7 +2,12 @@
 
 This document describes the current implementation of the Reef Boundary
 Mapping Training Guide web application. It is intended as a navigation aid
-for anyone returning to the codebase after time away. 
+for anyone returning to the codebase after time away.
+
+The validation data collection feature is documented separately in
+`12-design-validation.md`. The pool allocation and batch structure is
+documented in `14-design-pool-allocation.md`. This document covers the
+shared architecture that supports all modes (tutorial, test, validate).
 
 For requirements and design rationale, see:
 
@@ -46,9 +51,15 @@ src/                  TypeScript source (compiled to docs/js/)
   question-sar.ts     Spot All Reefs handler
   question-l2.ts      Classify L2 handler
   question-l3.ts      Classify L3 + Confidence handler
+  bpp-shared.ts       Shared BPP map interaction (used by training and validation)
   question-bpp.ts     Boundary Point Placement handler
   question-eae.ts     Edge Accuracy Estimation handler
+  question-val.ts     Validation assessment handler
   questions.ts        Thin orchestrator delegating to handlers
+  validation-state.ts Multi-tab validation session persistence
+  validation-timer.ts Per-feature interaction time tracking
+  validation-metrics.ts  Summary metric computation for validation batches
+  validation.ts       Validation landing page and batch navigation
 
 docs/                 Build output (GitHub Pages root)
   index.html          Copied from src/index.html
@@ -107,12 +118,18 @@ map.js               MapViewer class (depends on GeoUtils)
 enhancement.js       EnhancementControls class (depends on MapViewer)
 scoring.js           Scoring module (depends on GeoUtils)
 question-types.js    QuestionRegistry, QuestionHelpers, interfaces, constants
+bpp-shared.js        Shared BPP interaction logic (depends on MapViewer, GeoUtils)
+validation-state.js  Validation session persistence (no dependencies)
+validation-timer.js  Interaction time tracker (no dependencies)
 question-sar.js      Registers SAR handler with QuestionRegistry
 question-l2.js       Registers L2 handler with QuestionRegistry
 question-l3.js       Registers L3 handler with QuestionRegistry
-question-bpp.js      Registers BPP handler with QuestionRegistry
+question-bpp.js      Registers BPP handler (depends on BPPShared)
 question-eae.js      Registers EAE handler with QuestionRegistry
+question-val.js      Registers VAL handler (depends on BPPShared, ValidationState)
 questions.js         Questions orchestrator (depends on QuestionRegistry)
+validation-metrics.js  Validation metric computations (depends on GeoUtils)
+validation.js        Validation landing page (depends on ValidationState, ValidationMetrics)
 app.js               App module (depends on all above)
 ```
 
@@ -122,6 +139,7 @@ app.js               App module (depends on all above)
 ```mermaid
 graph TD
     App --> Questions
+    App --> Validation
     App --> TrainingData
     App --> AppState
     App --> MapViewer
@@ -138,10 +156,12 @@ graph TD
     QuestionRegistry --> QuestionL3
     QuestionRegistry --> QuestionBPP
     QuestionRegistry --> QuestionEAE
+    QuestionRegistry --> QuestionVAL
 
     QuestionSAR --> Scoring
     QuestionL2 --> Scoring
     QuestionL3 --> Scoring
+    QuestionBPP --> BPPShared
     QuestionBPP --> Scoring
     QuestionBPP --> GeoUtils
     QuestionBPP --> TrainingData
@@ -149,7 +169,15 @@ graph TD
     QuestionEAE --> Scoring
     QuestionEAE --> GeoUtils
     QuestionEAE --> QuestionHelpers
+    QuestionVAL --> BPPShared
+    QuestionVAL --> ValidationState
+    QuestionVAL --> ValidationTimer
 
+    Validation --> ValidationState
+    Validation --> ValidationMetrics
+    ValidationMetrics --> GeoUtils
+    BPPShared --> MapViewer
+    BPPShared --> GeoUtils
     Scoring --> GeoUtils
     MapViewer --> GeoUtils
     EnhancementControls --> MapViewer
@@ -171,9 +199,11 @@ graph TD
 #/video/{mode}/{batch}/{section}         Video interstitial
 ```
 
-Where `mode` is 'tutorial' or 'test', `batch` is a 1-based batch number,
-`index` is the 0-based question index, and `section` is the type section
-index for video pages.
+Where `mode` is 'tutorial', 'test' or 'validate', `batch` is a 1-based batch
+number, `index` is the 0-based question index, and `section` is the type
+section index for video pages. The `#/pool/validate` route renders the
+validation landing page (multi-tab interface with metadata, batch table and
+data export/import). See `12-design-validation.md` for full specification.
 
 ### 6.2 Session Lifecycle
 
@@ -229,9 +259,10 @@ Defined in `question-types.ts`:
 
 ### 7.2 Registry
 
-`QuestionRegistry` stores handlers keyed by type code (SAR, L2, L3, BPP, EAE).
-Each handler file calls `QuestionRegistry.register(code, handler)` at load
-time. The orchestrator looks up handlers via `QuestionRegistry.get(typeCode)`.
+`QuestionRegistry` stores handlers keyed by type code (SAR, L2, L3, BPP, EAE,
+VAL). Each handler file calls `QuestionRegistry.register(code, handler)` at
+load time. The orchestrator looks up handlers via
+`QuestionRegistry.get(typeCode)`.
 
 ### 7.3 Orchestrator
 
@@ -352,24 +383,55 @@ Also copies `src/index.html`, `src/css/style.css` and media assets to `docs/`.
 - `load()` — Fetches reference areas, answer features, annotations, boundary
   placement points. Called once on first question render.
 - `loadBatches(mode)` — Fetches the tutorial, test or validation batch JSON.
-  Called when navigating to a batch.
+  Called when navigating to a pool page or batch.
 - `loadVideos()` — Fetches geo-media videos. Called on first video page.
 
 Lookup functions (`getReferenceArea`, `getAnswerFeaturesForRA`, etc.) return
 data by RA_ID, enabling each question to load only the data it needs.
 
 
-## 12. Deprecated Documents
+## 12. Validation Architecture
 
-The following design documents are superseded by this implementation overview:
+The validation feature has its own state management and UI, separate from the
+training/test session system. This section provides a brief structural
+overview; see `12-design-validation.md` for the full specification.
 
-- `05-implementation-plan.md` — Replaced entirely by this document.
-- `09-design-question-sequencing.md` — Rewritten to describe the current
-  batch-based approach. The URL-encoded question list format described in
-  earlier versions is no longer used.
-- `10-question-code-refactor.md` — The refactor has been completed. The
-  document remains as a record of the design rationale but the canonical
-  reference for the current architecture is Section 7 of this document.
-- `15-implementation-pool-allocation.md` — The pool allocation refactor has
-  been completed. `14-design-pool-allocation.md` is the forward-going
-  description.
+### 12.1 State (`validation-state.ts`)
+
+`ValidationState` manages a multi-tab data structure in `localStorage` under
+the key `reef-map-guide-validation`. Each tab represents one validator's
+collection with metadata (name, expertise, lock state) and per-batch feature
+assessment records (boundary points, classifications, time, notes).
+
+### 12.2 Timer (`validation-timer.ts`)
+
+`ValidationTimer` tracks cumulative active interaction time per feature.
+Pauses after 3 minutes of inactivity; resumes on any user interaction.
+
+### 12.3 Metrics (`validation-metrics.ts`)
+
+`ValidationMetrics` computes per-batch summary statistics client-side:
+boundary error p50, L2 classification match, confidence score, attachment
+match, and depth category score.
+
+### 12.4 Landing Page (`validation.ts`)
+
+Renders the `#/pool/validate` route: introduction text, tab strip with
+download/load buttons, metadata fields (name, expertise), and a batch table
+showing progress, metrics and action buttons.
+
+### 12.5 Question Handler (`question-val.ts`)
+
+Registered as type code VAL. Combines boundary point placement (via
+`BPPShared`) with classification attribute assignment (RB_Type_L3, FeatConf,
+TypeConf, Attachment, DepthCat) on a single screen.
+
+### 12.6 Shared BPP Interaction (`bpp-shared.ts`)
+
+`BPPShared` extracts the draggable boundary point map interaction (markers,
+leash circles, snap lines, distance computation) into a reusable component
+used by both `question-bpp.ts` (training/test) and `question-val.ts`
+(validation). In validation mode the leash constraint is disabled, allowing
+unrestricted point placement.
+
+

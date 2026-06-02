@@ -43,24 +43,26 @@ boundary to be, scored against the digitised polygon with scaling for boundary
 uncertainty. Edge Accuracy Estimation tests the trainee's ability to estimate
 boundary uncertainty in metres using a ruler measurement tool.
 
-The application supports two modes. In Tutorial mode, trainees work through
+The application supports three modes. In Tutorial mode, trainees work through
 examples at their own pace using a Show Answer button that reveals correct
 answers, reference overlays and curator commentary. In Test mode, trainees
-answer questions and receive scores calculated entirely in the browser. Test
-sessions can be configured by length (20 or 40 questions) and difficulty
-(Easy, Medium, Hard or Mixed). Results include per-question and per-type score
-breakdowns that can be copied as a markdown summary for record-keeping.
+answer questions and receive scores calculated entirely in the browser.
+Results include per-question and per-type score breakdowns that can be copied
+as a markdown summary for record-keeping. In Validation mode, expert operators
+independently re-assess reef boundary positions and classification attributes
+for a stratified random sample of mapped features, producing a repeat-
+digitisation uncertainty estimate for the reef features dataset.
 
-All training content is generated from curated geospatial data. A Python
-build script reads GeoPackage files containing reference areas, annotation
-points and edge accuracy measurements curated in QGIS. It extracts answer
-features from the current reef mapping dataset, computes derived fields such
-as feature counts and region assignments, and outputs the complete static
-website. This pipeline ensures that quality improvements to the underlying
-reef mapping are picked up automatically on each rebuild, without changing
-the training locations themselves. The training dataset is designed to grow
-incrementally in batches, with stratified sampling across geographic regions,
-reef types, attachment styles, feature sizes and mapping difficulty.
+All training content is generated from curated geospatial data. A one-time
+allocation script assigns every reef feature to a fixed pool (test, tutorial
+or validation) using a deterministic hash of the feature's permanent
+identifier. Batch composition is stored in a single GeoPackage that serves as
+both the authoritative allocation and the QAQC review layer. A build script
+reads this allocation GeoPackage, extracts features from the current reef
+dataset, and outputs the complete static website as JSON data files. This
+pipeline ensures that quality improvements to the underlying reef mapping are
+picked up automatically on each rebuild without changing batch composition.
+See `14-design-pool-allocation.md` for the full allocation algorithm.
 
 ## Repository Structure
 
@@ -85,14 +87,17 @@ Read in this order to understand the project:
    technology choices.
 3. [Design: UI and Interactions](design/03-design-ui.md) — user interface
    layout, navigation flow, state management.
-4. [Design: Tier 3 Extensions](design/04-design-extensions-tier3.md) —
-   aspirational features (practical exam with shapefile editing).
-5. [Implementation Plan](design/05-implementation-plan.md) — phased build plan
-   with deliverables per phase.
-6. [Phase 2 Requirements](design/06-design-phase-2.md) — detailed data
+4. [Design: Data Pipeline](design/06-design-data-pipeline.md) — detailed data
    preprocessing specifications.
-7. [Implementation Notes](design/07-implementation-notes.md) — technical
-   lessons discovered during development.
+5. [Technical Traps](design/07-technical-traps.md) — Record of 
+   technical quirks, traps and lessons discovered during development.
+6. [Implementation Overview](design/11-implementation.md) — Code architecture
+   and module structure.
+7. [Design: Validation](design/12-design-validation.md) — Validation data
+   collection feature specification.
+8. [Design: Pool Allocation](design/14-design-pool-allocation.md) — Hash-based
+   pool allocation and deterministic batch structure.
+
 
 ## Data Pipeline
 
@@ -103,32 +108,41 @@ web application. All scripts are run from the repository root.
 scripts/01a-download-input-data.py     Download reef features and coastline
                                        → data/v1-0/in-3p/
 
-scripts/02-select-training-candidates.py   Generate candidate locations
-                                           → working/candidates/
+scripts/02-oneoff-compute-spatial-weights.py   One-time: compute per-region
+                                               spatial weights
+                                               → data/v1-0/in/spatial-weights.json
 
-    --- Manual curation in QGIS ---
-    Copy completed batches to: data/v1-0/in/reference-areas/
+scripts/03-oneoff-allocate-reefids-to-batches.py   One-time: hash-partition
+                                                   features into pools and batches
+                                                   → data/v1-0/in/batch-allocations.gpkg
 
-scripts/04-build-site.py               Build website data from curated areas
+    --- QAQC in QGIS (edit Enabled, Commentary, point positions) ---
+
+scripts/04-build-site.py               Build website data from allocation GeoPackage
                                        → docs/data/
 ```
 
-The gap at script 03 corresponds to the manual curation step in QGIS.
+Scripts 02 and 03 are run once to produce fixed reference data. The allocation
+GeoPackage is then curated in QGIS (enable/disable features, add commentary,
+adjust boundary placement points). Script 04 reads the curated GeoPackage and
+the current reef dataset to produce the deployable site. See
+`14-design-pool-allocation.md` for the full algorithm.
 
 ### Running Scripts
 
 ```bash
 # Set up the conda environment
 conda env create -f scripts/environment.yml
-conda activate reef-map-guide
+conda activate rmg
 
 # Download input data (requires data_downloader package from conda env)
 python scripts/01a-download-input-data.py
 
-# Generate candidate locations (batch 1)
-python scripts/02-select-training-candidates.py --batches 1
+# One-time: compute spatial weights and allocate to batches
+python scripts/02-oneoff-compute-spatial-weights.py
+python scripts/03-oneoff-allocate-reefids-to-batches.py
 
-# After curation in QGIS, build the website data
+# After QAQC in QGIS, build the website data
 python scripts/04-build-site.py
 ```
 

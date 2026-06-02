@@ -11,6 +11,8 @@ const QuestionBPP: QuestionHandler = (() => {
     let _spawnPoints: any[] = [];
     let _targetFeature: any | null = null;
     let _savedPoints: [number, number][] | null = null;
+    let _hadPriorAnswer: boolean = false;
+    let _userInteracted: boolean = false;
 
     function renderControls(_ctx: QuestionContext): string {
         let html = '<div class="bpp-controls">' +
@@ -47,13 +49,15 @@ const QuestionBPP: QuestionHandler = (() => {
 
         // Use saved positions from restoreAnswer or from qRecord
         const savedPoints = _savedPoints || (qRecord.userAnswer?.points as [number, number][] | undefined);
+        _hadPriorAnswer = !!(savedPoints && savedPoints.length > 0);
+        _userInteracted = false;
 
         _bpp = BPPInteraction.create({
             map,
             spawnPoints: _spawnPoints,
             savedPoints: savedPoints || null,
             readonly: ctx.isReview,
-            onChanged: () => ctx.onAnswerChanged(),
+            onChanged: () => { _userInteracted = true; ctx.onAnswerChanged(); },
         });
 
         // Interior hint points
@@ -166,7 +170,9 @@ const QuestionBPP: QuestionHandler = (() => {
 
     function saveAnswer(_ctx: QuestionContext): AnswerResult {
         const points: [number, number][] = _bpp ? _bpp.getPoints() : [];
-        return { userAnswer: { points }, answered: points.length > 0 };
+        // Only mark answered if the user moved a point, or there was a prior saved answer
+        const answered = points.length > 0 && (_hadPriorAnswer || _userInteracted);
+        return { userAnswer: { points }, answered };
     }
 
     function isComplete(_ctx: QuestionContext): boolean {
@@ -239,6 +245,7 @@ const QuestionBPP: QuestionHandler = (() => {
         _snapLayer = null; _snapSource = null;
         _spawnPoints = [];
         _targetFeature = null; _savedPoints = null;
+        _hadPriorAnswer = false; _userInteracted = false;
     }
 
     return {

@@ -133,7 +133,7 @@ L3_TO_L2 = {
 }
 
 # Source dataset eligibility pattern
-ELIGIBLE_DATASET_PREFIXES = ('NW-Aus-Features_', 'Aus-Trop-Reef-Features_', 'CS-Features_')
+ELIGIBLE_DATASET_PREFIXES = ('NW-Aus-Features_', 'Aus-Trop-Reef-Features_', 'CS Features')
 
 # File paths
 REEF_FILE = (
@@ -181,6 +181,12 @@ def load_datasets():
     reefs = reefs[reefs['ReefID'].notna() & (reefs['ReefID'] != '')].copy()
     reefs = reefs.reset_index(drop=True)
     print(f'  {len(reefs)} features with valid ReefID')
+    # Exclude Oceanic Platform features (Coral Sea atoll platforms that
+    # underlie coral reefs as cutouts — not suitable as question features)
+    n_before = len(reefs)
+    reefs = reefs[reefs['RB_Type_L3'] != 'Oceanic Platform'].copy()
+    reefs = reefs.reset_index(drop=True)
+    print(f'  {n_before - len(reefs)} Oceanic Platform features removed, {len(reefs)} remaining')
 
     print('Loading stratification regions...')
     regions = gpd.read_file(STRAT_FILE)
@@ -778,7 +784,7 @@ def main():
     eligible_reef_ids = set(
         reefs.loc[
             reefs['Dataset'].str.match(
-                r'^(NW-Aus-Features_|Aus-Trop-Reef-Features_|CS-Features_)',
+                r'^(NW-Aus-Features_|Aus-Trop-Reef-Features_|CS Features)',
                 na=False),
             'ReefID'
         ].unique()

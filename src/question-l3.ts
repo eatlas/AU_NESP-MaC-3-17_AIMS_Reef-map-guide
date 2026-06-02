@@ -24,7 +24,7 @@ const QuestionL3: QuestionHandler = (() => {
             }
             html += '</select></label>';
 
-            html += `<div class="conf-radios"><span>Conf:</span>`;
+            html += `<div class="conf-radios"><span>Type Confidence:</span>`;
             for (const level of Scoring.CONFIDENCE_LEVELS) {
                 html += `<label><input type="radio" name="l3-conf-${i}" value="${level}"${disabled}> ${level}</label>`;
             }
@@ -129,7 +129,7 @@ const QuestionL3: QuestionHandler = (() => {
         for (const pf of result.perFeature) {
             html += `<p>Feature ${pf.featureIndex + 1}: ` +
                 `Type: ${pf.userType || '\u2014'} \u2192 ${pf.expectedType} (${pf.typeScore}) | ` +
-                `Conf: ${pf.userConf || '\u2014'} \u2192 ${pf.expectedConf} (${pf.confScore})</p>`;
+                `Type Confidence: ${pf.userConf || '\u2014'} \u2192 ${pf.expectedConf} (${pf.confScore})</p>`;
         }
         return html;
     }

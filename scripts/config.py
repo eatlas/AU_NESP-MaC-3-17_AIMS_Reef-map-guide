@@ -31,4 +31,8 @@ WMTS_LAYERS = {
     's2-alltide': 'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_p15-trueColour_v2',
     's2-lowtide': 'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-trueColour',
     's2-infrared': 'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-nearInfraredFalseColour',
+    'cs-s2-r1-deepfalse': 'aims:CS_AIMS_Coral-Sea-Features_Img_S2_R1_DeepFalse',
+    'cs-s2-r2-deepfalse': 'aims:CS_AIMS_Coral-Sea-Features_Img_S2_R2_DeepFalse',
+    'cs-s2-r1-truecolour': 'aims:CS_AIMS_Coral-Sea-Features_Img_S2_R1_TrueColour',
+    'cs-s2-r1-infrared': 'aims:CS_AIMS_Coral-Sea-Features_Img_S2_R1_Shallow'
 }

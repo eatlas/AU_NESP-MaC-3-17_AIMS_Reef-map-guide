@@ -41,10 +41,13 @@ const QUESTION_TYPE_HELP: Record<string, string> = {
         'Points outside any reef are false positives. Missed reefs are false negatives.',
     'L2': 'For each feature, select its broad type: Coral Reef, Rocky Reef ' +
         'or Sediment. Score is the percentage of features correctly classified.',
-    'L3': 'For each feature, select the detailed type (RB_Type_L3) and the most appropriate confidence ' +
-        'level for the evidence available from the satellite imagery. ' +
+    'L3': 'For each feature, select the detailed type (RB_Type_L3) and the confidence in the type classification ' +
+        'for the evidence available from the satellite imagery. This is not the confidence that the feature exists, ' +
+        'but rather the confidence in the accuracy of the type classification assuming the feature exists. ' +
         'Exact L3 match = 1, correct L2 but wrong L3 = 0.5. ' +
-        'Confidence: exact = 1, off by one level = 0.5.',
+        'Type Confidence: exact = 1, off by one level = 0.5. ' +
+        '<a href="https://nextcloud.eatlas.org.au/public.php/dav/files/ZbxtYci3A6WYnHc/v1-1/Reef-Boundary-Classification-v0-4.docx" ' +
+        'target="_blank" rel="noopener noreferrer">Download classification scheme</a>.',
     'BPP': 'Drag the four boundary points to where you believe the true reef edge is. ' +
         'Distance to the actual boundary is scored relative to EdgeAcc_m: ' +
         '< 0.5x = 1, 0.5–2x = 0.5, > 2x = 0.',

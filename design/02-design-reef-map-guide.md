@@ -111,6 +111,10 @@ contrast-enhanced imagery) and `image/jpeg`.
 | s2-alltide | `nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_p15-trueColour_v2` |
 | s2-lowtide | `nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-trueColour` |
 | s2-infrared | `nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-nearInfraredFalseColour` |
+| cs-s2-r1-deepfalse | `aims:CS_AIMS_Coral-Sea-Features_Img_S2_R1_DeepFalse` |
+| cs-s2-r2-deepfalse | `aims:CS_AIMS_Coral-Sea-Features_Img_S2_R2_DeepFalse` |
+| cs-s2-r1-truecolour | `aims:CS_AIMS_Coral-Sea-Features_Img_S2_R1_TrueColour` |
+| cs-s2-r1-infrared | `aims:CS_AIMS_Coral-Sea-Features_Img_S2_R1_Shallow` |
 
 QGIS source reference (all-tide example):
 ```
@@ -131,16 +135,20 @@ across questions within a session. Each style maintains its own independent
 settings: switching to another style and back restores the previously adjusted
 values for that style.
 
+
 | Style | Base layer | Channels | Black pt | White pt | Gamma | Purpose |
 |---|---|---|---|---|---|---|
 | S2 All Tide | s2-alltide | RGB | 0 | 255 | 1.0 | Default true colour |
 | S2 Low Tide | s2-lowtide | RGB | 0 | 255 | 1.0 | Shallow features in turbid areas |
-| S2 Infrared | s2-infrared | RGB | 0 | 255 | 1.0 | Intertidal false colour |
+| S2 Infrared | s2-infrared | RGB | 0 | 255 | 1.0 | Intertidal depth estimation |
 | S2 Low Tide Red | s2-lowtide | R greyscale | 1 | 120 | 1.0 | Very shallow vs shallow |
 | S2 All Tide Red | s2-alltide | R greyscale | 15 | 120 | 1.0 | Very shallow vs shallow |
 | S2 All Tide Green | s2-alltide | G greyscale | 15 | 120 | 1.0 | Shallow vs deep (clear water) |
 | S2 All Tide Local | s2-alltide | RGB per-ch | R:10 G:40 B:50 | R:150 G:150 B:150 | 1.3 | Local contrast enhancement |
 | S2 Low Tide Local | s2-lowtide | RGB per-ch | R:10 G:40 B:50 | R:170 G:170 B:170 | 1.3 | Local contrast enhancement |
+| Coral Sea DeepFalse R1 | cs-s2-r1-deepfalse | RGB | 0 | 255 | 1.0 | Deep reefs UV, Blue, Green |
+| Coral Sea DeepFalse R2 | cs-s2-r2-deepfalse | RGB | 0 | 255 | 1.0 | Deep reefs UV, Blue, Green |
+| Coral Sea TrueColour R1 | cs-s2-r1-truecolour | RGB | 0 | 255 | 1.0 | True Colour shallow reefs |
 
 Per-pixel enhancement formula:
 ```
@@ -236,7 +244,7 @@ dataset. See `14-design-pool-allocation.md` for the full algorithm.
 
 **Source filtering.** Features are filtered by the `Dataset` attribute. Only
 features where Dataset matches `NW-Aus-Features_*`,
-`Aus-Trop-Reef-Features_*` or `CS-Features_*` (wildcard for version suffix)
+`Aus-Trop-Reef-Features_*` or `CS Features*` (wildcard for version suffix)
 are eligible. This excludes:
 - Original GBR Features (not quality controlled)
 - Original Torres Strait Features (not quality controlled)
@@ -244,6 +252,17 @@ are eligible. This excludes:
 Any GBR or Torres Strait feature that has been upgraded through remapping
 carries the `Aus-Trop-Reef-Features_*` label and is therefore included. This
 guarantees that only quality-controlled features enter the training pool.
+
+**Feature type filtering.** Features with `RB_Type_L3 = 'Oceanic Platform'`
+are excluded from the dataset before any allocation or extraction. In the Coral
+Sea, atoll platforms are mapped as large platform polygons with coral reef
+features cut out of them. The platform polygon represents the underlying
+geomorphic structure, not a reef boundary that a mapper would digitise. It is
+not a suitable training or validation example for any question type in this
+harness. The filter is applied at load time in both the allocation script and
+the site build script so these features cannot appear in batch allocations,
+bounding box computations, question type assignment, difficulty classification,
+answer feature extraction or batch JSON output.
 
 **Stratification.** Geographic stratification ensures approximately equal
 representation across regions. A one-time analysis computes per-region feature

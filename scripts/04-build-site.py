@@ -450,6 +450,12 @@ def main():
     if reefs.crs.to_epsg() != 4326:
         print(f'  Reprojecting from {reefs.crs} to EPSG:4326')
         reefs = reefs.to_crs('EPSG:4326')
+    # Exclude Oceanic Platform features (Coral Sea atoll platforms that
+    # underlie coral reefs as cutouts — not suitable as question features)
+    n_before = len(reefs)
+    reefs = reefs[reefs['RB_Type_L3'] != 'Oceanic Platform'].copy()
+    reefs = reefs.reset_index(drop=True)
+    print(f'  {n_before - len(reefs)} Oceanic Platform features removed, {len(reefs)} remaining')
 
     print('Loading batch allocations...')
     areas, bpp, annotations = load_batch_allocations()

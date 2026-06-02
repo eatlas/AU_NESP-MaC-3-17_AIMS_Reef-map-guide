@@ -117,7 +117,15 @@ class MapViewer {
         's2-lowtide': MapViewer.createWmtsSource(
             'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-trueColour', 's2-lowtide'),
         's2-infrared': MapViewer.createWmtsSource(
-            'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-nearInfraredFalseColour', 's2-infrared')
+            'nesp-mac-3:AU_NESP-MaC-3-17_AIMS_S2-comp_low-tide_p30-nearInfraredFalseColour', 's2-infrared'),
+        'cs-s2-r1-deepfalse': MapViewer.createWmtsSource(
+            'aims:CS_AIMS_Coral-Sea-Features_Img_S2_R1_DeepFalse', 'cs-s2-r1-deepfalse'),
+        'cs-s2-r2-deepfalse': MapViewer.createWmtsSource(
+            'aims:CS_AIMS_Coral-Sea-Features_Img_S2_R2_DeepFalse', 'cs-s2-r2-deepfalse'),
+        'cs-s2-r1-truecolour': MapViewer.createWmtsSource(
+            'aims:CS_AIMS_Coral-Sea-Features_Img_S2_R1_TrueColour', 'cs-s2-r1-truecolour'),
+        'cs-s2-r1-infrared': MapViewer.createWmtsSource(
+            'aims:CS_AIMS_Coral-Sea-Features_Img_S2_R1_Shallow', 'cs-s2-r1-infrared')
     };
 
     // === IMAGE STYLE PRESETS ===
@@ -154,7 +162,24 @@ class MapViewer {
         's2-lowtide-local': {
             label: 'S2 Low Tide Local', baseLayer: 's2-lowtide', mode: 'per-channel',
             vars: { blackR: 10, blackG: 40, blackB: 50, whiteR: 170, whiteG: 170, whiteB: 170, gamma: 1.3, singleBand: 0 }
+        },
+        'cs-s2-r1-deepfalse': {
+            label: 'Coral Sea DeepFalse R1', baseLayer: 'cs-s2-r1-deepfalse', mode: 'sync',
+            vars: { blackR: 0, blackG: 0, blackB: 0, whiteR: 255, whiteG: 255, whiteB: 255, gamma: 1.0, singleBand: 0 }
+        },
+        'cs-s2-r2-deepfalse': {
+            label: 'Coral Sea DeepFalse R2', baseLayer: 'cs-s2-r2-deepfalse', mode: 'sync',
+            vars: { blackR: 0, blackG: 0, blackB: 0, whiteR: 255, whiteG: 255, whiteB: 255, gamma: 1.0, singleBand: 0 }
+        },
+        'cs-s2-r1-truecolour': {
+            label: 'Coral Sea TrueColour R1', baseLayer: 'cs-s2-r1-truecolour', mode: 'sync',
+            vars: { blackR: 0, blackG: 0, blackB: 0, whiteR: 255, whiteG: 255, whiteB: 255, gamma: 1.0, singleBand: 0 }
+        },
+        'cs-s2-r1-infrared': {
+            label: 'Coral Sea Infrared R1', baseLayer: 'cs-s2-r1-infrared', mode: 'sync',
+            vars: { blackR: 0, blackG: 0, blackB: 0, whiteR: 255, whiteG: 255, whiteB: 255, gamma: 1.0, singleBand: 0 }
         }
+
     };
 
     /** Load per-layer extents from the data file. Call once at app startup. */

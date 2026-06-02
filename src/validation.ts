@@ -245,7 +245,10 @@ function wireValidationPage(store: any): void {
         updateExportCentroids(tab);
 
         const geojson = ValidationState.exportGeoJSON(tab);
-        const dateStr = new Date().toISOString().slice(0, 10);
+        const now = new Date();
+        const dateStr = now.getFullYear() + '-' +
+            String(now.getMonth() + 1).padStart(2, '0') + '-' +
+            String(now.getDate()).padStart(2, '0');
         const filename = `validation-${tab.name.replace(/[^a-zA-Z0-9]/g, '-')}-${dateStr}.geojson`;
         const blob = new Blob([JSON.stringify(geojson, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);

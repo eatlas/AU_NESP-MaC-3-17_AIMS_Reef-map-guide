@@ -647,7 +647,12 @@ const App = (() => {
                     // Display reference area and reef IDs
                     const metaEl = document.getElementById('question-meta');
                     if (metaEl) {
-                        metaEl.textContent = `RA: ${q.locationId} | Reef: ${q.reefId || ra.RA_ID}`;
+                        metaEl.innerHTML =
+                            `<span class="question-meta-ids">RA: ${escapeHtml(q.locationId)} | Reef: ${escapeHtml(q.reefId || ra.RA_ID)}</span>` +
+                            `<button id="reset-question-btn" class="btn-small btn-reset-question" title="Reset this question to unanswered state">Reset Question</button>`;
+                        document.getElementById('reset-question-btn')!.addEventListener('click', () => {
+                            resetQuestion(block, index, mode, batch, sessionKey, isReview);
+                        });
                     }
 
                     // Start interaction timer for validation mode
@@ -805,7 +810,11 @@ const App = (() => {
             { key: 's2-alltide-red', label: 'S2 All Tide Red' },
             { key: 's2-alltide-green', label: 'S2 All Tide Green' },
             { key: 's2-alltide-local', label: 'S2 All Tide Local' },
-            { key: 's2-lowtide-local', label: 'S2 Low Tide Local' }
+            { key: 's2-lowtide-local', label: 'S2 Low Tide Local' },
+            { key: 'cs-s2-r1-deepfalse', label: 'Coral Sea DeepFalse R1' },
+            { key: 'cs-s2-r2-deepfalse', label: 'Coral Sea DeepFalse R2' },
+            { key: 'cs-s2-r1-truecolour', label: 'Coral Sea TrueColour R1' },
+            { key: 'cs-s2-r1-infrared', label: 'Coral Sea Infrared R1' }
         ];
 
         const activePreset = (block.enhancementState && block.enhancementState.activePreset) || 's2-alltide';
@@ -971,6 +980,43 @@ const App = (() => {
             '</div>' +
             '</div>' +
             '</div>';
+    }
+
+    /** Reset a single question to its unanswered state and re-render the question screen. */
+    function resetQuestion(block: BlockRecord, index: number, mode: string, batch: number, sessionKey: string, isReview: boolean): void {
+        if (!confirm('Reset this question? This will clear your answer and cannot be undone.')) return;
+        const q = block.questions[index];
+        if (q) {
+            q.userAnswer = null;
+            q.score = 0;
+            q.answered = false;
+            q.mapState = undefined;
+        }
+        if (mode === 'validate') {
+            const valStore = ValidationState.load();
+            const valTab = ValidationState.getActiveTab(valStore);
+            const rec = ValidationState.getFeatureRecord(valTab, batch, index);
+            if (rec) {
+                rec.answered = false;
+                rec.boundaryPoints = [];
+                rec.RB_Type_L3 = null;
+                rec.FeatConf = null;
+                rec.TypeConf = null;
+                rec.Attachment = null;
+                rec.DepthCat = null;
+                rec.note = null;
+                rec.timeSeconds = 0;
+                rec.activePreset = null;
+                rec.perStyleVars = null;
+                ValidationState.setFeatureRecord(valTab, batch, index, rec);
+            }
+            ValidationState.save(valStore);
+        }
+        block.completed = false;
+        AppState.saveBlock(block);
+        // Call renderQuestionInternal directly — navigate() would not trigger a re-render
+        // if the hash is already pointing at this question.
+        renderQuestionInternal(mode, batch, index, isReview);
     }
 
     function saveCurrentState(sessionKey: string, index: number, block?: BlockRecord): void {

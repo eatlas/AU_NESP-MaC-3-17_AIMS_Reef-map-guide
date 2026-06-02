@@ -37,15 +37,20 @@ const QuestionBPP: QuestionHandler = (() => {
         if (!qRecord) return;
         const raId = qRecord.locationId;
 
-        _spawnPoints = TrainingData.getBoundaryPlacementPointsForRA(raId, 0);
+        // Determine target feature first, then fetch spawn points for its FeatIdx
+        _targetFeature = findTargetFeature(ctx);
+        const targetFeatIdx = _targetFeature?.properties?.FeatIdx ?? 0;
+        _spawnPoints = TrainingData.getBoundaryPlacementPointsForRA(raId, targetFeatIdx);
+        // Fallback: if no spawn points for target FeatIdx, try FeatIdx 0
+        if (_spawnPoints.length === 0 && targetFeatIdx !== 0) {
+            _spawnPoints = TrainingData.getBoundaryPlacementPointsForRA(raId, 0);
+        }
 
         if (_spawnPoints.length === 0) {
             const statusEl = document.getElementById('bpp-status');
             if (statusEl) statusEl.textContent = 'No spawn points available for this feature.';
             return;
         }
-
-        _targetFeature = findTargetFeature(ctx);
 
         // Use saved positions from restoreAnswer or from qRecord
         const savedPoints = _savedPoints || (qRecord.userAnswer?.points as [number, number][] | undefined);
@@ -88,8 +93,20 @@ const QuestionBPP: QuestionHandler = (() => {
     }
 
     function findTargetFeature(ctx: QuestionContext): any {
-        if (_spawnPoints.length === 0 || ctx.answerFeatures.length === 0) return ctx.answerFeatures[0];
+        if (ctx.answerFeatures.length === 0) return null;
         if (ctx.answerFeatures.length === 1) return ctx.answerFeatures[0];
+
+        // Prefer matching by ReefID from the question record
+        const qRecord = ctx.block.questions[ctx.questionIndex];
+        if (qRecord && qRecord.reefId) {
+            const match = ctx.answerFeatures.find(
+                (f: any) => f.properties && f.properties.ReefID === qRecord.reefId
+            );
+            if (match) return match;
+        }
+
+        // Fallback: use spawn point centroid proximity
+        if (_spawnPoints.length === 0) return ctx.answerFeatures[0];
 
         let sumLon = 0, sumLat = 0;
         for (const sp of _spawnPoints) {
@@ -195,7 +212,14 @@ const QuestionBPP: QuestionHandler = (() => {
     }
 
     function scoreOffscreen(qRecord: QuestionRecord, answerFeatures: any[]): number {
-        const target = answerFeatures[0];
+        let target = answerFeatures[0];
+        // Match by ReefID when multiple features exist
+        if (qRecord.reefId && answerFeatures.length > 1) {
+            const match = answerFeatures.find(
+                (f: any) => f.properties && f.properties.ReefID === qRecord.reefId
+            );
+            if (match) target = match;
+        }
         if (target) {
             const edgeAcc = target.properties?.EdgeAcc_m || 50;
             const result = Scoring.scoreBPP(qRecord.userAnswer?.points || [], target, edgeAcc);

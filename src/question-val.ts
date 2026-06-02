@@ -107,8 +107,21 @@ const QuestionVAL: QuestionHandler = (() => {
         const activeTab = ValidationState.getActiveTab(valStore);
         const readonly = activeTab.locked || ctx.isReview;
 
-        // Load spawn points
-        _spawnPoints = TrainingData.getBoundaryPlacementPointsForRA(raId, 0);
+        // Identify target feature by ReefID match
+        let targetFeature = ctx.answerFeatures[0];
+        if (qRecord.reefId && ctx.answerFeatures.length > 1) {
+            const match = ctx.answerFeatures.find(
+                (f: any) => f.properties && f.properties.ReefID === qRecord.reefId
+            );
+            if (match) targetFeature = match;
+        }
+
+        // Load spawn points for the target feature's FeatIdx
+        const targetFeatIdx = targetFeature?.properties?.FeatIdx ?? 0;
+        _spawnPoints = TrainingData.getBoundaryPlacementPointsForRA(raId, targetFeatIdx);
+        if (_spawnPoints.length === 0 && targetFeatIdx !== 0) {
+            _spawnPoints = TrainingData.getBoundaryPlacementPointsForRA(raId, 0);
+        }
 
         // Get saved boundary points from ValidationState
         const batchNum = ctx.block.batch;
@@ -127,7 +140,6 @@ const QuestionVAL: QuestionHandler = (() => {
         }
 
         // Generate indicator points using seeded PRNG
-        const targetFeature = ctx.answerFeatures[0];
         if (targetFeature && targetFeature.geometry) {
             const reefId = qRecord.locationId;
             const allPoints = GeoUtils.randomPointsInPolygon(targetFeature.geometry, 6, { seed: reefId });

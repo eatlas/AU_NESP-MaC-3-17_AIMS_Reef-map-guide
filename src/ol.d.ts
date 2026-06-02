@@ -49,6 +49,7 @@ declare namespace ol {
         getGeometry(): geom.Geometry | undefined;
         get(key: string): any;
         set(key: string, value: any): void;
+        setStyle(style: style.Style | null): void;
         getId(): string | number | undefined;
         getExtent(): number[];
     }

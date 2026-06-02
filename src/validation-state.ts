@@ -11,6 +11,7 @@ const ValidationState = (() => {
     interface ValFeatureRecord {
         ReefID: string;
         answered: boolean;
+        noReef: boolean;
         boundaryPoints: [number, number][];
         RB_Type_L3: string | null;
         FeatConf: string | null;
@@ -96,6 +97,7 @@ const ValidationState = (() => {
             tab.batches[batch].push({
                 ReefID: '',
                 answered: false,
+                noReef: false,
                 boundaryPoints: [],
                 RB_Type_L3: null,
                 FeatConf: null,
@@ -213,6 +215,7 @@ const ValidationState = (() => {
                     RA_ID: rec.ReefID,
                     ReefID: actualReefID || rec.ReefID,
                     complete: rec.answered,
+                    noReef: rec.noReef || false,
                     RB_Type_L3: rec.RB_Type_L3,
                     FeatConf: rec.FeatConf,
                     TypeConf: rec.TypeConf,
@@ -295,6 +298,7 @@ const ValidationState = (() => {
                 batches[bn].push({
                     ReefID: '',
                     answered: false,
+                    noReef: false,
                     boundaryPoints: [],
                     RB_Type_L3: null,
                     FeatConf: null,
@@ -311,6 +315,7 @@ const ValidationState = (() => {
             batches[bn][fi] = {
                 ReefID: props.RA_ID || props.ReefID || '',
                 answered: props.complete || false,
+                noReef: props.noReef || false,
                 boundaryPoints: [],
                 RB_Type_L3: props.RB_Type_L3 || null,
                 FeatConf: props.FeatConf || null,

@@ -32,7 +32,7 @@ const ValidationMetrics = (() => {
     function computeBatchMetrics(tab, batchNum, _unused) {
         const records = tab.batches[batchNum];
         if (!records || records.length === 0) {
-            return { boundaryP50: null, l2Match: null, confidenceMeanDiff: null, attachmentMatch: null, depthCatMeanDiff: null };
+            return { boundaryP50: null, l2Match: null, confidenceMeanDiff: null, attachmentMatch: null, depthCatMeanDiff: null, falseReefCount: 0 };
         }
         const boundaryDistances = [];
         let l2Matches = 0;
@@ -41,9 +41,15 @@ const ValidationMetrics = (() => {
         let attachMatches = 0;
         let attachTotal = 0;
         const depthDiffs = [];
+        let falseReefCount = 0;
         for (const rec of records) {
             if (!rec.ReefID || !rec.answered)
                 continue;
+            // Count false reefs and exclude from other metrics
+            if (rec.noReef) {
+                falseReefCount++;
+                continue;
+            }
             // Get the mapped feature geometry and properties
             const answerFC = TrainingData.getAnswerFeaturesForRA(rec.ReefID);
             const features = answerFC.features || [];
@@ -106,7 +112,7 @@ const ValidationMetrics = (() => {
         const confidenceMeanDiff = confDiffs.length > 0 ? mean(confDiffs) : null;
         const attachmentMatch = attachTotal > 0 ? attachMatches / attachTotal : null;
         const depthCatMeanDiff = depthDiffs.length > 0 ? mean(depthDiffs) : null;
-        return { boundaryP50, l2Match, confidenceMeanDiff, attachmentMatch, depthCatMeanDiff };
+        return { boundaryP50, l2Match, confidenceMeanDiff, attachmentMatch, depthCatMeanDiff, falseReefCount };
     }
     function median(arr) {
         const sorted = arr.slice().sort((a, b) => a - b);

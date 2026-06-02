@@ -40,8 +40,13 @@ const QuestionVAL: QuestionHandler = (() => {
         let html = '<div class="val-controls">';
         html += '<p class="val-instruction">Classify this feature and place the boundary points on the reef edge.</p>';
 
+        // No reefs present checkbox
+        html += '<div class="val-field val-no-reef-field">';
+        html += '<label><input type="checkbox" id="val-no-reef"> No reefs present</label>';
+        html += '</div>';
+
         // RB_Type_L3 dropdown
-        html += '<div class="val-field">';
+        html += '<div class="val-field val-classif-field">';
         html += '<label for="val-l3-select">Feature Type (L3)</label>';
         html += '<select id="val-l3-select"><option value="">— Select —</option>';
         for (const opt of VALIDATION_L3_OPTIONS) {
@@ -50,7 +55,7 @@ const QuestionVAL: QuestionHandler = (() => {
         html += '</select></div>';
 
         // FeatConf radio group
-        html += '<div class="val-field">';
+        html += '<div class="val-field val-classif-field">';
         html += '<label>Feature Confidence</label>';
         html += '<div class="val-radio-group" id="val-featconf">';
         for (const v of ['Very Low', 'Low', 'Medium', 'High']) {
@@ -59,7 +64,7 @@ const QuestionVAL: QuestionHandler = (() => {
         html += '</div></div>';
 
         // TypeConf radio group
-        html += '<div class="val-field">';
+        html += '<div class="val-field val-classif-field">';
         html += '<label>Type Confidence</label>';
         html += '<div class="val-radio-group" id="val-typeconf">';
         for (const v of ['Very Low', 'Low', 'Medium', 'High']) {
@@ -68,7 +73,7 @@ const QuestionVAL: QuestionHandler = (() => {
         html += '</div></div>';
 
         // Attachment radio group
-        html += '<div class="val-field">';
+        html += '<div class="val-field val-classif-field">';
         html += '<label>Attachment</label>';
         html += '<div class="val-radio-group" id="val-attachment">';
         for (const v of ['Fringing', 'Isolated', 'Oceanic', 'Land']) {
@@ -77,7 +82,7 @@ const QuestionVAL: QuestionHandler = (() => {
         html += '</div></div>';
 
         // DepthCat radio group
-        html += '<div class="val-field">';
+        html += '<div class="val-field val-classif-field">';
         html += '<label>Depth Category</label>';
         html += '<div class="val-radio-group" id="val-depthcat">';
         for (const v of ['Land', 'Surface', 'Intertidal', 'Very Shallow', 'Shallow', 'Deep']) {
@@ -204,6 +209,15 @@ const QuestionVAL: QuestionHandler = (() => {
             radios.forEach(r => r.addEventListener('change', () => ctx.onAnswerChanged()));
         }
 
+        // Wire no-reef checkbox
+        const noReefCheckbox = document.getElementById('val-no-reef') as HTMLInputElement | null;
+        if (noReefCheckbox) {
+            noReefCheckbox.addEventListener('change', () => {
+                applyNoReefState(noReefCheckbox.checked);
+                ctx.onAnswerChanged();
+            });
+        }
+
         // Wire note field change
         const noteInput = document.getElementById('val-note') as HTMLTextAreaElement | null;
         if (noteInput) {
@@ -220,7 +234,7 @@ const QuestionVAL: QuestionHandler = (() => {
         // If readonly, disable all form controls
         if (readonly) {
             const controls = document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
-                '.val-controls select, .val-controls input'
+                '.val-controls select, .val-controls input, .val-controls textarea'
             );
             controls.forEach(c => c.disabled = true);
         }
@@ -236,7 +250,15 @@ const QuestionVAL: QuestionHandler = (() => {
         Attachment: string | null;
         DepthCat: string | null;
         note?: string | null;
+        noReef?: boolean;
     }): void {
+        // Restore noReef checkbox state
+        const noReefCheckbox = document.getElementById('val-no-reef') as HTMLInputElement | null;
+        if (noReefCheckbox && record.noReef) {
+            noReefCheckbox.checked = true;
+            applyNoReefState(true);
+        }
+
         const l3Select = document.getElementById('val-l3-select') as HTMLSelectElement | null;
         if (l3Select && record.RB_Type_L3) l3Select.value = record.RB_Type_L3;
 
@@ -247,6 +269,22 @@ const QuestionVAL: QuestionHandler = (() => {
 
         const noteInput = document.getElementById('val-note') as HTMLTextAreaElement | null;
         if (noteInput && record.note) noteInput.value = record.note;
+    }
+
+    /** Apply visual and interaction state when noReef checkbox changes. */
+    function applyNoReefState(noReef: boolean): void {
+        // Disable/enable classification fields
+        const classifFields = document.querySelectorAll<HTMLElement>('.val-classif-field');
+        classifFields.forEach(field => {
+            field.style.opacity = noReef ? '0.4' : '1';
+            const inputs = field.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select');
+            inputs.forEach(input => input.disabled = noReef);
+        });
+
+        // Disable/enable boundary point dragging
+        if (_bpp) {
+            _bpp.setEnabled(!noReef);
+        }
     }
 
     function setRadioValue(name: string, value: string): void {
@@ -282,6 +320,8 @@ const QuestionVAL: QuestionHandler = (() => {
     function saveAnswer(ctx: QuestionContext): AnswerResult {
         const points: [number, number][] = _bpp ? _bpp.getPoints() : [];
         const fields = readFieldsFromDOM();
+        const noReefCheckbox = document.getElementById('val-no-reef') as HTMLInputElement | null;
+        const noReef = noReefCheckbox?.checked || false;
 
         // Write to ValidationState
         const valStore = ValidationState.load();
@@ -289,7 +329,7 @@ const QuestionVAL: QuestionHandler = (() => {
         const batchNum = ctx.block.batch;
         const qRecord = ctx.block.questions[ctx.questionIndex];
 
-        const complete = checkComplete(points, fields);
+        const complete = checkComplete(points, fields, noReef);
 
         // Preserve accumulated timeSeconds from existing record
         const existingRec = ValidationState.getFeatureRecord(activeTab, batchNum, ctx.questionIndex);
@@ -297,6 +337,7 @@ const QuestionVAL: QuestionHandler = (() => {
         ValidationState.setFeatureRecord(activeTab, batchNum, ctx.questionIndex, {
             ReefID: qRecord.locationId,
             answered: complete,
+            noReef,
             boundaryPoints: points,
             RB_Type_L3: fields.RB_Type_L3,
             FeatConf: fields.FeatConf,
@@ -316,8 +357,11 @@ const QuestionVAL: QuestionHandler = (() => {
 
     function checkComplete(
         points: [number, number][],
-        fields: { RB_Type_L3: string | null; FeatConf: string | null; TypeConf: string | null; Attachment: string | null; DepthCat: string | null }
+        fields: { RB_Type_L3: string | null; FeatConf: string | null; TypeConf: string | null; Attachment: string | null; DepthCat: string | null },
+        noReef?: boolean
     ): boolean {
+        // If noReef is checked, the feature is complete regardless of other fields
+        if (noReef) return true;
         // Need at least one boundary point moved AND all 5 fields filled
         const hasPoints = points.length > 0;
         const hasAllFields = !!(fields.RB_Type_L3 && fields.FeatConf &&
@@ -328,7 +372,9 @@ const QuestionVAL: QuestionHandler = (() => {
     function isComplete(ctx: QuestionContext): boolean {
         const points: [number, number][] = _bpp ? _bpp.getPoints() : [];
         const fields = readFieldsFromDOM();
-        return checkComplete(points, fields);
+        const noReefCheckbox = document.getElementById('val-no-reef') as HTMLInputElement | null;
+        const noReef = noReefCheckbox?.checked || false;
+        return checkComplete(points, fields, noReef);
     }
 
     function score(_ctx: QuestionContext): number {

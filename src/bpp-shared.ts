@@ -23,6 +23,7 @@ const BPPInteraction = (() => {
         translate: any | null;
         cleanup(): void;
         getPoints(): [number, number][];
+        setEnabled(enabled: boolean): void;
     }
 
     function create(config: BPPConfig): BPPState {
@@ -121,6 +122,23 @@ const BPPInteraction = (() => {
             );
         }
 
+        function setEnabled(enabled: boolean): void {
+            if (translate) {
+                translate.setActive(enabled);
+            }
+            // Grey out points when disabled by setting style on each feature
+            const style = new ol.style.Style({
+                image: new ol.style.Circle({
+                    radius: 5,
+                    fill: new ol.style.Fill({ color: enabled ? 'rgba(255, 0, 0, 0.8)' : 'rgba(150, 150, 150, 0.4)' }),
+                    stroke: new ol.style.Stroke({ color: enabled ? '#fff' : '#aaa', width: 2 })
+                })
+            });
+            for (const feat of pointFeatures) {
+                feat.setStyle(style);
+            }
+        }
+
         return {
             pointFeatures,
             pointLayer,
@@ -128,6 +146,7 @@ const BPPInteraction = (() => {
             translate,
             cleanup,
             getPoints,
+            setEnabled,
         };
     }
 

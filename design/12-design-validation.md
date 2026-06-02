@@ -55,9 +55,11 @@ Each validation observation targets a single reef feature. The validator:
 1. Views satellite imagery at the feature location. The existing mapped boundary
    is not displayed. The target feature is indicated by 3 random points within
    the polygon (expandable to 6 on request).
-2. Drags 4 boundary points to the perceived true reef edge (same mechanism as
-   the Boundary Point Placement training question).
-3. Assigns classification attributes: RB_Type_L3, FeatConf, TypeConf,
+2. If no reef is present at the indicated location, checks the "No reefs
+   present" checkbox and optionally adds a note (see Section 6.7).
+3. Otherwise, drags 4 boundary points to the perceived true reef edge (same
+   mechanism as the Boundary Point Placement training question).
+4. Assigns classification attributes: RB_Type_L3, FeatConf, TypeConf,
    Attachment and DepthCat.
 
 All tasks are completed on a single screen before advancing to the next feature.
@@ -213,13 +215,14 @@ The right panel is scrollable and contains, in order from top:
    (Google Earth, Queensland Globe) to improve assessment, and record notes on
    uncertain features for later revisit. Validators are assumed to be familiar
    with the tool from training.
-2. RB_Type_L3 dropdown (single control, full vocabulary).
-3. FeatConf radio buttons (single row: Very Low, Low, Medium, High).
-4. TypeConf radio buttons (single row: Very Low, Low, Medium, High).
-5. Attachment radio buttons (single row: Fringing, Isolated, Oceanic, Land).
-6. DepthCat radio buttons (single row: Land, Surface, Intertidal, Very Shallow,
+2. "No reefs present" checkbox (see Section 6.7).
+3. RB_Type_L3 dropdown (single control, full vocabulary).
+4. FeatConf radio buttons (single row: Very Low, Low, Medium, High).
+5. TypeConf radio buttons (single row: Very Low, Low, Medium, High).
+6. Attachment radio buttons (single row: Fringing, Isolated, Oceanic, Land).
+7. DepthCat radio buttons (single row: Land, Surface, Intertidal, Very Shallow,
    Shallow, Deep).
-7. Note text input (free-text, for flagging features for secondary review).
+8. Note text input (free-text, for flagging features for secondary review).
 
 Radio buttons are preferred over dropdowns for FeatConf, TypeConf, Attachment
 and DepthCat because they require one click rather than two. All fields should
@@ -235,7 +238,35 @@ for answered features). This supports a workflow where uncertain features are
 marked during a first pass and revisited later. The note is stored and exported
 as a string property `note` on the feature record.
 
-### 6.5 Interaction Time Tracking
+### 6.7 No Reefs Present
+
+A checkbox labelled "No reefs present" is positioned above the RB_Type_L3
+dropdown. It is unchecked by default. This allows the validator to record that
+no reef exists at the indicated location, identifying false positives in the
+original mapping.
+
+**When checked:**
+
+- Classification fields (RB_Type_L3, FeatConf, TypeConf, Attachment, DepthCat)
+  are visually greyed out and disabled.
+- Boundary point markers are greyed out and non-draggable.
+- The Notes field remains active and editable.
+- The feature is marked as complete without requiring any other fields.
+
+**When unchecked:**
+
+- All classification fields and boundary points return to their normal
+  interactive state.
+- Previously entered values and boundary point positions are retained. Toggling
+  the checkbox does not clear user input.
+- Normal completeness rules apply.
+
+Boundary points are retained in localStorage and in the GeoJSON export
+regardless of the checkbox state. This ensures positions survive
+backup/restore cycles. Post-processing scripts ignore boundary point records
+for features where `noReef` is true.
+
+### 6.8 Interaction Time Tracking
 
 Each validation feature records cumulative active interaction time in seconds.
 A per-question timer starts when the feature is displayed and accumulates while
@@ -251,7 +282,7 @@ another window.
 The accumulated time is stored per feature as an integer `timeSeconds` in
 localStorage and exported as a flat property on the feature-assessment record.
 
-### 6.6 Image Style Persistence
+### 6.9 Image Style Persistence
 
 When the validator navigates away from a feature, the current enhancement state
 (active preset and per-style variables) is saved to the feature record. On
@@ -356,6 +387,7 @@ part of the tab's data.
 | Action | Resume button (or View if locked) |
 | Notes | Count of features with non-empty notes (blank if zero) |
 | Time | Sum of interaction time across features, formatted as minutes |
+| False Reefs | Count of features marked as no-reef (blank if zero) |
 | Boundary p50 | 50th percentile boundary error in metres (blank if incomplete) |
 | L2 match | L2 classification agreement percentage |
 | Confidence | Combined FeatConf + TypeConf average ordinal difference |
@@ -508,7 +540,16 @@ The absolute difference between the validator's ordinal value and the mapped
 feature's ordinal value is computed per feature. The batch metric is the mean
 absolute difference.
 
-### 9.6 In-Browser Computation
+### 9.6 False Reefs
+
+The count of features within a batch where the validator checked "No reefs
+present". This metric identifies potential false positives in the original
+mapping. Features marked as no-reef are excluded from all other summary
+metric calculations (boundary p50, L2 match, confidence, attachment, depth
+category). If all assessed features in a batch are marked as no-reef, the
+other metric columns display as blank.
+
+### 9.7 In-Browser Computation
 
 All summary metrics are computed client-side. This requires the mapped polygon
 geometries and attributes for all validation features to be loaded in the
@@ -564,6 +605,7 @@ feature centroid (computed client-side from the polygon in
     "ReefID": "NW-0042",
     "RA_ID": "RA-V-03-013",
     "complete": true,
+    "noReef": false,
     "RB_Type_L3": "Coral Reef",
     "FeatConf": "High",
     "TypeConf": "Medium",
@@ -584,8 +626,9 @@ feature centroid (computed client-side from the polygon in
 | featureIndex | integer | Position within batch (0 to 24) |
 | ReefID | string | Persistent identifier from the reef features dataset |
 | RA_ID | string | Reference area identifier for batch/feature lookup |
-| complete | boolean | Whether all fields are filled and boundary points placed |
-| RB_Type_L3 | string or null | Validator's classification |
+| complete | boolean | Whether all fields are filled and boundary points placed, or noReef is true |
+| noReef | boolean | True if the validator determined no reef exists at this location |
+| RB_Type_L3 | string or null | Validator's classification (may be null or residual when noReef is true) |
 | FeatConf | string or null | Feature confidence level |
 | TypeConf | string or null | Type confidence level |
 | Attachment | string or null | Attachment classification |
@@ -794,6 +837,7 @@ Each batch stores an array of 25 feature records:
     {
       "ReefID": "NW-0042",
       "answered": true,
+      "noReef": false,
       "boundaryPoints": [[lon, lat], [lon, lat], [lon, lat], [lon, lat]],
       "RB_Type_L3": "Coral Reef",
       "FeatConf": "High",

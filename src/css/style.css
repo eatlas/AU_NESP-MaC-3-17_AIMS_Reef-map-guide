@@ -1496,6 +1496,21 @@ body, html { height: 100%; font-family: system-ui, -apple-system, sans-serif; fo
     flex-direction: column;
     gap: 4px;
 }
+.val-controls .val-no-reef-field {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 4px;
+}
+.val-controls .val-no-reef-field label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
 .val-controls .val-field > label {
     font-size: 0.8rem;
     font-weight: 600;

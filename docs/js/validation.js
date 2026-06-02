@@ -90,7 +90,7 @@ function buildBatchTable(store, batches) {
     let html = '<table class="val-batch-table">';
     html += '<thead><tr>';
     html += '<th>Batch</th><th>Progress</th><th>Action</th><th>Notes</th><th>Time</th>';
-    html += '<th>Boundary p50</th><th>L2 match</th><th>Confidence</th><th>Attachment</th><th>DepthCat</th>';
+    html += '<th>False Reefs</th><th>Boundary p50</th><th>L2 match</th><th>Confidence</th><th>Attachment</th><th>DepthCat</th>';
     html += '</tr></thead><tbody>';
     for (const b of batches) {
         const batchNum = b.batchNumber;
@@ -124,6 +124,7 @@ function buildBatchTable(store, batches) {
         // Metric columns (blank if incomplete)
         if (isComplete && typeof ValidationMetrics !== 'undefined') {
             const metrics = ValidationMetrics.computeBatchMetrics(tab, batchNum);
+            html += `<td>${metrics.falseReefCount > 0 ? metrics.falseReefCount : ''}</td>`;
             html += `<td>${metrics.boundaryP50 != null ? metrics.boundaryP50.toFixed(0) + ' m' : ''}</td>`;
             html += `<td>${metrics.l2Match != null ? Math.round(metrics.l2Match * 100) + '%' : ''}</td>`;
             html += `<td>${metrics.confidenceMeanDiff != null ? metrics.confidenceMeanDiff.toFixed(2) : ''}</td>`;
@@ -131,7 +132,7 @@ function buildBatchTable(store, batches) {
             html += `<td>${metrics.depthCatMeanDiff != null ? metrics.depthCatMeanDiff.toFixed(2) : ''}</td>`;
         }
         else {
-            html += '<td></td><td></td><td></td><td></td><td></td>';
+            html += '<td></td><td></td><td></td><td></td><td></td><td></td>';
         }
         html += '</tr>';
     }

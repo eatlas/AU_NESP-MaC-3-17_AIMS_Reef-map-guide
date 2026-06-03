@@ -651,6 +651,7 @@ validator's placed position:
     "obsType": "boundary-point",
     "batchNumber": 3,
     "featureIndex": 12,
+    "RA_ID": "RA-V-03-013",
     "ReefID": "NW-0042",
     "pointIndex": 1
   }
@@ -662,7 +663,8 @@ validator's placed position:
 | obsType | string | Always "boundary-point" |
 | batchNumber | integer | Batch number (1 to 40) |
 | featureIndex | integer | Position within batch (0 to 24) |
-| ReefID | string | Persistent identifier (same as parent assessment) |
+| RA_ID | string | Reference area identifier (same as parent assessment) |
+| ReefID | string | Persistent reef identifier from the reef features dataset |
 | pointIndex | integer | Boundary point index (1 to 4) |
 
 ### 10.5 Partial Data
@@ -801,6 +803,7 @@ tab records:
 
 ```json
 {
+  "version": 1,
   "activeTab": 0,
   "tabs": [
     {
@@ -820,6 +823,10 @@ tab records:
   ]
 }
 ```
+
+The `version` field is an integer that tracks the localStorage schema version.
+On load, a migration function upgrades older data structures to the current
+version. This allows future schema changes without losing existing data.
 
 The first tab (`tabs[0]`) is created on first visit and cannot be closed
 (`closeable: false`). Subsequent tabs are created by loading files and can be

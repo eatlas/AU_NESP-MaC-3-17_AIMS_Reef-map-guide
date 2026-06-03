@@ -34,24 +34,37 @@ const ValidationState = (() => {
     }
 
     interface ValStore {
+        version: number;
         activeTab: number;
         tabs: ValTab[];
     }
+
+    const CURRENT_VERSION = 1;
 
     function load(): ValStore {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
                 const parsed = JSON.parse(raw) as ValStore;
+                migrate(parsed);
                 ensureFirstTab(parsed);
                 return parsed;
             }
         } catch {
             // Corrupted data; reset
         }
-        const fresh: ValStore = { activeTab: 0, tabs: [] };
+        const fresh: ValStore = { version: CURRENT_VERSION, activeTab: 0, tabs: [] };
         ensureFirstTab(fresh);
         return fresh;
+    }
+
+    /** Migrate localStorage data from older versions. */
+    function migrate(store: ValStore): void {
+        if (!store.version) {
+            // Version 0 (pre-versioning): no structural changes needed.
+            store.version = CURRENT_VERSION;
+        }
+        // Future migrations go here as: if (store.version < 2) { ... store.version = 2; }
     }
 
     function save(store: ValStore): void {
@@ -246,7 +259,8 @@ const ValidationState = (() => {
                             obsType: 'boundary-point',
                             batchNumber,
                             featureIndex: i,
-                            ReefID: rec.ReefID,
+                            RA_ID: rec.ReefID,
+                            ReefID: actualReefID || rec.ReefID,
                             pointIndex: p + 1,
                         },
                     });
@@ -331,17 +345,32 @@ const ValidationState = (() => {
         }
 
         // Second pass: attach boundary points
+        // Match by RA_ID when available (robust to batch reallocation),
+        // fall back to batchNumber + featureIndex for older exports.
         for (const f of features) {
             const props = f.properties || {};
             if (props.obsType !== 'boundary-point') continue;
             const bn = props.batchNumber;
             const fi = props.featureIndex;
-            if (bn == null || fi == null) continue;
-            if (!batches[bn] || !batches[bn][fi]) continue;
+            if (bn == null) continue;
+
+            // Try to match by RA_ID first
+            const bpRA = props.RA_ID || props.ReefID || '';
+            let target: ValFeatureRecord | null = null;
+            if (bpRA && batches[bn]) {
+                for (const rec of batches[bn]) {
+                    if (rec.ReefID === bpRA) { target = rec; break; }
+                }
+            }
+            // Fall back to positional match
+            if (!target && fi != null && batches[bn] && batches[bn][fi]) {
+                target = batches[bn][fi];
+            }
+            if (!target) continue;
 
             const coords = f.geometry?.coordinates;
             if (coords && coords.length === 2) {
-                batches[bn][fi].boundaryPoints.push(coords as [number, number]);
+                target.boundaryPoints.push(coords as [number, number]);
             }
         }
 

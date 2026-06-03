@@ -7,24 +7,48 @@
  */
 const AppState = (() => {
     const STORAGE_KEY = 'reef-map-guide-sessions';
+    const CURRENT_VERSION = 1;
     // Valid question type codes in canonical order.
     const TYPE_ORDER = ['SAR', 'L2', 'L3', 'BPP', 'EAE'];
-    function loadAll() {
+    function loadStore() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : {};
+            if (!raw)
+                return { version: CURRENT_VERSION, sessions: {} };
+            const parsed = JSON.parse(raw);
+            // Detect legacy format: flat Record<string, BlockRecord> without version field
+            if (parsed && typeof parsed === 'object' && !('version' in parsed)) {
+                // Legacy: the entire object is the sessions map
+                return { version: CURRENT_VERSION, sessions: parsed };
+            }
+            const store = parsed;
+            migrate(store);
+            return store;
         }
         catch (_a) {
-            return {};
+            return { version: CURRENT_VERSION, sessions: {} };
         }
     }
-    function saveAll(sessions) {
+    function saveStore(store) {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
         }
         catch (_a) {
             // Storage full or unavailable; silently ignore.
         }
+    }
+    /** Migrate session store from older versions. */
+    function migrate(store) {
+        if (!store.version) {
+            store.version = CURRENT_VERSION;
+        }
+        // Future migrations: if (store.version < 2) { ... store.version = 2; }
+    }
+    function loadAll() {
+        return loadStore().sessions;
+    }
+    function saveAll(sessions) {
+        saveStore({ version: CURRENT_VERSION, sessions });
     }
     function getBlock(sessionKey) {
         const sessions = loadAll();
